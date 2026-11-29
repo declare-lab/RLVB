@@ -389,11 +389,16 @@ svg text { font-family: var(--sans); }
 .m37 .tk i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; }
 .m37 b { font: 600 22px var(--mono); text-align: right; }
 
-#bars19 .gs { justify-content: space-around; } #bars19 .g .cols { gap: 12px; } #bars19 .bv { font-size: 24px; } #bars19 .gn { font: 600 24px var(--sans); color: var(--ink); }
-.r19 { margin-bottom: 30px; } .r19 .nm { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; } .r19 .nm b { font: 600 26px var(--sans); } .r19 .nm span { font: 400 21px var(--sans); color: var(--ink2); }
-.r19 .tk { position: relative; height: 34px; background: var(--bg); border-radius: 6px; margin-right: 110px; }
-.r19 .tk i { position: absolute; top: 0; bottom: 0; border-radius: 6px; } .r19 .tk em { position: absolute; top: 0; font: 600 26px/34px var(--mono); font-style: normal; white-space: nowrap; }
-.r19.ax { margin: -14px 0 0; } .r19.ax .tk { background: none; height: 24px; } .r19.ax u { position: absolute; top: 0; transform: translateX(-50%); text-decoration: none; font: 500 17px var(--mono); color: var(--ink3); }
+#bars19 .g .cols { gap: 4px; } #bars19 .bv { font-size: 16px; letter-spacing: -.03em; } #bars19 .gn { font-size: 18px; }
+.g19 { padding: 20px 0 22px; border-bottom: 1px solid var(--line2); } .g19:first-child { border-top: 1px solid var(--line2); }
+.g19 .hd { display: flex; align-items: baseline; gap: 14px; } .g19 .hd b { font: 600 26px var(--sans); } .g19 .hd span { font: 400 19px var(--sans); color: var(--ink2); }
+.g19 .ch { display: flex; align-items: center; gap: 8px; margin-top: 16px; } .g19 .ch em { font: 500 16px var(--mono); font-style: normal; color: var(--ink3); margin-left: 10px; letter-spacing: .02em; }
+.g19 .ch i { width: 66px; height: 36px; border-radius: 6px; display: grid; place-items: center; font: 600 16px var(--mono); font-style: normal; }
+.g19 .ch i.z { background: var(--soft); color: var(--ink3); border: 1px solid var(--line2); }
+.g19 .ch i.r0 { background: var(--acc); color: #fff; } .g19 .ch i.r1 { background: #8ea2ff; color: #fff; } .g19 .ch i.r2 { background: var(--acc-soft); color: var(--acc); border: 1px solid var(--acc); }
+.g19 .tr { display: grid; grid-template-columns: 1fr 104px; column-gap: 14px; align-items: center; margin-top: 18px; }
+.g19 .tk { position: relative; height: 18px; background: var(--soft); border-radius: 5px; } .g19 .tk i { position: absolute; top: 0; bottom: 0; border-radius: 5px; }
+.g19 .tr b { font: 600 22px var(--mono); white-space: nowrap; }
 
 /* ---------- controls */
 .ctl { position: absolute; right: 22px; bottom: 16px; display: flex; gap: 8px; opacity: 0; transition: opacity .3s; z-index: 10; }
@@ -891,27 +896,30 @@ svg text { font-family: var(--sans); }
   </div>
 </section>
 
-<section class="slide light" id="s19" data-hold="3200" data-sec="Results">
-  <div class="eb">Results · Outcome reward against posterior reward, standard budget</div>
-  <h2 class="ttl">The outcome reward does not raise accuracy. The posterior reward does.</h2>
-  <div class="body" style="--top:290px">
-    <div style="display:grid;grid-template-columns:minmax(0,1fr) 700px;gap:80px;align-items:start">
+<section class="slide light" id="s19" data-hold="3200,3000" data-sec="Results">
+  <div class="eb">Results · Outcome reward, standard budget</div>
+  <h2 class="ttl">The outcome reward leaves accuracy at the base level</h2>
+  <div class="key" style="position:absolute;right:96px;top:214px;white-space:nowrap"><span><i style="--c:var(--base)"></i>Base</span><span><i style="--c:#3aa6a0"></i>GRPO, outcome reward</span><span><i style="--c:var(--acc)"></i>RLVB, posterior reward</span></div>
+  <div class="body" style="--top:280px">
+    <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:72px">
       <div>
-        <div style="display:flex;justify-content:space-between;align-items:center"><p class="lab">Accuracy (%) · mean of three models</p><div class="key"><span><i style="--c:var(--base)"></i>Base</span><span><i style="--c:#3aa6a0"></i>GRPO, outcome reward</span><span><i style="--c:var(--acc)"></i>RLVB</span></div></div>
-        <div class="bars" id="bars19" style="--h:470px;--w:74px;padding-left:44px;margin-top:30px"></div>
+        <p class="lab">Accuracy (%) · standard budget</p>
+        <div class="bars" id="bars19" style="--h:410px;--w:22px;padding-left:44px;margin-top:22px;gap:40px"></div>
       </div>
-      <div class="card an" data-s="1" style="padding:34px 36px">
-        <p class="lab">Training groups where every member gets the same reward</p>
-        <div style="margin-top:34px">
-          <div class="r19 an" data-s="1"><div class="nm"><b style="color:#2c8a85">GRPO</b><span>a group is the episodes of one game</span></div>
-          <div class="tk"><i class="an hbar" data-s="1" style="--d:250;left:31.3%;width:57.2%;background:#3aa6a0"></i><em style="left:calc(88.5% + 14px);color:#2c8a85">19–53%</em></div></div>
-          <div class="r19 an" data-s="1"><div class="nm"><b style="color:var(--acc)">RLVB</b><span>a group is the turns sampled at one state</span></div>
-          <div class="tk"><i class="an hbar" data-s="1" style="--d:250;left:3.3%;width:20.0%;background:var(--acc)"></i><em style="left:calc(23.3% + 14px);color:var(--acc)">2–14%</em></div></div>
-          <div class="r19 ax"><span></span><div class="tk"><u style="left:0">0</u><u style="left:33.33%">20</u><u style="left:66.67%">40</u><u style="left:100%">60%</u></div></div>
+      <div class="an" data-s="1">
+        <p class="lab">Groups with no learning signal (%)</p>
+        <div style="margin-top:22px">
+          <div class="g19"><div class="hd"><b style="color:#2c8a85">GRPO</b><span>group = the episodes of one game</span></div>
+          <div class="ch"><i class="z an pop" data-s="1" style="--d:250">0</i><i class="z an pop" data-s="1" style="--d:320">0</i><i class="z an pop" data-s="1" style="--d:390">0</i><i class="z an pop" data-s="1" style="--d:460">0</i><i class="z an pop" data-s="1" style="--d:530">0</i><em>no episode wins</em></div>
+          <div class="tr"><div class="tk"><i class="an hbar" data-s="1" style="--d:700;left:18.8%;width:34.3%;background:#3aa6a0"></i></div><b style="color:#2c8a85">19–53%</b></div></div>
+          <div class="g19"><div class="hd"><b style="color:var(--acc)">RLVB</b><span>group = the turns sampled at one state</span></div>
+          <div class="ch"><i class="r0 an pop" data-s="1" style="--d:250">0.00</i><i class="r1 an pop" data-s="1" style="--d:320">−0.69</i><i class="r2 an pop" data-s="1" style="--d:390">−7.42</i><i class="r1 an pop" data-s="1" style="--d:460">−0.69</i><i class="r0 an pop" data-s="1" style="--d:530">0.00</i><em>rewards differ</em></div>
+          <div class="tr"><div class="tk"><i class="an hbar" data-s="1" style="--d:700;left:2%;width:12%;background:var(--acc)"></i></div><b style="color:var(--acc)">2–14%</b></div></div>
         </div>
-        <p class="cap" style="margin-top:30px;font-size:25px">Such a group gives no learning signal.</p>
+        <p class="src" style="margin-top:20px">After 50 updates · range over the three models</p>
       </div>
     </div>
+    <p class="cap an" data-s="2" style="margin-top:26px;padding-top:22px;border-top:1px solid var(--line2)">Mean of the nine settings: Base 25.6, GRPO 24.6, RLVB <b class="c-acc">42.7</b>.</p>
   </div>
 </section>
 
@@ -1128,8 +1136,8 @@ window.RLVB_DATA={"candle": {"members": ["boreas", "eurus", "notus", "zephyr", "
     let k = 0;
     const grid = (opt.ticks || []).map(t => `<i class="grid-y" style="bottom:${t / max * 100}%">${opt.tickLab ? `<span>${t}</span>` : ""}</i>`).join("");
     el.innerHTML = panels.map((p, pi) => `<div class="panel">${p.name ? `<div class="pn">${p.name}</div>` : ""}<div class="gs">${p.groups.map((g, gi) => { const top = Math.max(...g.bars.map(b => b.v));
-      return `<div class="g"><div class="cols">${gi === 0 ? grid.replace(/<span>.*?<\/span>/g, m => pi === 0 ? m : "") : grid.replace(/<span>.*?<\/span>/g, "")}${g.bars.map(b => { const v = b.v / max * 100, d = (opt.stagger ?? 35) * (k++), lv = (opt.liftLab ? top : b.v) / max * 100;
-        return `<div class="bw" style="--c:${b.c}${b.lc ? ";--lc:" + b.lc : b.c === P ? ";--lc:var(--ppo-ink)" : ""}"><div class="b an bar" data-s="${b.s || 0}" style="height:${v}%;--d:${d}"></div>${b.lab ? `<div class="bv an" data-s="${b.s || 0}" style="bottom:calc(${lv}% + 6px);${b.v < top && b.c === R && g.bars.length > 3 ? "left:calc(50% + 14px);" : ""}--d:${d + 700}">${b.t ?? b.v}</div>` : ""}</div>`; }).join("")}</div><div class="gn">${g.name}</div></div>`; }).join("")}</div></div>`).join("");
+      return `<div class="g"><div class="cols">${gi === 0 ? grid.replace(/<span>.*?<\/span>/g, m => pi === 0 ? m : "") : grid.replace(/<span>.*?<\/span>/g, "")}${g.bars.map(b => { const v = b.v / max * 100, d = (opt.stagger ?? 35) * (k++), lv = (opt.liftLab ? top : (b.lv ?? b.v)) / max * 100;
+        return `<div class="bw" style="--c:${b.c}${b.lc ? ";--lc:" + b.lc : b.c === P ? ";--lc:var(--ppo-ink)" : ""}"><div class="b an bar" data-s="${b.s || 0}" style="height:${v}%;--d:${d}"></div>${b.lab ? `<div class="bv an" data-s="${b.s || 0}" style="bottom:calc(${lv}% + 6px);${b.lx ? `left:calc(50% + ${b.lx}px);` : b.v < top && b.c === R && g.bars.length > 3 ? "left:calc(50% + 14px);" : ""}--d:${d + 700}">${b.t ?? b.v}</div>` : ""}</div>`; }).join("")}</div><div class="gn">${g.name}</div></div>`; }).join("")}</div></div>`).join("");
   }
   function pairs(el, groups, opt = {}) {
     let k = 0, out = "";
@@ -1457,9 +1465,9 @@ window.RLVB_DATA={"candle": {"members": ["boreas", "eurus", "notus", "zephyr", "
       `<div class="m37"><span class="rn">${r[0]}</span><span class="mk ${r[1] ? "on" : ""}"></span><span class="mk ${r[2] ? "on" : ""}"></span><div class="tk"><i class="an hbar" data-s="1" style="--d:${200 + i * 160};width:${r[3] / 42 * 100}%;${r[4]}"></i></div><b style="color:${r[5]}">${r[3].toFixed(1)}</b></div>`).join("");
   })();
 
-  // s19: Base, GRPO (action-only) and RLVB at the standard budget, mean of the three models (tab:main)
-  (() => { const D = { "HiddenGames": [24.7, 26.8, 38.6], "Pro-Worlds": [17.4, 15.1, 30.2], "RoboQuest": [34.7, 32.0, 59.3] }, C = [B, G, R], LC = ["var(--ink2)", "#2c8a85", R];
-    bars($("#bars19"), [{ groups: Object.keys(D).map(bn => ({ name: bn, bars: D[bn].map((v, k) => ({ v, c: C[k], lc: LC[k], lab: true, t: v.toFixed(1) })) })) }], 68, { stagger: 90, ticks: [0, 20, 40, 60], tickLab: true });
+  // s19: Base, GRPO (action-only) and RLVB at the standard budget, all nine settings (tab:main; models in the order of MODELS)
+  (() => { const D = { "HiddenGames": [[26.5, 32.5, 48.5], [24.6, 24.9, 36.2], [22.9, 23.1, 31.1]], "Pro-Worlds": [[20.2, 15.1, 32.1], [17.2, 15.2, 28.7], [14.8, 14.9, 29.9]], "RoboQuest": [[39.6, 36.9, 54.0], [28.4, 24.3, 61.2], [36.2, 34.7, 62.7]] }, C = [B, G, R], LC = ["var(--ink2)", "#2c8a85", R];
+    bars($("#bars19"), Object.keys(D).map(bn => ({ name: bn, groups: MODELS.map((m, i) => ({ name: m.replace("Qwen", "Q"), bars: D[bn][i].map((v, k) => ({ v, c: C[k], lc: LC[k], lab: k > 0, t: v.toFixed(1), ...(k === 1 ? { lv: Math.max(D[bn][i][0], v), lx: -13 } : {}) })) })) })), 70, { stagger: 45, ticks: [0, 20, 40, 60], tickLab: true });
   })();
 
   // step tracker on the four method slides, and the three research questions on the RQ slides
