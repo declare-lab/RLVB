@@ -41,7 +41,7 @@
 
   /* ---------------- static charts ---------------- */
   // s5: moves used out of 150 on Pro-Worlds, base model stating its belief; accuracy with 35 and 150 moves
-  $("#trk5").innerHTML = [["Qwen3.5-4B", 19.9, 23.9, 26.1], ["Qwen3-VL-4B", 9.3, 18.2, 18.3], ["Qwen3-VL-8B", 10.2, 20.5, 17.7]].map((r, i) =>
+  $("#trk5").innerHTML = [["Qwen3.5-4B", 19.9, 28.2, 26.1], ["Qwen3-VL-4B", 9.3, 18.2, 18.3], ["Qwen3-VL-8B", 10.2, 17.9, 17.7]].map((r, i) =>
     `<div class="trk an" style="--d:${i * 150}"><div class="th"><span class="tm">${r[0]}</span><span class="tv"><b>${r[1]}</b> moves</span><span class="ta">${r[2]} → ${r[3]}%</span></div>
      <div class="rail"><i class="an hbar" style="--d:${400 + i * 200};width:${r[1] / 150 * 100}%"></i></div></div>`).join("");
 
@@ -114,17 +114,18 @@
           <span class="lab">weight</span><b class="mono" style="font-size:30px;color:${up ? "var(--acc)" : "var(--ink3)"}">${up ? "+4.95 ↑" : "−4.95 ↓"}</b></div>
       </div></div>`; }).join(""); })();
 
-  // s18: Table 1, standard budget. Order of benchmarks: HiddenGames, Pro-Worlds, RoboQuest
-  (() => { const T1 = { "Qwen3.5-4B": [[26.5, 20.2, 39.6], [38.1, 23.9, 41.3], [32.5, 15.1, 36.9], [40.5, 29.1, 57.1], [48.5, 32.1, 54.0]],
-      "Qwen3-VL-4B": [[24.6, 17.2, 28.4], [24.5, 18.2, 34.0], [24.9, 15.2, 24.3], [25.9, 15.1, 38.7], [36.2, 28.7, 61.2]],
-      "Qwen3-VL-8B": [[22.9, 14.8, 36.2], [23.9, 20.5, 39.8], [23.1, 14.9, 34.7], [26.4, 16.9, 51.4], [31.1, 29.9, 62.7]] };
-    const C = [B, B2, G, P, R], S = [0, 0, 1, 1, 2];
-    bars($("#bars18"), Object.keys(T1).map(m => ({ name: m, groups: ["HiddenGames", "Pro-Worlds", "RoboQuest"].map((bn, j) =>
-      ({ name: bn, bars: T1[m].map((row, k) => ({ v: row[j], c: C[k], s: S[k], lab: k === 4, t: row[j].toFixed(1) })) })) })), 70, { stagger: 18, ticks: [0, 20, 40, 60], tickLab: true });
+  // s18: Table 1, block "150 moves on every task". Order of benchmarks: HiddenGames, Pro-Worlds, RoboQuest.
+  // Rows per model: Base (w/ belief), PPO (belief + action), RLVB. Other baselines have no 150-move test.
+  (() => { const T150 = { "Qwen3.5-4B": [[43.7, 26.1, 43.5], [46.3, 39.2, 58.0], [50.7, 54.0, 63.1]],
+      "Qwen3-VL-4B": [[27.1, 18.3, 34.0], [27.2, 14.0, 39.0], [39.9, 44.6, 63.9]],
+      "Qwen3-VL-8B": [[27.5, 17.7, 39.0], [31.0, 14.7, 51.4], [34.7, 53.1, 65.5]] };
+    const C = [B2, P, R];
+    bars($("#bars18"), Object.keys(T150).map(m => ({ name: m, groups: ["HiddenGames", "Pro-Worlds", "RoboQuest"].map((bn, j) =>
+      ({ name: bn, bars: T150[m].map((row, k) => ({ v: row[j], c: C[k], s: k, lab: true, t: row[j].toFixed(1) })) })) })), 70, { stagger: 30, ticks: [0, 20, 40, 60], tickLab: true });
   })();
 
-  // s20: Pro-Worlds accuracy with 35 and 150 moves
-  (() => { const g = $("#slope20"), Y = v => 610 - v / 60 * 500, PW = { "Qwen3.5-4B": [[23.9, 26.1], [29.1, 39.2], [32.1, 54.0]], "Qwen3-VL-4B": [[18.2, 18.3], [15.1, 14.0], [28.7, 44.6]], "Qwen3-VL-8B": [[20.5, 17.7], [16.9, 14.7], [29.9, 53.1]] };
+  // s20: Pro-Worlds accuracy with 35 and 150 moves (tab:budget in the supplement, three seeds)
+  (() => { const g = $("#slope20"), Y = v => 610 - v / 60 * 500, PW = { "Qwen3.5-4B": [[28.2, 26.1], [29.1, 39.2], [32.1, 54.0]], "Qwen3-VL-4B": [[18.2, 18.3], [15.1, 14.0], [28.7, 44.6]], "Qwen3-VL-8B": [[17.9, 17.7], [16.9, 14.7], [29.9, 53.1]] };
     const col = [B2, P, R], ink = [B2, "var(--ppo-ink)", R], nm = ["Base, stating its belief", "PPO, judged belief reward", "RLVB"];
     
     // spread labels at one end so that none sits closer than 26px to the next
