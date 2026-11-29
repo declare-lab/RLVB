@@ -311,6 +311,14 @@ svg text { font-family: var(--sans); }
 .t34 .trk34 i { display: block; height: 100%; flex: none; }
 .t34 .tot { font: 500 50px var(--serif); white-space: nowrap; }
 
+.s35row { display: grid; grid-template-columns: 170px 1fr; column-gap: 18px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.s35row .nm { font: 600 25px var(--sans); }
+.s35row .ln { display: grid; grid-template-columns: 1fr 76px; align-items: center; column-gap: 12px; height: 34px; }
+.s35row .tk { position: relative; height: 22px; background: var(--soft); border-radius: 5px; }
+.s35row .tk i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; }
+.s35row b { font: 600 22px var(--mono); }
+#bars35 .g .cols { gap: 9px; } #bars35 .bv { font-size: 16px; }
+
 /* ---------- controls */
 .ctl { position: absolute; right: 22px; bottom: 16px; display: flex; gap: 8px; opacity: 0; transition: opacity .3s; z-index: 10; }
 .app:hover .ctl, .ctl:focus-within { opacity: 1; }
@@ -789,6 +797,26 @@ svg text { font-family: var(--sans); }
 </section>
 
 <!-- 22 -->
+<section class="slide light" id="s35" data-sec="Results">
+  <div class="eb">Results · Evidence at the answer</div>
+  <h2 class="ttl">RLVB answers with the most evidence</h2>
+  <div class="key" style="position:absolute;right:96px;top:206px;white-space:nowrap"><span><i style="--c:var(--base2)"></i>Base, stating its belief</span><span><i style="--c:var(--ppo)"></i>PPO, judged belief reward</span><span><i style="--c:var(--acc)"></i>RLVB</span></div>
+  <div class="body" style="--top:280px">
+    <div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:70px">
+      <div>
+        <p class="lab">Mean posterior of the answer (%) · 150 moves</p>
+        <div class="bars" id="bars35" style="--h:410px;--w:31px;padding-left:44px;margin-top:22px;gap:36px"></div>
+      </div>
+      <div class="an" data-s="1">
+        <p class="lab">Answered with sufficient evidence (% of episodes)</p>
+        <div id="suff35" style="margin-top:26px"></div>
+        <p class="src" style="margin-top:20px">150 moves · three models pooled</p>
+      </div>
+    </div>
+    <p class="cap an" data-s="2" style="margin-top:26px;padding-top:22px;border-top:1px solid var(--line2)">With sufficient evidence, answers are right in <b>65–92%</b> of cases. At the lowest level of evidence, in 2–13%.</p>
+  </div>
+</section>
+
 <section class="slide dark" id="s22" data-hold="1000,1000,1000" data-sec="Why it works">
   <div class="eb">Why it works</div>
   <h2 class="ttl">Three possible explanations</h2>

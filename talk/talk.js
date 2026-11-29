@@ -316,6 +316,14 @@
       <div></div><div class="key" style="margin-top:-8px"><span><i style="--c:var(--open)"></i>playing games to sample turns</span><span><i style="--c:var(--acc)"></i>updating the model</span></div><div></div>`;
   })();
 
+  // s35: evidence at the answer. Left: tab:process, column Post. (150 moves). Right: 4b_working.tex, pooled over models.
+  (() => { const POST = { "HiddenGames": [[41.6, 47.8, 72.6], [21.0, 21.1, 40.6], [21.5, 27.3, 38.4]], "Pro-Worlds": [[27.3, 37.5, 55.0], [17.0, 14.3, 45.7], [18.2, 15.7, 52.3]] };
+    bars($("#bars35"), Object.keys(POST).map(bn => ({ name: bn, groups: MODELS.map((m, i) => ({ name: m.replace("Qwen", "Q"), bars: POST[bn][i].map((v, k) => ({ v, c: [B2, P, R][k], lab: true, t: v.toFixed(1) })) })) })), 80, { stagger: 60, ticks: [0, 20, 40, 60, 80], tickLab: true });
+    const SUFF = [["HiddenGames", 16, 20, 53], ["Pro-Worlds", 1.8, 8, 49], ["RoboQuest", 45, 58, 79]], col = [B2, P, R], ink = ["var(--ink2)", "var(--ppo-ink)", R];
+    $("#suff35").innerHTML = SUFF.map((r, i) => `<div class="s35row"><span class="nm">${r[0]}</span><div>${[1, 2, 3].map(k =>
+      `<div class="ln"><div class="tk"><i class="an hbar" data-s="1" style="--d:${i * 200 + k * 90};width:${r[k]}%;background:${col[k - 1]}"></i></div><b style="color:${ink[k - 1]}">${r[k]}%</b></div>`).join("")}</div></div>`).join("");
+  })();
+
   // step tracker on the four method slides, and the three research questions on the RQ slides
   ["s12", "s13", "s14", "s15"].forEach((id, k) => $("#" + id).appendChild(h(`<div class="steps4" aria-hidden="true">${[1, 2, 3, 4].map(n => `<i class="${n === k + 1 ? "on" : ""}">${n}</i>`).join("")}</div>`)));
   ["s24", "s25", "s26"].forEach((id, k) => $("#" + id).appendChild(h(`<div class="steps4" aria-hidden="true">${["reads better?", "better steps?", "acts on its belief?"].map((t, n) => `<span class="${n === k ? "on" : ""}">RQ${n + 1} · ${t}</span>`).join("")}</div>`)));
