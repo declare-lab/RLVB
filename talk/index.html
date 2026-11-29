@@ -331,6 +331,37 @@ svg text { font-family: var(--sans); }
 .ctl { pointer-events: none; } .app:hover .ctl, .ctl:focus-within { pointer-events: auto; }
 .app.isfs:not(.moved) .ctl:not(:focus-within) { pointer-events: none; } .app.isfs:not(.moved) .frame { cursor: none; }
 .grid-y { z-index: 0; } .bars .bw { z-index: 1; }
+
+/* an equation read part by part: under each part, what it means and its value here */
+.eqr { display: flex; align-items: flex-start; gap: 10px; white-space: nowrap; font-size: 54px; }
+.eqr > span { padding-top: 0; }
+.eqr .tm { display: inline-flex; flex-direction: column; align-items: center; }
+.eqr .tm .sy { padding: 0 12px; }
+.eqr .tm .br { width: 100%; height: 12px; margin-top: 10px; border: 2px solid var(--c, var(--ink3)); border-top: 0; border-radius: 0 0 9px 9px; }
+.eqr .tm .wd { margin-top: 10px; min-width: 180px; max-width: 250px; font: 500 24px/1.25 var(--sans); color: var(--ink2); text-align: center; white-space: normal; }
+.eqr .tm .vl { margin-top: 8px; font: 600 32px var(--mono); color: var(--c, var(--ink)); }
+.eqr .tm .vl.mute { font: 500 24px var(--sans); color: var(--ink3); }
+.vrow { display: grid; grid-template-columns: 350px minmax(0, 1fr) 300px; gap: 40px; align-items: start; padding: 38px 0 44px; }
+.vrow + .vrow { border-top: 1px solid var(--line2); }
+.vrow .vis .note { margin-top: 14px; }
+.vrow .outs { margin-top: 16px; display: grid; gap: 10px; font: 500 24px var(--sans); color: var(--ink2); }
+.vrow .outs span::before { content: "\2713"; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 10px; border-radius: 50%; background: var(--ok); color: #fff; font-size: 15px; }
+.vrow .val { text-align: right; }
+.vrow .val b { display: block; font: 500 88px/1 var(--serif); letter-spacing: -.02em; }
+.vrow .val span { display: block; margin-top: 12px; font: 400 24px var(--sans); color: var(--ink3); }
+.chip.accb { background: var(--acc); color: #fff; }
+.pbar { display: flex; height: 46px; border-radius: 8px; overflow: hidden; gap: 3px; }
+.pbar i { display: block; }
+.abl { display: grid; grid-template-columns: 430px repeat(3, minmax(0, 1fr)); column-gap: 28px; align-items: center; }
+.abl .hd { font: 500 30px var(--serif); padding-bottom: 12px; }
+.abl .grp { grid-column: 1 / -1; margin-top: 18px; padding: 16px 0 6px; border-top: 1px solid var(--line2); }
+.abl .nm { font: 500 27px var(--sans); color: var(--ink2); padding: 15px 0; }
+.abl .nm.rl { color: var(--acc); font-weight: 600; }
+.abl .c { display: flex; align-items: center; gap: 12px; }
+.abl .c i { display: block; height: 32px; border-radius: 0 5px 5px 0; background: #c5c7d0; }
+.abl .c.rl i { background: var(--acc); }
+.abl .c b { font: 500 25px var(--mono); }
+.abl .c.rl b { color: var(--acc); font-weight: 600; }
 </style>
 
 <div class="app" id="app">
@@ -567,30 +598,65 @@ svg text { font-family: var(--sans); }
 </section>
 
 <!-- 13 -->
-<section class="slide light" id="s13" data-hold="3000,3200" data-sec="The method">
+<section class="slide light" id="s13" data-hold="4200" data-sec="The method">
   <div class="eb">The method · The posterior teacher</div>
   <h2 class="ttl">The teacher compares answering now with one more step</h2>
-  <div class="body">
-    <div style="display:grid;grid-template-columns:1090px 1fr;gap:56px;height:100%">
-      <svg viewBox="0 0 1090 640" width="1090" height="640" role="img" aria-label="At a posterior split evenly between cups 2 and 4, answering now is right half the time. Lifting cup 2 reveals the answer, and the next answer is right for certain.">
-        <g class="an"><rect class="node" x="0" y="250" width="270" height="140" rx="20"/><text class="ns" x="135" y="288">posterior</text><text x="135" y="338" text-anchor="middle" style="font:500 34px var(--mono);fill:var(--open)">0.5 · 0.5</text><text class="ns" x="135" y="424">cups 2 and 4 remain</text></g>
-        <path class="edge bad an draw" style="--d:300;--len:330" d="M270 290 C 350 290, 340 136, 420 136"/>
-        <g class="an" style="--d:500"><rect x="420" y="90" width="230" height="92" rx="14" style="fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5"/><text x="535" y="136" text-anchor="middle" dominant-baseline="central" style="font:600 27px var(--mono);fill:var(--bad)">SUBMIT 4</text>
-          <text x="420" y="34" style="font:600 30px var(--sans);fill:var(--ink)">answer now</text><text x="420" y="70" style="font:400 24px var(--sans);fill:var(--ink2)">right half the time</text></g>
-        <path class="edge acc an draw" data-s="1" style="--len:330" d="M270 350 C 350 350, 340 505, 420 505"/>
-        <g class="an" data-s="1" style="--d:250"><rect x="420" y="459" width="230" height="92" rx="14" style="fill:var(--acc-soft);stroke:var(--acc);stroke-width:1.5"/><text x="535" y="505" text-anchor="middle" dominant-baseline="central" style="font:600 27px var(--mono);fill:var(--acc)">LIFT 2</text></g>
-        <path class="edge an draw" data-s="1" style="--d:500;--len:150" d="M650 490 C 700 490, 690 420, 740 420"/>
-        <path class="edge an draw" data-s="1" style="--d:500;--len:150" d="M650 520 C 700 520, 690 590, 740 590"/>
-        <g class="an" data-s="1" style="--d:750"><rect class="node" x="740" y="380" width="250" height="80" rx="14"/><text class="nt" x="865" y="420" style="font-size:23px">empty → cup 4</text><circle cx="1036" cy="420" r="22" style="fill:var(--ok)"/><path d="M1026 421 l7 7 l13 -15" style="fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/></g>
-        <g class="an" data-s="1" style="--d:900"><rect class="node" x="740" y="550" width="250" height="80" rx="14"/><text class="nt" x="865" y="590" style="font-size:23px">red → cup 2</text><circle cx="1036" cy="590" r="22" style="fill:var(--ok)"/><path d="M1026 591 l7 7 l13 -15" style="fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/></g>
-        <g class="an" data-s="1" style="--d:1100"><text x="420" y="404" style="font:600 30px var(--sans);fill:var(--ink)">one more step</text><text x="420" y="440" style="font:400 24px var(--sans);fill:var(--ink2)">then right for certain</text></g>
+  <div class="body" style="--top:270px">
+    <div class="vrow an">
+      <div class="vis"><p class="lab" style="margin-bottom:16px">Answer now</p><span class="chip bad">SUBMIT 4</span><p class="note">a guess between cups 2 and 4</p></div>
+      <p class="formula eqr"><span><i>Q</i>(<i>b</i>, <i>y</i>) = log(</span>
+        <span class="tm an" style="--d:500;"><span class="sy"><i>c</i>(<i>t</i>)</span><span class="br"></span><span class="wd">discount for the time used</span><span class="vl mute">shared</span></span>
+        <span class="tm an" style="--d:800;--c:var(--bad)"><span class="sy"><i>ρ̂</i>(<i>b</i>)</span><span class="br"></span><span class="wd">how often such an answer is right</span><span class="vl">1/2</span></span>
+        <span class="tm an" style="--d:1100;"><span class="sy"><i>b</i>(<i>y</i>) <span class="op">/</span> <i>b</i><sub>max</sub></span><span class="br"></span><span class="wd">is it the most likely answer?</span><span class="vl">1</span></span>
+        <span>)</span></p>
+      <div class="val an c-bad" style="--d:1500"><b>−0.69</b><span>the log of 1/2</span></div>
+    </div>
+    <div class="vrow an" data-s="1">
+      <div class="vis"><p class="lab" style="margin-bottom:16px">One more step</p><span class="chip accb">LIFT 2</span>
+        <div class="outs"><span>empty: it is cup 4</span><span>red cylinder: it is cup 2</span></div></div>
+      <p class="formula eqr"><span><i>Q</i>(<i>b</i>, <i>a</i>) =</span>
+        <span class="tm an" style="--d:500;"><span class="sy"><span class="op bigop">Σ</span><sub><i>o</i></sub> <i>p</i>(<i>o</i> <span class="op">|</span> <i>b</i>, <i>a</i>)</span><span class="br"></span><span class="wd">each thing the lift can show</span><span class="vl">1/2 and 1/2</span></span>
+        <span class="tm an" style="--d:800;--c:var(--acc)"><span class="sy"><i>V</i>(<i>b</i>′)</span><span class="br"></span><span class="wd">value of the best action after it</span><span class="vl">−0.02</span></span></p>
+      <div class="val an c-acc" style="--d:1200"><b>−0.02</b><span>a sure answer, one step later</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13b -->
+<section class="slide light" id="s36" data-hold="3400,3400" data-sec="The method">
+  <div class="eb">The method · The posterior teacher</div>
+  <h2 class="ttl">The teacher almost always takes the action with the higher value</h2>
+  <div class="body" style="--top:300px">
+    <div style="display:grid;grid-template-columns:700px minmax(0,1fr);gap:50px;align-items:start">
+      <svg viewBox="0 0 820 250" width="700" height="213" role="img" aria-label="On a value axis, answering now sits at minus 0.69 and one more step at minus 0.02. The gap is minus 0.67.">
+        <path class="edge an draw" style="--len:700" d="M60 150 H760"/>
+        <g class="an" style="--d:200"><text x="60" y="118" text-anchor="middle" style="font:500 19px var(--mono);fill:var(--ink3)">−0.8</text><text x="760" y="118" text-anchor="middle" style="font:500 19px var(--mono);fill:var(--ink3)">0</text><text x="410" y="118" text-anchor="middle" style="font:500 19px var(--mono);fill:var(--ink3)">value</text></g>
+        <g class="an pop" style="--d:500"><circle cx="154" cy="150" r="14" style="fill:var(--bad)"/></g>
+        <g class="an" style="--d:500"><text x="154" y="40" text-anchor="middle" style="font:600 26px var(--sans);fill:var(--ink)">answer now</text><text x="154" y="78" text-anchor="middle" style="font:600 28px var(--mono);fill:var(--bad)">−0.69</text></g>
+        <g class="an pop" style="--d:900"><circle cx="743" cy="150" r="14" style="fill:var(--acc)"/></g>
+        <g class="an" style="--d:900"><text x="762" y="40" text-anchor="end" style="font:600 26px var(--sans);fill:var(--ink)">one more step</text><text x="762" y="78" text-anchor="end" style="font:600 28px var(--mono);fill:var(--acc)">−0.02</text></g>
+        <path class="an draw" style="--d:1300;--len:660;fill:none;stroke:var(--ink);stroke-width:2" d="M154 180 V198 H743 V180"/>
+        <text class="an" x="448" y="238" text-anchor="middle" style="--d:1600;font:600 28px var(--mono);fill:var(--ink)">gap Δ = −0.67</text>
       </svg>
-      <div style="display:flex;flex-direction:column;gap:30px;padding-top:6px">
-        <div class="an" style="--d:600"><p class="lab">Value of an answer</p><p class="formula" style="font-size:38px;margin-top:10px;white-space:nowrap"><i>Q</i>(<i>b</i>, <i>y</i>) = log(<i>c</i>(<i>t</i>) <i>ρ̂</i>(<i>b</i>) <i>b</i>(<i>y</i>) <span class="op">/</span> <i>b</i><sub>max</sub>)</p></div>
-        <div class="an" data-s="1" style="--d:1200"><p class="lab">Value of a step</p><p class="formula" style="font-size:38px;margin-top:10px;white-space:nowrap"><i>Q</i>(<i>b</i>, <i>a</i>) = <span class="op bigop">Σ</span><sub><i>o</i></sub> <i>p</i>(<i>o</i> <span class="op">|</span> <i>b</i>, <i>a</i>) <i>V</i>(<i>b</i>′)</p></div>
-        <div class="an" data-s="2"><p class="lab">The teacher</p><p class="formula" style="font-size:38px;margin-top:10px;white-space:nowrap"><i>π</i>*(answer) = <i>σ</i>(Δ <span class="op">/</span> <i>τ</i>)</p>
-          <p class="cap" style="margin-top:14px;font-size:23px">Δ: value of the best answer minus value of the best step. ρ̂: the agent's measured answer accuracy. c(t): time discount.</p></div>
-        <p class="cap an" data-s="2" style="--d:400;color:var(--acc);font-weight:600">Here the teacher puts almost all its probability on the lifts.</p>
+      <div class="an" data-s="1">
+        <p class="lab" style="margin-bottom:18px">How often the teacher answers</p>
+        <div style="display:flex;align-items:flex-start;gap:26px">
+          <p class="formula eqr" style="font-size:48px"><span><i>π</i>*(answer) = <i>σ</i>(</span>
+            <span class="tm an" style="--d:400;"><span class="sy">Δ</span><span class="br"></span><span class="wd">the gap in value</span><span class="vl">−0.67</span></span>
+            <span class="op">/</span>
+            <span class="tm an" style="--d:700;"><span class="sy"><i>τ</i></span><span class="br"></span><span class="wd">how strict the teacher is</span><span class="vl">0.1</span></span>
+            <span>)</span><span class="an c-bad" style="--d:1100;font:600 44px var(--mono);margin-left:10px">= 0.1%</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="an" data-s="2" style="margin-top:64px">
+      <div style="display:flex;justify-content:space-between;font:600 24px var(--sans);margin-bottom:10px"><span class="c-acc">lift a cup · 99.9%</span><span class="c-bad">answer · 0.1%</span></div>
+      <div class="pbar"><i class="an hbar" data-s="2" style="--d:200;flex:1;background:var(--acc)"></i><i style="width:8px;background:var(--bad)"></i></div>
+      <div style="margin-top:44px;display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+        <span class="lab">Reward = log of the teacher's probability</span>
+        <span class="chip ghost">LIFT 2</span><b class="mono c-ok" style="font-size:44px">0.00</b>
+        <span class="chip ghost" style="margin-left:26px">SUBMIT 4</span><b class="mono c-bad" style="font-size:44px">−7.42</b>
+        <span class="note">the 0.1% is shared by cups 2 and 4</span>
       </div>
     </div>
   </div>
@@ -762,6 +828,22 @@ svg text { font-family: var(--sans); }
       </div>
     </div>
     <p class="cap an" data-s="1" style="--d:900;margin-top:44px;padding-top:28px;border-top:1px solid var(--line2);font-size:30px">RLVB is ahead of GRPO in <b>9 of 9</b> settings, by 18.1 points on average.</p>
+  </div>
+</section>
+
+<!-- 19b -->
+<section class="slide light" id="s37" data-hold="3600" data-sec="Results">
+  <div class="eb">Results · Ablations on Qwen3-VL-4B, standard budget</div>
+  <h2 class="ttl">The action term carries the gain</h2>
+  <div class="body" style="--top:282px">
+    <div class="abl an">
+      <span></span><span class="hd">HiddenGames</span><span class="hd">Pro-Worlds</span><span class="hd">RoboQuest</span>
+      <p class="lab grp" style="margin-top:0;border-top:0;padding-top:0">What the reward scores · small sample set</p>
+      <span class="nm">no training, Base (w/ belief)</span><div class="c"><i class="an hbar" data-s="0" style="--d:0;width:130px"></i><b>24.5</b></div><div class="c"><i class="an hbar" data-s="0" style="--d:0;width:96px"></i><b>18.2</b></div><div class="c"><i class="an hbar" data-s="0" style="--d:0;width:180px"></i><b>34.0</b></div><span class="nm rl">action term</span><div class="c rl"><i class="an hbar" data-s="0" style="--d:90;width:187px"></i><b>35.3</b></div><div class="c rl"><i class="an hbar" data-s="0" style="--d:90;width:127px"></i><b>23.9</b></div><div class="c rl"><i class="an hbar" data-s="0" style="--d:90;width:294px"></i><b>55.5</b></div><span class="nm">action term + belief term</span><div class="c"><i class="an hbar" data-s="0" style="--d:180;width:190px"></i><b>35.9</b></div><div class="c"><i class="an hbar" data-s="0" style="--d:180;width:115px"></i><b>21.7</b></div><div class="c"><i class="an hbar" data-s="0" style="--d:180;width:243px"></i><b>45.8</b></div><span class="nm">belief term only</span><div class="c"><i class="an hbar" data-s="0" style="--d:270;width:130px"></i><b>24.6</b></div><div class="c"><i class="an hbar" data-s="0" style="--d:270;width:77px"></i><b>14.6</b></div><div class="c"><i class="an hbar" data-s="0" style="--d:270;width:104px"></i><b>19.7</b></div>
+      <p class="lab grp an" data-s="1">What the agent writes · full sample set</p>
+      <div class="an" data-s="1" style="display:contents"><span class="nm rl">belief line, then action</span><div class="c rl"><i class="an hbar" data-s="1" style="--d:0;width:192px"></i><b>36.2</b></div><div class="c rl"><i class="an hbar" data-s="1" style="--d:0;width:152px"></i><b>28.7</b></div><div class="c rl"><i class="an hbar" data-s="1" style="--d:0;width:324px"></i><b>61.2</b></div></div><div class="an" data-s="1" style="display:contents"><span class="nm">action only</span><div class="c"><i class="an hbar" data-s="1" style="--d:90;width:191px"></i><b>36.1</b></div><div class="c"><i class="an hbar" data-s="1" style="--d:90;width:147px"></i><b>27.7</b></div><div class="c"><i class="an hbar" data-s="1" style="--d:90;width:248px"></i><b>46.7</b></div></div>
+    </div>
+    <p class="cap an" data-s="1" style="--d:700;margin-top:30px;font-size:30px"><b>The belief term alone stays at the untrained level.</b> Without the written belief line, RoboQuest drops by 14.5 points.</p>
   </div>
 </section>
 
@@ -1316,7 +1398,7 @@ window.RLVB_DATA={"candle": {"members": ["boreas", "eurus", "notus", "zephyr", "
   })();
 
   // step tracker on the four method slides, and the three research questions on the RQ slides
-  ["s12", "s13", "s14", "s15"].forEach((id, k) => $("#" + id).appendChild(h(`<div class="steps4" aria-hidden="true">${[1, 2, 3, 4].map(n => `<i class="${n === k + 1 ? "on" : ""}">${n}</i>`).join("")}</div>`)));
+  [["s12", 0], ["s13", 1], ["s36", 1], ["s14", 2], ["s15", 3]].forEach(([id, k]) => $("#" + id).appendChild(h(`<div class="steps4" aria-hidden="true">${[1, 2, 3, 4].map(n => `<i class="${n === k + 1 ? "on" : ""}">${n}</i>`).join("")}</div>`)));
   ["s24", "s25", "s26"].forEach((id, k) => $("#" + id).appendChild(h(`<div class="steps4" aria-hidden="true">${["reads better?", "better steps?", "acts on its belief?"].map((t, n) => `<span class="${n === k ? "on" : ""}">RQ${n + 1} · ${t}</span>`).join("")}</div>`)));
 
   /* ---------------- engine ---------------- */
