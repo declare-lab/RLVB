@@ -246,6 +246,76 @@
       run.sites.forEach((s, i) => T(() => { paint(i, i === n - 1); if (i === n - 1) T(verdict, 600); }, 900 + i * 420)); }, leave() { clear(); } };
   })();
 
+  /* ---------------- s33: one sequence against several turns at one state ---------------- */
+  (() => { const g = $("#tl33"); let els = [];
+    const E = (tag, a, from, to, text, cls) => { const n = svg(tag, a, g, text); n.classList.add("e"); if (cls) cls.split(" ").forEach(c => n.classList.add(c)); els.push([n, from, to ?? 99]); return n; };
+    const chip = (x, y, w, label, from, to, st) => { const c = svg("g", {}, g); c.classList.add("e", "pop"); els.push([c, from, to ?? 99]);
+      svg("rect", { x: x - w / 2, y: y - 26, width: w, height: 52, rx: 12, class: "chipr", style: st || "" }, c); svg("text", { x, y, class: "chipt" }, c, label); return c; };
+    svg("path", { d: "M864 0 V690", style: "stroke:var(--line2);stroke-width:1.5;stroke-dasharray:6 8" }, g);
+    // ---- left: one sampled sequence
+    svg("text", { x: 0, y: 34, class: "hd" }, g, "RLVR and process rewards");
+    svg("text", { x: 0, y: 72, class: "sb" }, g, "ONE SAMPLED SEQUENCE");
+    const LX = [20, 190, 360, 530, 700], LY = 230, acts = ["LIFT 1", "LIFT 3", "LIFT 2", "SUBMIT 4"];
+    svg("path", { d: `M${LX[0]} ${LY} H${LX[4]}`, style: "stroke:var(--line2);stroke-width:2.5" }, g);
+    LX.forEach((x, i) => svg("circle", { cx: x, cy: LY, r: i === 4 ? 0 : 13, class: "st" }, g));
+    acts.forEach((a, i) => chip((LX[i] + LX[i + 1]) / 2, LY - 62, 150, a, i + 1));
+    const tok = svg("circle", { cx: LX[0], cy: LY, r: 9, class: "tok", style: "fill:var(--open)" }, g);
+    const oc = svg("g", {}, g); oc.classList.add("e", "pop"); els.push([oc, 5, 99]);
+    svg("circle", { cx: LX[4], cy: LY, r: 26, style: "fill:var(--ok)" }, oc); svg("path", { d: `M${LX[4] - 11} ${LY + 1} l8 8 l15 -17`, style: "fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round" }, oc);
+    E("text", { x: LX[4] + 38, y: LY + 7, style: "font:500 20px var(--mono);fill:var(--ok)" }, 5, 99, "outcome 1");
+    // GRPO: one outcome credits every step
+    acts.forEach((a, i) => { const x = (LX[i] + LX[i + 1]) / 2; const c = svg("g", {}, g); c.classList.add("e", "pop"); els.push([c, 6, 9]);
+      svg("rect", { x: x - 44, y: LY + 44, width: 88, height: 44, rx: 22, style: "fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5" }, c); svg("text", { x, y: LY + 66, "text-anchor": "middle", "dominant-baseline": "central", style: "font:600 26px var(--mono);fill:var(--ok)" }, c, "+"); });
+    E("path", { d: `M${LX[4] - 30} ${LY + 120} H${LX[0] + 60}`, style: "fill:none;stroke:var(--ok);stroke-width:2.5;stroke-dasharray:7 7" }, 6, 9);
+    E("text", { x: 0, y: LY + 232, class: "capn" }, 6, 9, "GRPO: one outcome credits every step of the sequence.");
+    // PPO: a judge and a critic give each step its own reward
+    [34, 62, 22, 78].forEach((hh, i) => { const x = (LX[i] + LX[i + 1]) / 2; E("rect", { x: x - 30, y: LY + 170 - hh, width: 60, height: hh, rx: 6, style: "fill:var(--ppo)" }, 9, 99, null, "pop"); });
+    E("path", { d: `M${LX[0] + 40} ${LY + 172} H${LX[4] - 40}`, style: "stroke:var(--line2);stroke-width:1.5" }, 9, 99);
+    E("text", { x: 0, y: LY + 232, class: "capn" }, 9, 99, "PPO: a judge and a critic give each step its own reward.");
+    svg("text", { x: 0, y: 640, style: "font:500 30px var(--serif);fill:var(--ink)" }, g, "The steps are credited along one sequence.");
+    svg("text", { x: 0, y: 680, class: "capn" }, g, "A step is never compared with another choice at the same state.");
+    // ---- right: several turns at one state
+    const RX = 928;
+    svg("text", { x: RX, y: 34, class: "hd rl" }, g, "RLVB");
+    svg("text", { x: RX, y: 72, class: "sb" }, g, "SEVERAL TURNS AT ONE STATE");
+    const SX = RX + 270, SY = 300, BY = [150, 250, 350, 450], CX = RX + 500;
+    svg("path", { d: `M${RX + 20} ${SY} H${SX}`, style: "stroke:var(--line2);stroke-width:2.5" }, g);
+    svg("circle", { cx: RX + 20, cy: SY, r: 11, class: "st" }, g); svg("circle", { cx: RX + 135, cy: SY, r: 11, class: "st" }, g);
+    svg("circle", { cx: SX, cy: SY, r: 17, class: "st cur" }, g);
+    E("text", { x: RX + 8, y: SY + 64, class: "sb" }, 1, 7, "after LIFT 1, 3");
+    E("text", { x: RX + 8, y: SY + 64, class: "sb" }, 7, 99, "then after LIFT 2");
+    E("text", { x: RX + 8, y: SY + 100, style: "font:500 22px var(--mono);fill:var(--open)" }, 1, 7, "cups 2, 4 remain");
+    E("text", { x: RX + 8, y: SY + 100, style: "font:500 22px var(--mono);fill:var(--ok)" }, 7, 99, "cup 4 remains");
+    const round = (opts, f0, t0, nums) => opts.forEach(([lab, good, val], i) => { const y = BY[i];
+      E("path", { d: `M${SX + 17} ${SY} C ${SX + 90} ${SY}, ${SX + 70} ${y}, ${CX - 80} ${y}`, style: `fill:none;stroke:${good ? "var(--acc)" : "var(--line2)"};stroke-width:${good ? 3.5 : 2.5}` }, f0 + 1, t0);
+      chip(CX, y, 160, lab, f0 + 1, t0, good ? "" : "");
+      E("text", { x: CX + 104, y, class: "val", style: `fill:${good ? "var(--ok)" : "var(--bad)"}` }, f0 + 2, t0, val);
+      const m = svg("g", {}, g); m.classList.add("e", "pop"); els.push([m, f0 + 3, t0]);
+      svg("circle", { cx: CX + 250, cy: y, r: 22, style: `fill:${good ? "var(--acc)" : "var(--soft)"};stroke:${good ? "var(--acc)" : "var(--line2)"};stroke-width:1.5` }, m);
+      svg("path", { d: good ? `M${CX + 250} ${y + 10} V${y - 9} m-8 8 l8 -9 l8 9` : `M${CX + 250} ${y - 10} V${y + 9} m-8 -8 l8 9 l8 -9`, style: `fill:none;stroke:${good ? "#fff" : "var(--ink3)"};stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round` }, m); });
+    round([["LIFT 2", 1, "0.00"], ["LIFT 2", 1, "0.00"], ["SUBMIT 4", 0, "−7.42"], ["SUBMIT 4", 0, "−7.42"]], 1, 7);
+    round([["SUBMIT 4", 1, "best"], ["SUBMIT 4", 1, "best"], ["LIFT 4", 0, "lower"], ["SUBMIT 2", 0, "lowest"]], 7, 99);
+    E("text", { x: CX + 104, y: 96, class: "sb" }, 3, 99, "REWARD");
+    E("text", { x: CX + 250, y: 96, class: "sb", "text-anchor": "middle" }, 4, 99, "WEIGHT");
+    svg("text", { x: RX, y: 640, style: "font:500 30px var(--serif);fill:var(--acc)" }, g, "Sample several turns, score each, compare, raise the better ones.");
+    svg("text", { x: RX, y: 680, class: "capn" }, g, "Every turn is compared with other choices under the same evidence.");
+    const set = n => { els.forEach(([el, f, t]) => el.classList.toggle("v", n >= f && n < t)); tok.style.transform = `translateX(${LX[Math.min(n, 4)] - LX[0]}px)`; tok.style.opacity = n >= 5 ? 0 : 1; };
+    set(0);
+    SC.s33 = { enter() { if (STILL) { set(12); return; } let n = 0; set(0); (function tick() { n = n >= 15 ? 0 : n + 1; set(n); T(tick, n === 0 ? 700 : n === 6 || n === 12 ? 1900 : 950); })(); }, leave() { set(0); } };
+  })();
+
+  /* ---------------- s34: time spent sampling and updating ---------------- */
+  (() => { const K = 100 / (21 * 60), el = $("#time34"), seg = (min, c, d, r) => `<i class="an hbar" style="--d:${d};width:${min * K}%;background:${c}${r ? ";border-radius:" + r : ""}"></i>`;
+    let a = "", t = 0; [[47, "var(--open)"], ...Array(25).fill([5, "var(--acc)"]), [74, "var(--open)"], ...Array(25).fill([5, "var(--acc)"])].forEach(([m, c], i) => { a += seg(m - (m === 5 ? 0.35 : 0), c, 200 + i * 45); });
+    let b = ""; const sc = 1248 / Array.from({ length: 46 }, (_, i) => 20 + 19 * i / 45).reduce((x, y) => x + y, 0);
+    for (let i = 0; i < 46; i++) { const m = (20 + 19 * i / 45) * sc; b += seg(m * 0.56 - 0.3, "var(--open)", 200 + i * 95) + seg(m * 0.44 - 0.3, "var(--acc)", 240 + i * 95); }
+    el.className = "t34";
+    el.innerHTML = `<div class="nm">RLVB, in phases<small>2 sampling passes · 50 updates</small></div><div class="trk34">${a}</div><div class="tot c-acc an fade" style="--d:2700">6.4 h</div>
+      <div class="nm">On-policy variant<small>new games before every update</small></div><div class="trk34">${b}</div><div class="tot an fade" style="--d:4700">20.8 h</div>
+      <div></div><div style="display:flex;justify-content:space-between;font:500 19px var(--mono);color:var(--ink3);margin-top:-14px"><span>0 h</span><span>7 h</span><span>14 h</span><span>21 h</span></div><div></div>
+      <div></div><div class="key" style="margin-top:-8px"><span><i style="--c:var(--open)"></i>playing games to sample turns</span><span><i style="--c:var(--acc)"></i>updating the model</span></div><div></div>`;
+  })();
+
   // step tracker on the four method slides, and the three research questions on the RQ slides
   ["s12", "s13", "s14", "s15"].forEach((id, k) => $("#" + id).appendChild(h(`<div class="steps4" aria-hidden="true">${[1, 2, 3, 4].map(n => `<i class="${n === k + 1 ? "on" : ""}">${n}</i>`).join("")}</div>`)));
   ["s24", "s25", "s26"].forEach((id, k) => $("#" + id).appendChild(h(`<div class="steps4" aria-hidden="true">${["reads better?", "better steps?", "acts on its belief?"].map((t, n) => `<span class="${n === k ? "on" : ""}">RQ${n + 1} · ${t}</span>`).join("")}</div>`)));
