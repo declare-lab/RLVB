@@ -319,6 +319,19 @@ svg text { font-family: var(--sans); }
 .s35row b { font: 600 22px var(--mono); }
 #bars35 .g .cols { gap: 9px; } #bars35 .bv { font-size: 16px; }
 
+.r14 { border: 1px solid var(--line2); border-radius: 20px; padding: 22px 28px 14px; }
+.r14 + .r14 { margin-top: 26px; }
+.r14 .hd { display: flex; align-items: center; gap: 16px; font: 600 26px var(--sans); }
+.r14 .hd .bl { font-size: 24px; }
+.r14 .row { display: grid; grid-template-columns: 190px 1fr 120px 130px; column-gap: 20px; align-items: center; height: 74px; border-top: 1px solid var(--line); }
+.r14 .row:first-of-type { margin-top: 14px; }
+.r14 .tk { position: relative; height: 26px; background: var(--soft); border-radius: 6px; }
+.r14 .tk i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; min-width: 5px; }
+.r14 .pr { font: 500 23px var(--mono); color: var(--ink2); text-align: right; }
+.r14 .rw { font: 600 30px var(--mono); text-align: right; }
+.r14 .cols { display: grid; grid-template-columns: 190px 1fr 120px 130px; column-gap: 20px; margin-top: 12px; }
+.r14 .cols span { font: 500 17px var(--mono); letter-spacing: .1em; color: var(--ink3); text-transform: uppercase; }
+
 /* ---------- controls */
 .ctl { position: absolute; right: 22px; bottom: 16px; display: flex; gap: 8px; opacity: 0; transition: opacity .3s; z-index: 10; }
 .app:hover .ctl, .ctl:focus-within { opacity: 1; }
@@ -341,14 +354,14 @@ svg text { font-family: var(--sans); }
 .eqr .tm .wd { margin-top: 10px; min-width: 180px; max-width: 250px; font: 500 24px/1.25 var(--sans); color: var(--ink2); text-align: center; white-space: normal; }
 .eqr .tm .vl { margin-top: 8px; font: 600 32px var(--mono); color: var(--c, var(--ink)); }
 .eqr .tm .vl.mute { font: 500 24px var(--sans); color: var(--ink3); }
-.vrow { display: grid; grid-template-columns: 350px minmax(0, 1fr) 300px; gap: 40px; align-items: start; padding: 38px 0 44px; }
-.vrow + .vrow { border-top: 1px solid var(--line2); }
-.vrow .vis .note { margin-top: 14px; }
-.vrow .outs { margin-top: 16px; display: grid; gap: 10px; font: 500 24px var(--sans); color: var(--ink2); }
-.vrow .outs span::before { content: "\2713"; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 10px; border-radius: 50%; background: var(--ok); color: #fff; font-size: 15px; }
-.vrow .val { text-align: right; }
-.vrow .val b { display: block; font: 500 88px/1 var(--serif); letter-spacing: -.02em; }
-.vrow .val span { display: block; margin-top: 12px; font: 400 24px var(--sans); color: var(--ink3); }
+#s13 .vrow { display: grid; grid-template-columns: 350px minmax(0, 1fr) 300px; gap: 40px; align-items: start; padding: 38px 0 44px; }
+#s13 .vrow + .vrow { border-top: 1px solid var(--line2); }
+#s13 .vrow .vis .note { margin-top: 14px; }
+#s13 .vrow .outs { margin-top: 16px; display: grid; gap: 10px; font: 500 24px var(--sans); color: var(--ink2); }
+#s13 .vrow .outs span::before { content: "\2713"; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 10px; border-radius: 50%; background: var(--ok); color: #fff; font-size: 15px; }
+#s13 .vrow .val { text-align: right; }
+#s13 .vrow .val b { display: block; font: 500 88px/1 var(--serif); letter-spacing: -.02em; }
+#s13 .vrow .val span { display: block; margin-top: 12px; font: 400 24px var(--sans); color: var(--ink3); }
 .chip.accb { background: var(--acc); color: #fff; }
 .pbar { display: flex; height: 46px; border-radius: 8px; overflow: hidden; gap: 3px; }
 .pbar i { display: block; }
@@ -603,11 +616,11 @@ svg text { font-family: var(--sans); }
   <h2 class="ttl">The teacher compares answering now with one more step</h2>
   <div class="body" style="--top:270px">
     <div class="vrow an">
-      <div class="vis"><p class="lab" style="margin-bottom:16px">Answer now</p><span class="chip bad">SUBMIT 4</span><p class="note">a guess between cups 2 and 4</p></div>
+      <div class="vis"><p class="lab" style="margin-bottom:16px">Answer now</p><span class="chip bad">SUBMIT 4</span><p class="note">cups 2 and 4 are equally likely</p></div>
       <p class="formula eqr"><span><i>Q</i>(<i>b</i>, <i>y</i>) = log(</span>
         <span class="tm an" style="--d:500;"><span class="sy"><i>c</i>(<i>t</i>)</span><span class="br"></span><span class="wd">discount for the time used</span><span class="vl mute">shared</span></span>
-        <span class="tm an" style="--d:800;--c:var(--bad)"><span class="sy"><i>ρ̂</i>(<i>b</i>)</span><span class="br"></span><span class="wd">how often such an answer is right</span><span class="vl">1/2</span></span>
-        <span class="tm an" style="--d:1100;"><span class="sy"><i>b</i>(<i>y</i>) <span class="op">/</span> <i>b</i><sub>max</sub></span><span class="br"></span><span class="wd">is it the most likely answer?</span><span class="vl">1</span></span>
+        <span class="tm an" style="--d:800;--c:var(--open)"><span class="sy"><i>b</i>(<i>y</i>)</span><span class="br"></span><span class="wd">chance that cup 4 is right at this state</span><span class="vl">1/2</span></span>
+        <span class="tm an" style="--d:1100;"><span class="sy"><i>φ̂</i></span><span class="br"></span><span class="wd">how often this agent names the most likely answer</span><span class="vl">about 1</span></span>
         <span>)</span></p>
       <div class="val an c-bad" style="--d:1500"><b>−0.69</b><span>the log of 1/2</span></div>
     </div>
@@ -623,73 +636,40 @@ svg text { font-family: var(--sans); }
 </section>
 
 <!-- 13b -->
-<section class="slide light" id="s36" data-hold="3400,3400" data-sec="The method">
+<section class="slide light" id="s36" data-hold="3000" data-sec="The method">
   <div class="eb">The method · The posterior teacher</div>
-  <h2 class="ttl">The teacher almost always takes the action with the higher value</h2>
+  <h2 class="ttl">The teacher takes the action with the higher value</h2>
   <div class="body" style="--top:300px">
-    <div style="display:grid;grid-template-columns:700px minmax(0,1fr);gap:50px;align-items:start">
-      <svg viewBox="0 0 820 250" width="700" height="213" role="img" aria-label="On a value axis, answering now sits at minus 0.69 and one more step at minus 0.02. The gap is minus 0.67.">
-        <path class="edge an draw" style="--len:700" d="M60 150 H760"/>
-        <g class="an" style="--d:200"><text x="60" y="118" text-anchor="middle" style="font:500 19px var(--mono);fill:var(--ink3)">−0.8</text><text x="760" y="118" text-anchor="middle" style="font:500 19px var(--mono);fill:var(--ink3)">0</text><text x="410" y="118" text-anchor="middle" style="font:500 19px var(--mono);fill:var(--ink3)">value</text></g>
-        <g class="an pop" style="--d:500"><circle cx="154" cy="150" r="14" style="fill:var(--bad)"/></g>
-        <g class="an" style="--d:500"><text x="154" y="40" text-anchor="middle" style="font:600 26px var(--sans);fill:var(--ink)">answer now</text><text x="154" y="78" text-anchor="middle" style="font:600 28px var(--mono);fill:var(--bad)">−0.69</text></g>
-        <g class="an pop" style="--d:900"><circle cx="743" cy="150" r="14" style="fill:var(--acc)"/></g>
-        <g class="an" style="--d:900"><text x="762" y="40" text-anchor="end" style="font:600 26px var(--sans);fill:var(--ink)">one more step</text><text x="762" y="78" text-anchor="end" style="font:600 28px var(--mono);fill:var(--acc)">−0.02</text></g>
-        <path class="an draw" style="--d:1300;--len:660;fill:none;stroke:var(--ink);stroke-width:2" d="M154 180 V198 H743 V180"/>
-        <text class="an" x="448" y="238" text-anchor="middle" style="--d:1600;font:600 28px var(--mono);fill:var(--ink)">gap Δ = −0.67</text>
-      </svg>
-      <div class="an" data-s="1">
-        <p class="lab" style="margin-bottom:18px">How often the teacher answers</p>
-        <div style="display:flex;align-items:flex-start;gap:26px">
-          <p class="formula eqr" style="font-size:48px"><span><i>π</i>*(answer) = <i>σ</i>(</span>
-            <span class="tm an" style="--d:400;"><span class="sy">Δ</span><span class="br"></span><span class="wd">the gap in value</span><span class="vl">−0.67</span></span>
-            <span class="op">/</span>
-            <span class="tm an" style="--d:700;"><span class="sy"><i>τ</i></span><span class="br"></span><span class="wd">how strict the teacher is</span><span class="vl">0.1</span></span>
-            <span>)</span><span class="an c-bad" style="--d:1100;font:600 44px var(--mono);margin-left:10px">= 0.1%</span></p>
-        </div>
-      </div>
+    <div style="display:grid;grid-template-columns:1fr 150px 1fr;align-items:center">
+      <div class="card an" style="text-align:center;border-color:var(--bad)"><p class="lab">Answer now</p><div class="n c-bad" style="font-size:110px;height:auto;line-height:1.15">−0.69</div><p>the log of 1/2: right half the time</p></div>
+      <div class="an fade" style="--d:500;text-align:center;font:500 110px var(--serif);color:var(--ink3)">&lt;</div>
+      <div class="card an" style="--d:300;text-align:center;border-color:var(--acc);background:var(--acc-soft)"><p class="lab c-acc">One more step</p><div class="n c-acc" style="font-size:110px;height:auto;line-height:1.15">−0.02</div><p>a sure answer, one step later</p></div>
     </div>
-    <div class="an" data-s="2" style="margin-top:64px">
-      <div style="display:flex;justify-content:space-between;font:600 24px var(--sans);margin-bottom:10px"><span class="c-acc">lift a cup · 99.9%</span><span class="c-bad">answer · 0.1%</span></div>
-      <div class="pbar"><i class="an hbar" data-s="2" style="--d:200;flex:1;background:var(--acc)"></i><i style="width:8px;background:var(--bad)"></i></div>
-      <div style="margin-top:44px;display:flex;align-items:center;gap:24px;flex-wrap:wrap">
-        <span class="lab">Reward = log of the teacher's probability</span>
-        <span class="chip ghost">LIFT 2</span><b class="mono c-ok" style="font-size:44px">0.00</b>
-        <span class="chip ghost" style="margin-left:26px">SUBMIT 4</span><b class="mono c-bad" style="font-size:44px">−7.42</b>
-        <span class="note">the 0.1% is shared by cups 2 and 4</span>
-      </div>
+    <div class="an" data-s="1" style="margin-top:56px">
+      <p class="lab" style="margin-bottom:14px">What the teacher does at this state</p>
+      <div class="pbar" style="height:70px"><i class="an hbar" data-s="1" style="--d:200;flex:1;background:var(--acc)"></i><i style="width:8px;background:var(--bad)"></i></div>
+      <div style="display:flex;justify-content:space-between;font:600 30px var(--sans);margin-top:14px"><span class="c-acc">lifts a cup · 99.9%</span><span class="c-bad">answers · 0.1%</span></div>
+      <p class="cap" style="margin-top:30px">The larger the gap between the two values, the more surely the teacher takes the better action. <span class="note" style="margin-left:12px"><i class="serif">π</i>*(answer) = <i class="serif">σ</i>(Δ / <i class="serif">τ</i>), with gap Δ = −0.67 and τ = 0.1</span></p>
     </div>
   </div>
 </section>
 
 <!-- 14 -->
-<section class="slide light" id="s14" data-sec="The method">
+<section class="slide light" id="s14" data-hold="2600,3000" data-sec="The method">
   <div class="eb">The method · The reward</div>
-  <h2 class="ttl">Reward each action by how the teacher would act</h2>
-  <div class="body" style="--top:290px;--z:1.15">
-    <div style="display:grid;grid-template-columns:560px minmax(0,1fr);gap:80px">
+  <h2 class="ttl">The reward: how likely is the teacher to take this action?</h2>
+  <div class="body" style="--top:270px">
+    <div style="display:grid;grid-template-columns:470px minmax(0,1fr);gap:70px">
       <div>
-        <p class="formula an" style="font-size:56px;white-space:nowrap"><i>R</i> = log <i>π</i>*(<i>u</i> <span class="op">|</span> <i>b<sub>t</sub></i>)</p>
-        <p class="cap an" style="--d:200;margin-top:20px">u is the agent's action and b<sub>t</sub> the simulator's posterior. The reward uses only the evidence gathered so far.</p>
-        <div class="an" data-s="2" style="margin-top:44px">
-          <p class="lab">Penalty for each mistake</p>
-          <div style="margin-top:18px;display:grid;grid-template-columns:210px 1fr;row-gap:16px;align-items:center;font:500 22px var(--sans);color:var(--ink2)">
-            <span>answering too early</span><div style="display:flex;align-items:center;gap:14px"><i class="an hbar" data-s="2" style="--d:200;display:block;height:26px;width:250px;background:var(--bad);border-radius:5px"></i><b class="mono c-bad">−7.42</b></div>
-            <span>one extra step</span><div style="display:flex;align-items:center;gap:14px"><i class="an hbar" data-s="2" style="--d:400;display:block;height:26px;width:7px;background:var(--ink3);border-radius:3px"></i><b class="mono">about −0.2</b></div>
-          </div>
-          <p class="note" style="margin-top:12px;font-size:20px">An extra step costs only one step of time discount.</p>
+        <p class="formula an" style="font-size:58px;white-space:nowrap"><i>R</i> = log <i>π</i>*(<i>u</i> <span class="op">|</span> <i>b<sub>t</sub></i>)</p>
+        <div class="an" style="--d:250;display:grid;grid-template-columns:70px 1fr;row-gap:12px;margin-top:30px;font:400 25px/1.35 var(--sans);color:var(--ink2)">
+          <span class="serif" style="font:italic 400 30px var(--serif);color:var(--ink)">u</span><span>the action the agent took</span>
+          <span class="serif" style="font:italic 400 30px var(--serif);color:var(--ink)">π*</span><span>the teacher</span>
+          <span class="serif" style="font:italic 400 30px var(--serif);color:var(--ink)">b<sub>t</sub></span><span>the posterior at this state</span>
         </div>
+        <p class="cap an" data-s="2" style="--d:600;margin-top:44px;padding-top:26px;border-top:1px solid var(--line2)">The reward depends only on the evidence. <b>A guess gets −7.42 whether it turns out right or wrong.</b> The outcome reward would give it 1 or 0.</p>
       </div>
-      <div class="an" style="--d:300">
-        <p class="cap" style="margin-bottom:18px">After lifting cups 1 and 3, cups 2 and 4 remain.</p>
-        <table class="tbl">
-          <tr><th>Next action</th><th class="r" style="width:190px">Outcome</th><th class="r" style="width:190px">RLVB reward</th></tr>
-          <tr class="an" style="--d:500"><td><span class="chip ghost">LIFT 2</span></td><td class="r c-ink3">later</td><td class="r c-ok">0.00</td></tr>
-          <tr class="an" data-s="1"><td><span class="chip ghost">SUBMIT 4</span> <span style="font:400 21px var(--sans);color:var(--ink3);margin-left:10px">cup 4 was right</span></td><td class="r c-ok">1</td><td class="r c-bad">−7.42</td></tr>
-          <tr class="an" data-s="1" style="--d:250"><td><span class="chip ghost">SUBMIT 4</span> <span style="font:400 21px var(--sans);color:var(--ink3);margin-left:10px">cup 4 was wrong</span></td><td class="r c-bad">0</td><td class="r c-bad">−7.42</td></tr>
-        </table>
-        <p class="cap an" data-s="2" style="--d:500;margin-top:26px"><b>The guess gets the same low reward</b> whether cup 4 was right or wrong. −7.42 is the log of 0.0006, the teacher's probability of SUBMIT 4 here.</p>
-      </div>
+      <div id="rew14"></div>
     </div>
   </div>
 </section>
@@ -1395,6 +1375,14 @@ window.RLVB_DATA={"candle": {"members": ["boreas", "eurus", "notus", "zephyr", "
     const SUFF = [["HiddenGames", 16, 20, 53], ["Pro-Worlds", 1.8, 8, 49], ["RoboQuest", 45, 58, 79]], col = [B2, P, R], ink = ["var(--ink2)", "var(--ppo-ink)", R];
     $("#suff35").innerHTML = SUFF.map((r, i) => `<div class="s35row"><span class="nm">${r[0]}</span><div>${[1, 2, 3].map(k =>
       `<div class="ln"><div class="tk"><i class="an hbar" data-s="1" style="--d:${i * 200 + k * 90};width:${r[k]}%;background:${col[k - 1]}"></i></div><b style="color:${ink[k - 1]}">${r[k]}%</b></div>`).join("")}</div></div>`).join("");
+  })();
+
+  // s14: the reward is the log of the teacher's probability of the agent's action, shown at two states
+  (() => { const blk = (title, bel, cls, st, rows, foot) => `<div class="r14 an" data-s="${st}"><div class="hd">${title}<span class="bl ${cls}">${bel}</span></div>
+      <div class="cols"><span>the agent's action</span><span>the teacher's probability</span><span></span><span style="text-align:right">reward</span></div>
+      ${rows.map((r, i) => `<div class="row an" data-s="${st + (r[5] || 0)}" style="--d:${i * 250}"><span><span class="chip ghost">${r[0]}</span></span><div class="tk"><i class="an hbar" data-s="${st + (r[5] || 0)}" style="--d:${300 + i * 250};width:${r[1]}%;background:${r[4]}"></i></div><span class="pr">${r[2]}</span><span class="rw" style="color:${r[4]}">${r[3]}</span></div>`).join("")}${foot ? `<p class="note an" data-s="${st + 1}" style="font-size:21px;padding:4px 0 8px">${foot}</p>` : ""}</div>`;
+    $("#rew14").innerHTML = blk("While two cups remain", "Possible: cups 2, 4", "", 0, [["LIFT 2", 100, "≈ 1", "0.00", "var(--ok)"], ["SUBMIT 4", 0.3, "0.0006", "−7.42", "var(--bad)", 1]], "Cup 4 gets half of the teacher's 0.1% for answering: 0.0006.")
+      + blk("Once one cup remains", "Possible: cup 4", "c-ok", 2, [["SUBMIT 4", 100, "1", "0.00", "var(--ok)"], ["one more step", 82, "a little lower", "small cost", "var(--ink3)"]]);
   })();
 
   // step tracker on the four method slides, and the three research questions on the RQ slides
