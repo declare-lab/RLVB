@@ -294,6 +294,23 @@ svg text { font-family: var(--sans); }
 .stk .st { font: 600 19px var(--mono); text-align: right; color: var(--ink2); }
 .stk .sep { grid-column: 1 / -1; height: 18px; }
 
+/* ---------- s33 timeline elements and s34 time tracks */
+.tl .e { opacity: 0; transition: opacity .45s ease, transform .55s var(--ease); transform-box: fill-box; transform-origin: 50% 50%; }
+.tl .e.v { opacity: 1; }
+.tl .e.pop { transform: scale(.7); } .tl .e.pop.v { transform: none; }
+.tl .tok { transition: transform .7s var(--ease), opacity .3s; }
+.tl .hd { font: 500 40px var(--serif); fill: var(--ink); } .tl .hd.rl { fill: var(--acc); }
+.tl .sb { font: 500 20px var(--mono); fill: var(--ink3); letter-spacing: .06em; }
+.tl .chipr { fill: var(--bg); stroke: var(--line2); stroke-width: 1.5; } .tl .chipt { font: 600 22px var(--mono); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.tl .st { fill: var(--bg); stroke: var(--ink2); stroke-width: 2.5; } .tl .st.cur { stroke: var(--acc); stroke-width: 5; }
+.tl .capn { font: 400 26px var(--sans); fill: var(--ink2); } .tl .capn b { font-weight: 600; }
+.tl .val { font: 600 24px var(--mono); dominant-baseline: central; }
+.t34 { display: grid; grid-template-columns: 250px 1fr 150px; column-gap: 24px; row-gap: 30px; align-items: center; }
+.t34 .nm { font: 600 26px var(--sans); } .t34 .nm small { display: block; font: 500 19px var(--mono); color: var(--ink3); margin-top: 4px; }
+.t34 .trk34 { position: relative; height: 54px; background: var(--soft); border-radius: 8px; overflow: hidden; display: flex; gap: 2px; }
+.t34 .trk34 i { display: block; height: 100%; flex: none; }
+.t34 .tot { font: 500 50px var(--serif); white-space: nowrap; }
+
 /* ---------- controls */
 .ctl { position: absolute; right: 22px; bottom: 16px; display: flex; gap: 8px; opacity: 0; transition: opacity .3s; z-index: 10; }
 .app:hover .ctl, .ctl:focus-within { opacity: 1; }
@@ -604,6 +621,14 @@ svg text { font-family: var(--sans); }
 </section>
 
 <!-- 15 -->
+<section class="slide light" id="s33" data-sec="The method">
+  <div class="eb">The method · Two ways to learn from a game</div>
+  <h2 class="ttl">One sequence, or several turns at one state</h2>
+  <div class="body" style="--top:250px">
+    <svg class="tl" id="tl33" viewBox="0 0 1728 720" width="1728" height="720" style="overflow:visible" role="img" aria-label="Left: RLVR and RL with a process reward follow one sampled sequence and credit its steps along that sequence. Right: RLVB samples several turns at one state, scores each against the posterior teacher, compares them and raises the better ones, then moves to the next state."></svg>
+  </div>
+</section>
+
 <section class="slide light" id="s15" data-sec="The method">
   <div class="eb">The method · The update</div>
   <h2 class="ttl">Compare several turns sampled at the same point</h2>
@@ -617,6 +642,21 @@ svg text { font-family: var(--sans); }
 </section>
 
 <!-- 16 -->
+<section class="slide light" id="s34" data-hold="5200" data-sec="The method">
+  <div class="eb">The method · Sampling</div>
+  <h2 class="ttl">Two rounds of sampling were enough</h2>
+  <p class="sub">RLVB plays games once per phase and reuses them. On-policy methods play new games before every update.</p>
+  <div class="body" style="--top:330px">
+    <div id="time34"></div>
+    <div class="an" data-s="1" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:44px;padding-top:30px;border-top:1px solid var(--line2)">
+      <div><b class="serif c-acc" style="font:500 60px/1 var(--serif)">⅓</b><p class="cap" style="margin-top:12px">of the training time of the on-policy variant, with higher accuracy on all three benchmarks.</p></div>
+      <div><b class="serif" style="font:500 60px/1 var(--serif)">18% <span style="color:var(--ink3);font-size:.55em">vs</span> 50%</b><p class="cap" style="margin-top:12px">of HiddenGames episodes end without an answer. Sampling on-policy drifts toward never answering.</p></div>
+      <div><b class="serif c-acc" style="font:500 60px/1 var(--serif)">+16.5</b><p class="cap" style="margin-top:12px">points over PPO with a judge on average, at 150 moves. PPO also needs a critic and about 12,600 judge calls.</p></div>
+    </div>
+    <p class="src" style="margin-top:30px">Timing on Qwen3-VL-4B · two phases of 25 updates · the on-policy variant was stopped after 46 updates</p>
+  </div>
+</section>
+
 <section class="slide light" id="s16" data-sec="The method">
   <div class="eb">The method · Train and test</div>
   <h2 class="ttl">The posterior is needed only in training</h2>
