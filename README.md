@@ -5,7 +5,7 @@
 </div>
 
 <div align="center">
-<h2>Lazy Agents Answer Against Their Own Beliefs: Reinforcement Learning with Verifiable Beliefs Teaches Them to Act on What They Believe</h2>
+<h2>Lazy Agents Answer Too Early: Reinforcement Learning with Verifiable Beliefs Teaches Them to Gather Evidence First</h2>
 </div>
 <div align="center">
 
@@ -259,7 +259,7 @@ docs/                    install, evaluation, training, environments
 
 ```bibtex
 @misc{rlvb2026,
-  title  = {Lazy Agents Answer Against Their Own Beliefs: Reinforcement Learning with Verifiable Beliefs Teaches Them to Act on What They Believe},
+  title  = {Lazy Agents Answer Too Early: Reinforcement Learning with Verifiable Beliefs Teaches Them to Gather Evidence First},
   author = {{Richmond Sin Jing Xuan} and Peilin Feng and Wenbin Wang and Soujanya Poria},
   year   = {2026},
   eprint = {2611.32884},
