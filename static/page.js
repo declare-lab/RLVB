@@ -5,57 +5,49 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';
 
-  // ---------- numbers of the paper (accuracy in %, mean of three seeds; columns HiddenGames, Pro-Worlds, RoboQuest)
+  // ---------- Core benchmarks at standard limits, in percent over seeds 0–2. Columns are HiddenGames, Pro-Worlds, RoboQuest.
   const MODELS = { vl8: "Qwen3-VL-8B-Thinking", vl4: "Qwen3-VL-4B-Thinking", q35: "Qwen3.5-4B" };
   const BENCH = [["HiddenGames", "unseen games of the training tasks"], ["Pro-Worlds", "never seen in training"], ["RoboQuest", "never seen in training"]];
   const ACC = [
-    ["Base", "", { q35: [26.5, 20.2, 39.6], vl4: [24.6, 17.2, 28.4], vl8: [22.9, 14.8, 36.2] }],
-    ["Base (w/ belief)", "", { q35: [38.1, 23.9, 41.3], vl4: [24.5, 18.2, 34.0], vl8: [23.9, 20.5, 39.8] }],
-    ["SFT (action-only)", "", { q35: [26.9, 13.6, 38.3], vl4: [31.2, 18.4, 34.5], vl8: [27.0, 19.3, 42.5] }],
-    ["PPO (action-only)", "", { q35: [22.9, 11.6, 12.6], vl4: [26.5, 14.4, 20.9], vl8: [23.7, 12.6, 39.2] }],
-    ["GRPO (action-only)", "", { q35: [32.5, 15.1, 36.9], vl4: [24.9, 15.2, 24.3], vl8: [23.1, 14.9, 34.7] }],
-    ["PPO (belief + action)", "", { q35: [40.5, 29.1, 57.1], vl4: [25.9, 15.1, 38.7], vl8: [26.4, 16.9, 51.4] }],
-    ["RLVB (EM)", "ours", { q35: [42.9, 28.1, 47.3], vl4: [31.5, 23.1, 42.6], vl8: [29.0, 32.4, 47.2] }],
-    ["RLVB", "ours main", { q35: [48.5, 32.1, 54.0], vl4: [36.2, 28.7, 61.2], vl8: [31.1, 29.9, 62.7] }],
-    ["RLVB, without the belief line", "ours", { q35: [38.9, 19.3, 57.9], vl4: [36.1, 27.7, 46.7], vl8: [32.2, 25.4, 56.2] }],
+    ["Base", "", {"q35": [25.9, 21.7, 40.5], "vl4": [25, 17.1, 27.9], "vl8": [23, 13.9, 35.5]}],
+    ["Base (w/ belief)", "", {"q35": [38.1, 23.9, 41.3], "vl4": [25, 19.7, 33.7], "vl8": [23.9, 20.4, 39.8]}],
+    ["SFT (action-only)", "", {"q35": [26.9, 13.6, 38.3], "vl4": [30.6, 19.4, 34.5], "vl8": [27, 19.3, 42.5]}],
+    ["PPO (action-only)", "", {"q35": [22.9, 11.6, 12.6], "vl4": [26.5, 14.4, 20.9], "vl8": [24.1, 17, 40.7]}],
+    ["GRPO (action-only)", "", {"q35": [32.5, 15.1, 36.9], "vl4": [25, 15.1, 22.8], "vl8": [22.9, 14.4, 35.1]}],
+    ["PPO (belief + action)", "", {"q35": [40.6, 29.1, 57.1], "vl4": [25.9, 15.1, 38.7], "vl8": [26.4, 16.9, 51.4]}],
+    ["RLVB (EM)", "ours", {"q35": [44.5, 30.8, 46.9], "vl4": [32.9, 23.1, 42.6], "vl8": [29, 32.4, 46.9]}],
+    ["RLVB (GRPO)", "ours main", {"q35": [48.5, 32.1, 54], "vl4": [36.2, 28.7, 61.2], "vl8": [31.1, 29.9, 62.7]}],
+    ["RLVB, no belief line", "ours", {"vl4": [36.1, 27.7, 46.7], "vl8": [32.2, 25.4, 56.2], "q35": [41.8, 20.1, 56.3]}],
   ];
-  // how episodes end, in % of all episodes: right with enough evidence, right too early, wrong too early, wrong with enough, no answer
-  const ENDS = {
-    q35: [["Base", [17.8, 9.9, 59.1, 3.5, 9.6]], ["GRPO (action-only)", [21.6, 9.9, 62.1, 5.6, 0.7]],
-          ["Base (w/ belief)", [26.8, 11.0, 54.4, 6.6, 1.3]], ["PPO (belief + action)", [34.8, 8.8, 45.4, 7.8, 3.2]],
-          ["RLVB (EM)", [33.4, 8.5, 42.4, 8.1, 7.7]], ["RLVB", [40.2, 8.3, 31.0, 9.8, 10.6]]],
-    vl4: [["Base", [11.0, 11.5, 74.8, 1.7, 0.9]], ["GRPO (action-only)", [9.3, 11.5, 77.1, 1.5, 0.6]],
-          ["Base (w/ belief)", [10.1, 13.4, 72.2, 2.4, 1.9]], ["PPO (belief + action)", [15.0, 12.7, 68.4, 1.8, 2.1]],
-          ["RLVB (EM)", [19.0, 10.9, 60.8, 7.1, 2.3]], ["RLVB", [36.1, 8.0, 32.4, 14.1, 9.4]]],
-    vl8: [["Base", [11.8, 11.7, 72.8, 2.6, 1.2]], ["GRPO (action-only)", [11.2, 11.6, 73.1, 2.9, 1.3]],
-          ["Base (w/ belief)", [15.4, 11.4, 67.4, 4.8, 1.0]], ["PPO (belief + action)", [23.3, 10.2, 58.2, 6.6, 1.7]],
-          ["RLVB (EM)", [20.2, 9.8, 62.6, 6.2, 1.2]], ["RLVB", [34.2, 8.1, 33.9, 14.6, 9.2]]],
+  // Pro-Worlds, mean success rate at 35 and 150 moves.
+  const BUDGETS = {
+    q35: [["Base (w/ belief)", 23.9, 26.1], ["PPO (belief + action)", 29.1, 39.2], ["RLVB (GRPO)", 32.1, 54]],
+    vl4: [["Base (w/ belief)", 19.7, 18.3], ["PPO (belief + action)", 15.1, 14], ["RLVB (GRPO)", 28.7, 44.6]],
+    vl8: [["Base (w/ belief)", 20.4, 17.7], ["PPO (belief + action)", 16.9, 14.7], ["RLVB (GRPO)", 29.9, 53.1]],
   };
-  const END_KEYS = [["re", "Right, with enough evidence"], ["rt", "Right, too early"], ["wt", "Wrong, too early"],
-                    ["we", "Wrong, with enough evidence"], ["na", "No answer"]];
-  // answers given too early (%) and steps per episode: HiddenGames, Pro-Worlds, RoboQuest
+  // Early answers (%) and steps per episode, at 150 moves. Columns follow ACC.
   const PROC = {
-    q35: [["Base", [80.8, 1.9, 98.0, 12.4, 52.8, 5.5]], ["Base (w/ belief)", [64.2, 3.8, 95.8, 18.0, 48.5, 6.0]],
-          ["PPO (belief + action)", [58.9, 4.5, 91.0, 24.1, 29.5, 7.8]], ["RLVB (EM)", [48.7, 7.2, 88.2, 25.4, 40.9, 6.6]],
-          ["RLVB", [34.7, 8.2, 83.7, 29.3, 28.9, 8.0]], ["RLVB, without the belief line", [18.2, 14.7, 83.4, 29.2, 27.4, 8.2]]],
-    vl4: [["Base", [93.1, 3.3, 99.9, 10.6, 72.1, 3.1]], ["Base (w/ belief)", [95.1, 3.6, 100.0, 9.8, 61.8, 4.2]],
-          ["PPO (belief + action)", [94.3, 3.8, 100.0, 3.9, 59.3, 4.7]], ["RLVB (EM)", [77.4, 4.3, 98.2, 17.3, 52.4, 5.0]],
-          ["RLVB", [34.5, 8.3, 90.4, 31.7, 21.8, 10.0]], ["RLVB, without the belief line", [48.7, 6.4, 91.5, 30.2, 38.3, 6.8]]],
-    vl8: [["Base", [97.4, 3.1, 100.0, 5.3, 62.9, 4.7]], ["Base (w/ belief)", [88.9, 3.5, 100.0, 10.6, 56.0, 5.0]],
-          ["PPO (belief + action)", [81.4, 3.8, 99.0, 10.0, 37.6, 7.4]], ["RLVB (EM)", [81.3, 4.1, 98.8, 16.6, 47.3, 5.9]],
-          ["RLVB", [43.1, 8.4, 88.5, 33.9, 20.0, 10.1]], ["RLVB, without the belief line", [43.4, 6.1, 90.6, 29.9, 28.8, 8.4]]],
+    q35: [["Base (w/ belief)", [64.8, 16.8, 94.7, 19.9, 46.0, 6.0]],
+          ["PPO (belief + action)", [59.8, 16.3, 76.3, 30.2, 26.1, 7.7]],
+          ["RLVB", [16.7, 51.4, 46.0, 70.7, 21.6, 9.7]]],
+    vl4: [["Base (w/ belief)", [96.8, 18.9, 100.0, 9.3, 61.6, 4.2]],
+          ["PPO (belief + action)", [97.6, 18.5, 100.0, 3.7, 60.1, 4.6]],
+          ["RLVB", [38.7, 25.4, 57.0, 70.3, 17.9, 15.0]]],
+    vl8: [["Base (w/ belief)", [87.4, 18.2, 100.0, 10.2, 55.8, 5.3]],
+          ["PPO (belief + action)", [79.8, 18.2, 99.7, 7.6, 37.8, 7.6]],
+          ["RLVB", [44.6, 35.6, 48.9, 88.1, 16.4, 18.5]]],
   };
   const COST = [["PPO (belief + action)", 120.1, ""], ["RLVB", 74.2, "ours main"], ["RLVB (EM)", 29.7, "ours"]];
-  // commits (% of turns) with insufficient evidence while the belief line names several answers: Base (w/ belief), RLVB
+  // Answer rate on turns where the belief names possibilities but reaches no conclusion.
   const COMMIT = [
-    ["Tabletop", [["Qwen3.5-4B", 7.9, 0.1], ["Qwen3-VL-4B", 67.9, 0.6], ["Qwen3-VL-8B", 29.2, 0.1]]],
-    ["MiniGrid, MineSweeper", [["Qwen3.5-4B", 15.7, 0.1], ["Qwen3-VL-4B", 28.9, 1.3], ["Qwen3-VL-8B", 21.3, 0.1]]],
-    ["Pro-Worlds", [["Qwen3.5-4B", 3.2, 0.9], ["Qwen3-VL-4B", 8.5, 2.0], ["Qwen3-VL-8B", 7.5, 2.2]]],
+    ["Tabletop", [["Qwen3.5-4B", 10.8, 8.7], ["Qwen3-VL-4B", 79.2, 2.9], ["Qwen3-VL-8B", 28.4, 0.3]]],
+    ["Pro-Worlds", [["Qwen3.5-4B", 2.8, 0.1], ["Qwen3-VL-4B", 9.2, 0.2], ["Qwen3-VL-8B", 8.1, 0.2]]],
+    ["RoboQuest", [["Qwen3.5-4B", 4.1, 1.8], ["Qwen3-VL-4B", 9.3, 1.7], ["Qwen3-VL-8B", 3.2, 0.9]]],
   ];
-  // episodes answered with sufficient evidence (%): Base, PPO (belief + action), RLVB
-  const SUFF = [["HiddenGames", 8, 20, 51], ["Pro-Worlds", 0.4, 3, 12], ["RoboQuest", 36, 57, 74]];
-  // gain of RLVB over Base in points: from more evidence, at the same evidence
-  const SPLIT = [["HiddenGames", 26.7, -8.5], ["Pro-Worlds", 15.8, -2.8], ["RoboQuest", 31.8, 0.3]];
+  // Pro-Worlds, 150 moves. Percent reaching sufficient evidence for Base with belief, PPO and RLVB.
+  const SUFF = [["Qwen3.5-4B", 5.3, 23.7, 52.2], ["Qwen3-VL-4B", 0, 0, 43.1], ["Qwen3-VL-8B", 0, 0.3, 50.6]];
+  // Evidence analysis at 150 moves. Points over Base with belief at different vs. equal evidence.
+  const SPLIT = [["HiddenGames", 21.5, -8.6], ["Pro-Worlds", 34.8, -5.0], ["RoboQuest", 28.0, 2.0]];
 
   let model = "vl4";
   const sign = d => (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(1);
@@ -79,12 +71,37 @@
     }).join("");
   }
 
-  function endings() {
-    q("end-legend").innerHTML = END_KEYS.map(([k, t]) => `<span><i class="sw ${k}"></i>${t}</span>`).join("");
-    q("endings").innerHTML = ENDS[model].map(([name, v]) => {
-      const segs = v.map((x, i) => `<span class="seg-${END_KEYS[i][0]} sg" style="flex:${x} 0 0" title="${END_KEYS[i][1]}: ${x.toFixed(1)}%">${x >= 7 ? x.toFixed(0) : ""}</span>`).join("");
-      return `<div class="end-row ${name === "RLVB" ? "ours main" : name.startsWith("RLVB") ? "ours" : ""}"><span class="bar-name">${h(name)}</span><span class="stack">${segs}</span></div>`;
-    }).join("");
+  function compareScores() {
+    const buttons = q("compare-seg").querySelectorAll("button");
+    buttons.forEach(button => button.onclick = () => {
+      buttons.forEach(other => {
+        other.classList.toggle("on", other === button);
+        other.setAttribute("aria-pressed", String(other === button));
+      });
+      const column = Number(button.dataset.column);
+      q("gain-label").textContent = column === 1 ? "Gain vs Base" : "Gain vs Base + belief";
+      for (const row of document.querySelectorAll(".scores tbody tr")) {
+        const diff = Number(row.cells[3].textContent) - Number(row.cells[column].textContent);
+        row.querySelector(".gain-value").textContent = sign(diff);
+        row.querySelector(".gain-line i").style.width = (diff * 5).toFixed(1) + "%";
+      }
+    });
+  }
+
+  function budgets() {
+    document.querySelectorAll(".active-model").forEach(el => el.textContent = MODELS[model]);
+    const table = document.createElement("table");
+    table.className = "tbl num";
+    table.innerHTML = '<thead><tr><th>Method</th><th>35 moves</th><th>150 moves</th></tr></thead>';
+    const body = table.createTBody();
+    for (const [name, short, long] of BUDGETS[model]) {
+      const row = body.insertRow();
+      if (name === "RLVB (GRPO)") row.className = "ours main";
+      row.appendChild(document.createElement("th")).textContent = name;
+      row.insertCell().textContent = short.toFixed(1);
+      row.insertCell().textContent = long.toFixed(1);
+    }
+    q("budgets").replaceChildren(table);
   }
 
   function process() {
@@ -114,8 +131,8 @@
   }
 
   function commitChart() {
-    const max = 70, x = v => (v / max * 100).toFixed(2);
-    const axis = `<div class="dumb-axis"><span></span><div>${[0, 20, 40, 60].map(t => `<i style="left:${x(t)}%">${t}%</i>`).join("")}</div></div>`;
+    const max = 80, x = v => (v / max * 100).toFixed(2);
+    const axis = `<div class="dumb-axis"><span></span><div>${[0, 20, 40, 60, 80].map(t => `<i style="left:${x(t)}%">${t}%</i>`).join("")}</div></div>`;
     q("commit-chart").innerHTML = axis + COMMIT.map(([grp, rows]) => `<div class="dumb-grp">${h(grp)}</div>` + rows.map(([m, b, r]) =>
       `<div class="dumb-row"><span class="dumb-name">${h(m)}</span><div class="dumb-track">
         <span class="dumb-line" style="left:${x(r)}%;width:${x(b - r)}%"></span>
@@ -124,15 +141,15 @@
   }
 
   function suff() {
-    const who = ["Base", "PPO (belief + action)", "RLVB"];
+    const who = ["Base (w/ belief)", "PPO (belief + action)", "RLVB"];
     q("suff").innerHTML = SUFF.map(([name, ...v]) => `<div class="suff-card"><h4>${name}</h4>
-      <div class="suff-big"><b>${v[2]}%</b><span>against ${v[0]}% for Base</span></div>
+      <div class="suff-big"><b>${v[2]}%</b><span>against ${v[0]}% for Base + belief</span></div>
       ${v.map((x, i) => `<div class="bar-row ${i === 2 ? "ours main" : ""}"><span class="bar-name">${who[i]}</span>
-        <span class="bar-track"><span class="bar-fill" style="width:${x / .8}%"></span><span class="bar-val" style="left:${x / .8}%">${x}</span></span></div>`).join("")}</div>`).join("");
+        <span class="bar-track"><span class="bar-fill" style="width:${x / .6}%"></span><span class="bar-val" style="left:${x / .6}%">${x}</span></span></div>`).join("")}</div>`).join("");
   }
 
   function splitBars() {
-    const max = 34, neg = 10, w = v => (Math.abs(v) / (max + neg) * 100).toFixed(2), zero = (neg / (max + neg) * 100).toFixed(2);
+    const max = 40, neg = 16, w = v => (Math.abs(v) / (max + neg) * 100).toFixed(2), zero = (neg / (max + neg) * 100).toFixed(2);
     q("splitbars").innerHTML = SPLIT.map(([name, more, same]) => `<div class="split-row"><span class="bar-name">${name}</span>
       <div class="split-track" style="--zero:${zero}%">
         <div class="split-line"><span class="sb more" style="left:${zero}%;width:${w(more)}%"></span><em style="left:calc(${zero}% + ${w(more)}% + 8px)">${sign(more)}</em></div>
@@ -142,11 +159,14 @@
   }
 
   function results() {
-    accCharts(); endings(); process(); cost(); fullTable(); commitChart(); suff(); splitBars();
+    compareScores(); accCharts(); budgets(); process(); cost(); fullTable(); commitChart(); suff(); splitBars();
     q("model-seg").querySelectorAll("button").forEach(b => b.onclick = () => {
       model = b.dataset.k;
-      q("model-seg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-      accCharts(); endings(); process();
+      q("model-seg").querySelectorAll("button").forEach(x => {
+        x.classList.toggle("on", x === b);
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      accCharts(); budgets(); process();
     });
   }
 
