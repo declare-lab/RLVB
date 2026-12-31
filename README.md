@@ -9,7 +9,7 @@
 </div>
 <div align="center">
 
-[Richmond Sin Jing Xuan](https://richmondsin.vercel.app/)<sup>1*</sup>,
+[Richmond Sin Jing Xuan](https://richmondsin.github.io/)<sup>1*</sup>,
 [Peilin Feng](https://peilin-ff.github.io/)<sup>1*</sup>,
 [Wenbin Wang](https://wenbinwang12.github.io/)<sup>2</sup>,
 [Soujanya Poria](https://soujanyaporia.github.io/)<sup>1</sup>
@@ -22,49 +22,23 @@
 
 </div>
 
-This repository contains the official implementation and evaluation code of **Lazy Agents Answer Against Their Own Beliefs: Reinforcement Learning with Verifiable Beliefs Teaches Them to Act on What They Believe**.
+An agent can name two plausible answers and still commit to one too soon. **Reinforcement Learning with Verifiable Beliefs (RLVB)** trains it to take another look when the evidence is ambiguous and answer when the evidence is sufficient.
 
-Agents on long tasks often answer before they have enough evidence, even while their own belief still names several
-answers. An end-of-episode reward cannot show which step was wrong. In many evidence-seeking tasks, the simulator knows the
-rules that link the hidden answer to the evidence, so it can compute the exact posterior after every step. Reinforcement
-Learning with Verifiable Beliefs (RLVB) uses this posterior to reward every action: a further step while several answers
-remain, and an answer once the evidence identifies one. The agent writes its belief (the answers that it still thinks are
-possible) before each action, and the update trains this line together with the action. After training, the agent acts on
-its own belief. The project page is [declare-lab.github.io/RLVB](https://declare-lab.github.io/RLVB/).
+During training, a simulator computes the exact posterior after each observation. It rewards the next action using that posterior. At test time, the agent decides from its own history without access to the posterior.
 
-## ✨ Highlights
-
-- 🎯 **A process reward at every turn**: the simulator computes the exact posterior after each step, and RLVB rewards each
-  turn with it. An end-of-episode reward cannot show which step was wrong.
-- 🔍 **A verifiable belief**: the exact posterior is the belief that the evidence supports. The reward scores each action
-  against a teacher that acts on this posterior. The agent also writes a belief line (the answers that are still
-  possible), and it learns to act on this line.
-- 🚫 **No judge, no critic, no reward model**: the reward comes from the simulator's rules. It never pays for a lucky guess.
-- 🧠 **Two learners**: RLVB (EM) (expectation maximization) and RLVB (GRPO) use the same teacher scores with a different
-  update.
-- 🧩 **Three benchmarks**: RoboQuest, Pro-Worlds (visual puzzles: the agent sees a large world through a small window) and
-  HiddenGames. No run trains on RoboQuest or Pro-Worlds.
-- 📈 **Results of the paper**: on 3 vision-language models x 3 benchmarks (2 not seen in training), RLVB improves on the base
-  model in all 9 settings: +17.1 points on average with GRPO as the learner, +10.4 points with EM. GRPO and PPO with the
-  outcome reward lose accuracy on average. RLVB is also better than PPO with an LLM-judge process reward, with 1.6x fewer
-  GPU-hours (GRPO) and 4x fewer GPU-hours (EM). On turns with insufficient evidence where the belief line still names
-  several answers, Base (w/ belief) commits in 3 to 68 % of cases. After RLVB, the same models commit in 0.1 to 2.2 % of cases.
+[Benchmark results](#qwen38-27b) · [Explore an episode](https://declare-lab.github.io/RLVB/?case=tabletop_cups&m=rlvb_grpo&s=0#cases) · [Released models](https://huggingface.co/collections/richmondsin/rlvb)
 
 ## 🧩 Benchmarks
 
-| Benchmark | Tasks | What is hidden | Used for |
-|---|---|---|---|
-| HiddenGames (`train_suite`) | 8: the 7 HiddenGames test tasks and 1 training-only task (`plearn/tasks/suites/train_suite.yaml`) | see the HiddenGames row below | training (train split) |
-| RoboQuest (`test_suite/roboquest`) | 10 robot tasks in a kitchen simulator, text version; 500 test games | what the agent needs: where the targets are, a label under a vessel, which parcel is odd, ... | test only |
-| Pro-Worlds (`test_suite/proworlds`) | 15 visual games (engine v6.1), normal board; 300 test games | the member of a hidden world; the window shows one site of the board | test only |
-| HiddenGames (`test_suite/hidden_games`) | 7: MineSweeper (easy), MiniGrid KeyCorridor, FrozenLake (hidden goal), Sokoban (hidden target), Tabletop lamps / cups / blocks; 756 test games | the mine cells; the room of the key; the goal cell and the holes that are not next to the agent; the target square; which button lights which lamp, which cup hides the object, which block stands on a slippery base | test (test split) |
+The training suite contains seven HiddenGames tasks and Mastermind. The core test suite in this repository covers 32 tasks and 1,556 episodes per seed.
 
-`test_suite` is the three test rows together: 32 tasks, 1,556 test games. Thinking is capped at 8,192 tokens in every test
-task. Every test game allows 150 moves (actions, evidence actions or engine moves) in at most 152 turns, so that no
-agent reaches the move limit; the training and validation splits keep each task's own limit. The result tables below used each
-task's own limit in the test split too (Sokoban 15, FrozenLake 25, MiniGrid 64, MineSweeper 32, Tabletop N, RoboQuest 8 to 32,
-Pro-Worlds 35): `PL_TEST_MOVES=0` gives those limits back. The Pro-Worlds long board is `test_suite_long`. The sources of each environment and our changes are in
-[docs/environments.md](docs/environments.md).
+| Benchmark | Tasks | Episodes/seed | What the agent needs to discover |
+| --- | ---: | ---: | --- |
+| HiddenGames | 7 | 756 | Hidden goals, obstacles and object properties from partial observations |
+| Pro-Worlds | 15 | 300 | The layout and rules of a world seen through a small window |
+| RoboQuest | 10 | 500 | Object locations, labels and other clues in a simulated kitchen |
+
+The [environments guide](docs/environments.md) describes the tasks. The evaluation scripts default to 150 moves. Set `PL_TEST_MOVES=0` to use each task’s standard limit, including 35 moves on Pro-Worlds.
 
 ## 🧠 Method
 
@@ -78,30 +52,110 @@ Pro-Worlds 35): `PL_TEST_MOVES=0` gives those limits back. The Pro-Worlds long b
 - **The update**: the trainer samples the agent's own turns at each history. RLVB (EM) weights the turns by their scores
   (the E-step) and fits the weighted turns (the M-step). RLVB (GRPO) uses the same samples and scores. It gives each turn its
   group-relative advantage over the other turns of the same history, with a PPO clip against the phase prior.
-- **At test time**: the trained agent acts alone, from its history of actions and observations. The simulator, the exact
-  posterior and the teacher are used only to compute the reward in training. No test benchmark gives the agent a
-  posterior. On RoboQuest, the possible states cannot be listed. The belief is open-ended free text, and no exact posterior
+- **At test time**: the trained agent acts alone, from its history of actions and observations. Only training uses the exact posterior and the teacher to compute rewards. On RoboQuest, the possible states cannot be listed. The belief is open-ended free text, and no exact posterior
   exists, even for the analysis.
 
 The equations, the algorithm and the code map are in [plearn/method/README.md](plearn/method/README.md).
 
 ## 📊 Results
 
-<img src="assets/results_accuracy_vl4.png" alt="Accuracy of every method on HiddenGames, Pro-Worlds and RoboQuest with Qwen3-VL-4B-Thinking" width="100%">
+### Qwen3.8-27B
+
+Mean success rate (%) across seeds. **Base** acts without a belief line. **Base (w/ belief)** states a belief before each action. **RLVB (GRPO)** uses the same format after training with verifiable beliefs.
+
+| Benchmark | Episodes/seed | Seeds | Base | Base (w/ belief) | RLVB (GRPO) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| HiddenGames | 756 | 3 | 72.0 | 72.0 | **75.1** |
+| Pro-Worlds | 300 | 3 | 67.0 | 79.1 | **85.7** |
+| RoboQuest | 500 | 3 | 66.9 | 65.9 | **70.8** |
+| AgentClinic | 335 | 3 | 64.7 | 63.9 | **68.6** |
+| AgentClinic HARD | 335 | 3 | 40.8 | 40.8 | **45.3** |
+| CodeARC | 1,044 | 3 | 66.3 | 74.3 | **82.9** |
+| AndroidWorld | 116 | 5 | 45.2 | 46.0 | **54.7** |
+| Terminal-Bench 2.1 | 89 | 5 | 62.0 | 64.7 | **70.1** |
+
+HiddenGames, Pro-Worlds and RoboQuest allow 150 moves. RoboQuest uses the simulator for 27B and the text version for 4B and 8B. CodeARC uses the anonymous function-writing task. AndroidWorld reports selected runs of the exploration variant (50–150 turns).
+
+On Terminal-Bench 2.1, RLVB solved **312 of 445** task attempts, compared with 288 for Base with belief and 276 for Base. [Compare the results on the project page](https://declare-lab.github.io/RLVB/#results).
+
+### 4B and 8B models
+
+At standard move limits, RLVB improves on Base in all nine model and benchmark combinations. The mean gain is **17.1 percentage points** with GRPO and **11.0 points** with EM. Each table shows mean success rates (%) over seeds 0–2. Bold marks the highest score for each model and benchmark, including ties.
 
 <details>
-<summary>Qwen3-VL-8B-Thinking and Qwen3.5-4B</summary>
+<summary>Standard move limits · HiddenGames, Pro-Worlds and RoboQuest</summary>
 
-<img src="assets/results_accuracy_vl8.png" alt="Accuracy of every method with Qwen3-VL-8B-Thinking" width="100%">
-<img src="assets/results_accuracy_q35.png" alt="Accuracy of every method with Qwen3.5-4B" width="100%">
+**Qwen3.5-4B**
+
+| Method | HiddenGames | Pro-Worlds | RoboQuest |
+| --- | ---: | ---: | ---: |
+| Base | 25.9 | 21.7 | 40.5 |
+| Base (w/ belief) | 38.1 | 23.9 | 41.3 |
+| SFT (action-only) | 26.9 | 13.6 | 38.3 |
+| PPO (action-only) | 22.9 | 11.6 | 12.6 |
+| GRPO (action-only) | 32.5 | 15.1 | 36.9 |
+| PPO (belief + action) | 40.6 | 29.1 | **57.1** |
+| RLVB (EM) | 44.5 | 30.8 | 46.9 |
+| RLVB (GRPO) | **48.5** | **32.1** | 54.0 |
+
+**Qwen3-VL-4B-Thinking**
+
+| Method | HiddenGames | Pro-Worlds | RoboQuest |
+| --- | ---: | ---: | ---: |
+| Base | 25.0 | 17.1 | 27.9 |
+| Base (w/ belief) | 25.0 | 19.7 | 33.7 |
+| SFT (action-only) | 30.6 | 19.4 | 34.5 |
+| PPO (action-only) | 26.5 | 14.4 | 20.9 |
+| GRPO (action-only) | 25.0 | 15.1 | 22.8 |
+| PPO (belief + action) | 25.9 | 15.1 | 38.7 |
+| RLVB (EM) | 32.9 | 23.1 | 42.6 |
+| RLVB (GRPO) | **36.2** | **28.7** | **61.2** |
+
+**Qwen3-VL-8B-Thinking**
+
+| Method | HiddenGames | Pro-Worlds | RoboQuest |
+| --- | ---: | ---: | ---: |
+| Base | 23.0 | 13.9 | 35.5 |
+| Base (w/ belief) | 23.9 | 20.4 | 39.8 |
+| SFT (action-only) | 27.0 | 19.3 | 42.5 |
+| PPO (action-only) | 24.1 | 17.0 | 40.7 |
+| GRPO (action-only) | 22.9 | 14.4 | 35.1 |
+| PPO (belief + action) | 26.4 | 16.9 | 51.4 |
+| RLVB (EM) | 29.0 | **32.4** | 46.9 |
+| RLVB (GRPO) | **31.1** | 29.9 | **62.7** |
 
 </details>
 
-<img src="assets/results_sufficient.png" alt="Episodes answered with sufficient evidence: Base, PPO (belief + action) and RLVB on the three benchmarks" width="100%">
+<details>
+<summary>150 moves · HiddenGames, Pro-Worlds and RoboQuest</summary>
 
-<p align="center"><img src="assets/results_belief_line.png" alt="Share of turns with insufficient evidence where the agent commits while its belief line still names several answers: Base (w/ belief) against RLVB" width="80%"></p>
+| Model | Benchmark | Base (w/ belief) | PPO (belief + action) | DAgger, update 50 | RLVB (GRPO) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Qwen3.5-4B | HiddenGames | 43.7 | 46.3 | 46.1 | **50.7** |
+| Qwen3.5-4B | Pro-Worlds | 26.1 | 39.2 | 29.2 | **54.0** |
+| Qwen3.5-4B | RoboQuest | 43.5 | 58.0 | 39.0 | **63.1** |
+| Qwen3-VL-4B-Thinking | HiddenGames | 27.1 | 27.2 | 36.0 | **39.9** |
+| Qwen3-VL-4B-Thinking | Pro-Worlds | 18.3 | 14.0 | 29.4 | **44.6** |
+| Qwen3-VL-4B-Thinking | RoboQuest | 34.0 | 39.0 | 49.2 | **63.9** |
+| Qwen3-VL-8B-Thinking | HiddenGames | 27.5 | 31.0 | 34.2 | **34.7** |
+| Qwen3-VL-8B-Thinking | Pro-Worlds | 17.7 | 14.7 | 32.3 | **53.1** |
+| Qwen3-VL-8B-Thinking | RoboQuest | 39.0 | 51.4 | 38.9 | **65.5** |
 
-The per-task results of every method, model and test seed are in [docs/results.md](docs/results.md).
+</details>
+
+<details>
+<summary>AgentClinic · standard and HARD</summary>
+
+| Model | Benchmark | Base | Base (w/ belief) | PPO (belief + action) | DAgger | RLVB (GRPO) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen3.5-4B | AgentClinic | 42.1 | 37.3 | **50.4** | 42.6 | 49.2 |
+| Qwen3.5-4B | AgentClinic HARD | 22.9 | 18.5 | **35.3** | 25.6 | 30.0 |
+| Qwen3-VL-4B-Thinking | AgentClinic | 42.0 | 43.5 | 38.2 | **52.7** | 47.6 |
+| Qwen3-VL-4B-Thinking | AgentClinic HARD | 20.2 | 16.6 | 14.8 | **24.1** | **24.1** |
+| Qwen3-VL-8B-Thinking | AgentClinic | 49.8 | 51.2 | 49.5 | **54.6** | 53.8 |
+| Qwen3-VL-8B-Thinking | AgentClinic HARD | 25.6 | 26.8 | 29.9 | 32.6 | **33.5** |
+
+</details>
 
 ## 🛠️ Installation
 
@@ -173,9 +227,9 @@ python -m plearn train --config suite_qwen3vl_8b_thinking --resume_step 25
 # Qwen3-VL-8B-Thinking and Qwen3-VL-4B-Thinking: the pooled sample set (phase_set 1200, set_keep 800), tests of adapter_50
 PL_GPUS=0,1,2,3 scripts/ablation_scripts/pool_nobelief_qwen3vl_8b_thinking.sh
 PL_GPUS=0,1,2,3 scripts/ablation_scripts/pool_nobelief_qwen3vl_4b_thinking.sh
-# Qwen3.5-4B: phase 5 (phase_set 240, set_keep 160), no length term; the tables use the update-25 adapter
+# Qwen3.5-4B standard limits, phase 5 (phase_set 240, set_keep 160), no length term, update 25
 PL_GPUS=0,1,2,3 SKIP_TESTS=1 scripts/ablation_scripts/phase5_nobelief_nolen_qwen35_4b.sh
-ADAPTER=runs/phase5_nobelief_nolen_qwen35_4b/queue-phase5_nobelief_nolen_qwen35_4b/adapter_25 scripts/eval_qwen35_4b.sh
+PL_TEST_MOVES=0 ADAPTER=runs/phase5_nobelief_nolen_qwen35_4b/queue-phase5_nobelief_nolen_qwen35_4b/adapter_25 scripts/eval_qwen35_4b.sh
 # the first RLVB (GRPO) version (belief line + belief score): the RLVB (EM) run file with --update grpo
 PL_GPUS=0,1,2,3 scripts/grpo_posterior_qwen3vl_8b_thinking.sh
 ```
@@ -184,7 +238,7 @@ PL_GPUS=0,1,2,3 scripts/grpo_posterior_qwen3vl_8b_thinking.sh
 
 ```bash
 # a released model on test_suite, seed 0, one GPU; TURN=two_line (the default): the belief line and the action line
-MODEL_REPO=richmondsin/pl-qwen3-vl-8b-thinking SEEDS=0 EVAL_GPUS=0 scripts/eval_qwen3vl_8b_thinking.sh
+MODEL_REPO=richmondsin/Qwen3-VL-8B-Thinking-RLVB SEEDS=0 EVAL_GPUS=0 scripts/eval_qwen3vl_8b_thinking.sh
 # your own adapter, at the seeds 0, 1 and 2
 ADAPTER=runs/suite_qwen3vl_8b_thinking/queue-suite_qwen3vl_8b_thinking/adapter_50 scripts/eval_qwen3vl_8b_thinking.sh
 # the base model with the belief line ("Base (w/ belief)"), and with the action line only ("Base", TURN=one_line)
@@ -212,27 +266,24 @@ All settings and variables of the tests are in [docs/evaluation.md](docs/evaluat
 
 ## 📦 Released models
 
-Full models (the adapter merged into the base model) on Hugging Face, in the collection
-[`richmondsin/rlvb`](https://huggingface.co/collections/richmondsin/rlvb):
+The [Hugging Face collection](https://huggingface.co/collections/richmondsin/rlvb) contains the models with their adapters merged into the base weights.
 
-| Learner | Qwen3-VL-8B-Thinking | Qwen3.5-4B | Qwen3-VL-4B-Thinking |
-|---|---|---|---|
-| RLVB (EM) | `richmondsin/pl-qwen3-vl-8b-thinking` | `richmondsin/pl-qwen3.5-4b` | `richmondsin/pl-qwen3-vl-4b-thinking` |
-| RLVB (GRPO) | `richmondsin/grpo-posterior-pool-run-qwen3-vl-8b-thinking` | `richmondsin/grpo-posterior-pool-run-qwen3.5-4b` | `richmondsin/grpo-posterior-pool-run-qwen3-vl-4b-thinking` |
+| Base model | RLVB (GRPO) | RLVB (EM) |
+| --- | --- | --- |
+| Qwen3.5-4B | [150 moves](https://huggingface.co/richmondsin/Qwen3.5-4B-RLVB) · [Standard limits](https://huggingface.co/richmondsin/Qwen3.5-4B-RLVB-Standard-Move-Limits) | [EM](https://huggingface.co/richmondsin/Qwen3.5-4B-RLVB-EM) |
+| Qwen3-VL-4B-Thinking | [GRPO](https://huggingface.co/richmondsin/Qwen3-VL-4B-Thinking-RLVB) | [EM](https://huggingface.co/richmondsin/Qwen3-VL-4B-Thinking-RLVB-EM) |
+| Qwen3-VL-8B-Thinking | [GRPO](https://huggingface.co/richmondsin/Qwen3-VL-8B-Thinking-RLVB) | [EM](https://huggingface.co/richmondsin/Qwen3-VL-8B-Thinking-RLVB-EM) |
+| Qwen3.8-27B | [GRPO](https://huggingface.co/richmondsin/Qwen3.8-27B-RLVB) | — |
 
-Test a released model with `MODEL_REPO=<repository id> scripts/eval_<model>.sh` (`TURN=two_line`, the default).
+The scripts in this checkout cover the 4B and 8B models. Set `MODEL_REPO` to the Hugging Face repository ID, as in [Test a model](#test-a-model). For Qwen3.5-4B, match the GRPO checkpoint to the move limit.
 
 ## 📏 Scoring
 
-- **Success rate**: the share of games with a correct answer (`success` in `results.json`), in percent.
-- **Overall**: for each seed, all games of a benchmark together (correct games / games), then the mean over the seeds 0, 1
-  and 2.
-- **Errors**: a game that fails because of the server or the environment (not the agent) is left out of the scores and
-  counted as `errors`. A seed counts only when every task has 0 errors.
-- **Premature answers**: `premature` counts the games with an answer before the evidence identifies the answer.
+Each seed’s success rate is the share of episodes solved. We pool all episodes within a benchmark for that seed, then average the seed rates. AndroidWorld and Terminal-Bench 2.1 use seeds 0–4. The other results use seeds 0–2.
 
-`python tools/results_cells.py <seed 0 folder> <seed 1 folder> <seed 2 folder>` gives the cells of a results table with
-these rules.
+For the core suite, `errors` counts infrastructure failures. A complete seed has zero errors. Where the task supports it, `premature` counts answers given before the evidence identifies a solution.
+
+`python tools/results_cells.py <seed 0 folder> <seed 1 folder> <seed 2 folder>` formats the core suite scores.
 
 ## 📁 Repository layout
 
