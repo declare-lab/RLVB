@@ -3,33 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RLVB: Reinforcement Learning with Verifiable Beliefs</title>
-<meta name="description" content="Lazy agents answer against their own beliefs. RLVB rewards every step with the exact posterior from the simulator and teaches agents to act on what they believe.">
-<meta property="og:title" content="Lazy Agents Answer Against Their Own Beliefs">
-<meta property="og:description" content="Reinforcement Learning with Verifiable Beliefs (RLVB) teaches agents to act on what they believe.">
+<title>Lazy Agents Answer Too Early: Reinforcement Learning with Verifiable Beliefs Teaches Them to Gather Evidence First</title>
+<meta name="description" content="RLVB rewards agents for gathering evidence before answering. Explore the method, step through episodes and compare results across four models.">
+<meta property="og:title" content="Lazy Agents Answer Too Early: Reinforcement Learning with Verifiable Beliefs Teaches Them to Gather Evidence First">
+<meta property="og:description" content="How training with verifiable beliefs changes when agents answer, from hidden games to Terminal-Bench 2.1.">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="static/style.css?v=106">
+<link rel="icon" href="static/rlvb.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/style.css?v=117">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="topnav" id="topnav">
   <a class="brand" href="#top">RLVB</a>
-  <nav aria-label="Sections">
-    <a href="#problem">Problem</a><a href="#idea">Method</a><a href="#results">Results</a><a href="#why">Analysis</a><a href="#cases">Episodes</a><a href="#benchmarks">Benchmarks</a>
+  <button type="button" id="menu-toggle" aria-controls="sections" aria-expanded="false">Sections <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <nav id="sections" aria-label="Sections">
+    <a href="#problem">Problem</a><a href="#idea">Method</a><a href="#results">Results</a><a href="#why">Analysis</a><a href="#cases">Episodes</a><a href="#benchmarks">Benchmarks</a><a href="#models">Models</a><a href="#bibtex">Citation</a>
   </nav>
   <a class="btn small" href="https://github.com/declare-lab/RLVB" target="_blank" rel="noopener">GitHub &nearr;</a>
 </header>
 
 <section class="hero" id="top">
-  <p class="kicker">Reinforcement Learning with Verifiable Beliefs</p>
-  <h1>Lazy Agents Answer Against Their Own Beliefs</h1>
-  <p class="hero-sub">RLVB teaches them to act on what they believe</p>
+  <h1>Lazy Agents Answer Too Early: <span class="hero-sub">Reinforcement Learning with Verifiable Beliefs Teaches Them to Gather Evidence First</span></h1>
   <p class="authors">
-    <a href="https://richmondsin.vercel.app/" target="_blank" rel="noopener">Richmond Sin Jing Xuan</a><sup>1*</sup>
+    <a href="https://richmondsin.github.io/" target="_blank" rel="noopener">Richmond Sin Jing Xuan</a><sup>1*</sup>
     <a href="https://peilin-ff.github.io/" target="_blank" rel="noopener">Peilin Feng</a><sup>1*</sup>
     <a href="https://wenbinwang12.github.io/" target="_blank" rel="noopener">Wenbin Wang</a><sup>2</sup>
     <a href="https://soujanyaporia.github.io/" target="_blank" rel="noopener">Soujanya Poria</a><sup>1</sup>
@@ -59,37 +59,33 @@
     after every step. <b>RLVB</b> takes this posterior as the belief supported by the evidence, and rewards the agent for
     taking further steps while several answers remain and for committing once the evidence is sufficient.</p>
   <dl class="nums" data-rv>
-    <div><dt>9 / 9</dt><dd>settings where RLVB improves the base model</dd></div>
-    <div><dt>+17.1</dt><dd>points over the base model on average</dd></div>
-    <div><dt>+9.3</dt><dd>points over PPO with an LLM judge</dd></div>
-    <div><dt>1.6&times;</dt><dd>fewer GPU-hours than that baseline</dd></div>
+    <div><dt>9 / 9</dt><dd>standard settings where RLVB improves on Base at 4B and 8B</dd></div>
+    <div><dt>+17.1</dt><dd>points over Base on average in those settings</dd></div>
+    <div><dt>82.9%</dt><dd>on CodeARC with Qwen3.8-27B</dd></div>
+    <div><dt>70.1%</dt><dd>on Terminal-Bench 2.1 with Qwen3.8-27B</dd></div>
   </dl>
 </section>
 
 <section id="problem" class="section">
   <div class="col">
     <h2>The problem</h2>
-    <p>We ask each model to write a belief line before every action, such as <code>Possible: cups 2, 4</code>. The base
+    <p>In the belief-prompted setting, we ask the model to write a belief before every action, such as <code>Possible: cups 2, 4</code>. The base
       models often write that several answers remain and still commit in the same turn.</p>
   </div>
 
   <div class="col">
-    <p>On turns with insufficient evidence where the belief line still names several answers,
-      Base (w/ belief) commits in 3 to 68% of cases. After RLVB, the same models commit in 0.1 to 2.2% of cases.</p>
+    <p>In the tabletop tasks, Qwen3-VL-4B answers on 79.2% of turns when its belief lists possibilities without settling on one. After RLVB training, that rate falls to 2.9%. For Qwen3.8-27B the rate is already low. It falls from 0.30% to 0.21%.</p>
   </div>
 
   <figure class="fig mid" data-rv>
-    <h3>Commits while the belief line still names several answers</h3>
+    <h3>How often does the agent answer with an unresolved belief?</h3>
     <div class="legend"><span><i class="dot base"></i>Base (w/ belief)</span><span><i class="dot ours"></i>RLVB</span></div>
     <div class="dumb" id="commit-chart"></div>
-    <figcaption>Share of turns with insufficient evidence where the agent commits (%).</figcaption>
+    <figcaption>Of turns where the agent names possible answers without choosing one, the percentage on which it answers anyway. All models have a 150-move budget. Tabletop and Pro-Worlds use a fixed rule to read beliefs. RoboQuest uses independent labels for free-text beliefs, available for the 4B and 8B text runs only.</figcaption>
   </figure>
 
   <div class="col">
-    <p>An outcome reward does not fix this, because it pays a lucky guess as much as an answer backed by evidence. GRPO
-      and PPO with the outcome reward lose 1.0 and 5.1 points on average. For the base models, a check in the harness that rejects the
-      first answer and asks the agent to look at its evidence again changes accuracy by at most 1.9 points on HiddenGames
-      and Pro-Worlds, because the harness cannot read the observations.</p>
+    <p>A correct guess earns the same outcome reward as a well-supported answer. Over the nine standard settings for the 4B and 8B models, action-only GRPO and PPO both score below Base on average.</p>
   </div>
 </section>
 
@@ -144,8 +140,7 @@
         line, and a guess receives a low reward.</li>
       <li><b>The update.</b> At each history the agent samples several turns, and the turns with a higher reward become
         more likely. The update trains the whole turn, including the belief line.</li>
-      <li><b>At test time.</b> The trained agent acts alone, from its history of actions and observations. It needs no
-        simulator, posterior or teacher. It also runs on RoboQuest, where the possible states cannot be listed, the
+      <li><b>At test time.</b> The trained agent acts alone, from its history of actions and observations. It no longer needs the teacher or the exact posterior. It also runs on RoboQuest, where the possible states cannot be listed, the
         belief is open-ended free text, and no exact posterior exists.</li>
     </ol>
   </div>
@@ -166,120 +161,135 @@
 <section id="results" class="section">
   <div class="col">
     <h2>Results</h2>
-    <p>We train three vision-language models on HiddenGames and test them on unseen games of HiddenGames and on Pro-Worlds
-      and RoboQuest, which are never seen in training. RLVB improves the base model in all nine settings, by up to 15.1
-      points on Pro-Worlds and up to 32.8 points on RoboQuest. In the charts, PPO (belief + action) is PPO with a process
-      reward from an LLM judge, RLVB (EM) uses expectation maximization as the learner, and RLVB without the belief line
-      outputs only an action.</p>
+    <p>All four models were tested on HiddenGames, Pro-Worlds, RoboQuest and AgentClinic. We also evaluated Qwen3.8-27B on CodeARC, AndroidWorld and Terminal-Bench 2.1.</p>
   </div>
 
-  <figure class="fig wide" data-rv>
+  <figure class="fig result-view">
     <div class="model-bar">
-      <div class="seg" id="model-seg" role="group" aria-label="Model">
-        <button data-k="vl8">Qwen3-VL-8B-Thinking</button><button data-k="vl4" class="on">Qwen3-VL-4B-Thinking</button><button data-k="q35">Qwen3.5-4B</button>
+      <div class="seg" id="model-seg" role="group" aria-label="Results by model">
+        <button type="button" aria-controls="performance" aria-pressed="false" data-k="vl4">Qwen3-VL-4B-Thinking</button>
+        <button type="button" aria-controls="performance" aria-pressed="false" data-k="vl8">Qwen3-VL-8B-Thinking</button>
+        <button type="button" aria-controls="performance" aria-pressed="false" data-k="q35">Qwen3.5-4B</button>
+        <button type="button" aria-controls="performance" aria-pressed="true" data-k="q27" class="on">Qwen3.8-27B</button>
       </div>
+      <span id="coverage" aria-live="polite"></span>
     </div>
-    <div class="charts" id="acc-charts"></div>
-    <figcaption>Accuracy (%), mean of three sampling seeds. The dashed line marks the base model.</figcaption>
-    <details class="fulltable">
-      <summary>Full table, all models</summary>
-      <div class="table-scroll" id="full-table"></div>
+    <div id="performance"></div>
+    <figcaption id="result-notes"></figcaption>
+    <details class="all-scores" id="method-scores">
+      <summary>All methods and seed scores</summary>
+      <div id="results-detail"></div>
     </details>
   </figure>
 
   <div class="col">
-    <p>RLVB also changes how the episodes end. It gives more right answers with enough evidence and far fewer wrong
-      answers that come too early, and it takes more evidence-gathering steps than every baseline.</p>
+    <p id="score-story"></p>
   </div>
+  <figure class="fig result-view behavior">
+    <h3>Early answers at 150 moves</h3>
+    <div id="process"></div>
+    <figcaption id="process-coverage"></figcaption>
+  </figure>
 
-  <div class="pair">
-    <figure class="fig" data-rv>
-      <h3>How the episodes end</h3>
-      <div class="legend" id="end-legend"></div>
-      <div class="endings" id="endings"></div>
-      <figcaption>Percent of all episodes of the three benchmarks. An answer has enough evidence once the exact posterior
-        of the top answer reaches 0.95, or in RoboQuest once every requirement of the task is met.</figcaption>
-    </figure>
-    <figure class="fig" data-rv>
-      <h3>Answers given too early</h3>
-      <div class="table-scroll" id="process"></div>
-      <figcaption>Share of answers given before the evidence is sufficient, and steps per episode.</figcaption>
-    </figure>
-  </div>
-
-  <div class="pair">
-    <figure class="fig" data-rv>
-      <h3>Training cost</h3>
-      <div class="cost" id="cost"></div>
-      <figcaption>GPU-hours of one training run of Qwen3.5-4B on A100 GPUs. PPO (belief + action) also makes about
-        12,600 calls to an LLM judge.</figcaption>
-    </figure>
-    <figure class="fig" data-rv>
-      <h3>The action term carries the gain</h3>
-      <div class="table-scroll">
-        <table class="tbl num abl">
-          <thead><tr><th>Reward</th><th>HiddenGames</th><th>Pro-Worlds</th><th>RoboQuest</th></tr></thead>
-          <tbody>
-            <tr><th>Base (w/ belief)</th><td>24.5</td><td>18.2</td><td>34.0</td></tr>
-            <tr class="ours main"><th>RLVB, action term</th><td class="best">36.2</td><td class="best">28.7</td><td class="best">61.2</td></tr>
-            <tr><th>&ensp;small sample set</th><td>35.3</td><td>23.9</td><td>55.5</td></tr>
-            <tr><th>&ensp;&ensp;with the belief term</th><td>35.9</td><td>21.7</td><td>45.8</td></tr>
-            <tr><th>&ensp;&ensp;belief term only</th><td>24.6</td><td>14.6</td><td>19.7</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <figcaption>Accuracy (%) on Qwen3-VL-4B-Thinking. A reward on the belief line alone does not raise accuracy.</figcaption>
-    </figure>
-  </div>
+  <figure class="fig mid" data-rv>
+    <h3>Ablation</h3>
+    <div>
+      <table class="tbl num abl" aria-label="Reward comparisons">
+        <thead><tr><th scope="col">Reward</th>
+          <th scope="col"><span>HiddenGames</span><abbr title="HiddenGames">HG</abbr></th>
+          <th scope="col"><span>Pro-Worlds</span><abbr title="Pro-Worlds">PW</abbr></th>
+          <th scope="col"><span>RoboQuest</span><abbr title="RoboQuest">RQ</abbr></th>
+        </tr></thead>
+        <tbody>
+          <tr><th scope="row">Base (w/ belief)</th><td>25.0</td><td>19.7</td><td>33.7</td></tr>
+          <tr class="ours main"><th scope="row">RLVB, action term</th><td class="best">36.2</td><td class="best">28.7</td><td class="best">61.2</td></tr>
+          <tr><th scope="row">Action only, small set</th><td>35.3</td><td>23.9</td><td>55.5</td></tr>
+          <tr><th scope="row">Both terms, small set</th><td>35.9</td><td>21.7</td><td>45.8</td></tr>
+          <tr><th scope="row">Belief only, small set</th><td>24.6</td><td>14.6</td><td>19.7</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption><span class="short-key">HG, PW and RQ stand for HiddenGames, Pro-Worlds and RoboQuest. </span>Qwen3-VL-4B-Thinking at standard limits. Rewarding only the belief line reduces accuracy on all three benchmarks relative to the action term.</figcaption>
+  </figure>
+  <figure class="fig mid" data-rv>
+    <h3>Training cost on Qwen3.5-4B</h3>
+    <div class="cost" id="cost"></div>
+    <figcaption>GPU-hours of one training run of Qwen3.5-4B on A100 GPUs. PPO (belief + action) also makes about
+      12,600 calls to an LLM judge.</figcaption>
+  </figure>
 </section>
 
 <section id="why" class="section">
   <div class="col">
     <h2>Why it works</h2>
-    <p>To find where the gain comes from, we replay every test episode and group the answers by the evidence the agent has
-      when it answers. For every method, 66 to 92% of the answers given with sufficient
-      evidence are correct. RLVB reaches this level of evidence far more often than the base model.</p>
+    <p>On Pro-Worlds, Qwen3-VL-8B uses 10.2 moves on average with a belief prompt and 88.1 with RLVB. On Qwen3.8-27B, the average rises from 40.6 to 45.7 moves, and the agent reaches sufficient evidence in 771 of 900 games, up from 642.</p>
   </div>
 
   <figure class="fig wide" data-rv>
-    <h3>Episodes answered with sufficient evidence</h3>
+    <h3>Pro-Worlds episodes that reach sufficient evidence</h3>
     <div class="suff" id="suff"></div>
+    <figcaption>The evidence is sufficient when the probability of the most likely answer reaches 95%. Each rate covers 900 games across seeds 0–2 with up to 150 moves. PPO (belief + action) was evaluated on the three smaller models.</figcaption>
   </figure>
 
   <div class="col">
-    <p>The gain over the base model splits into a part from answering at higher levels of evidence and a part from
-      accuracy at the same level of evidence. Almost all of the gain comes from the first part.</p>
+    <p>We split the change in accuracy into two parts. Does RLVB gather more evidence before answering? And given the same amount of evidence, does it answer more accurately? On Pro-Worlds, the 27B gain comes from gathering more evidence. At a given evidence level, accuracy falls slightly.</p>
   </div>
 
   <figure class="fig mid" data-rv>
     <h3>Where the gain comes from</h3>
     <div class="legend"><span><i class="sw more"></i>from more evidence</span><span><i class="sw same"></i>at the same evidence</span></div>
+    <h4 class="split-label">4B and 8B models combined</h4>
     <div class="splitbars" id="splitbars"></div>
-    <figcaption>Points of accuracy over the base model, all three models.</figcaption>
+    <h4 class="split-label">Qwen3.8-27B</h4>
+    <div class="splitbars" id="splitbars27"></div>
+    <figcaption>Percentage points over Base (w/ belief) at 150 moves. Both groups cover the five HiddenGames tasks with answer actions and all 15 Pro-Worlds games. The smaller models also cover eight text-based RoboQuest tasks with measurable evidence.</figcaption>
+    <details class="fulltable split-detail">
+      <summary>How we calculated the 27B differences</summary>
+      <p>We replayed the recorded actions for seeds 0–2. For each method, that gives 1,500 HiddenGames episodes and 900 Pro-Worlds episodes.
+        We grouped answers by the highest probability under the simulator’s exact posterior. The four groups were up to 20%, above 20% through 40%, 50%, and at least 95%. Episodes without answers counted as failures.</p>
+      <p>For each level, we multiplied the change in the share of episodes by the two methods’ average accuracy at that level.
+        For the second part, we multiplied the change in accuracy by the average share of episodes. Summing both parts across levels gives the overall accuracy difference before rounding.</p>
+    </details>
   </figure>
 
   <div class="col">
-    <p>Training does not make the belief line consistently more exact. Over all turns it is exact less often on Pro-Worlds,
-      by 4.9 to 7.8 points, and more often on RoboQuest for two of the three models. The steps are also not more informative, since about 21% of the
-      actions of both agents add evidence on RoboQuest at the same state. When either agent commits after a single-answer
-      line, it gives the answer named by the line in at least 97% of cases.</p>
-    <p>Training mainly links the decision to commit to the agent's own belief. Because the trained agent acts on its
-      belief, we expect a better reading of the evidence to translate into better answers.</p>
+    <h3>When does Qwen3.8-27B stop too soon?</h3>
+    <p>In AndroidWorld, RLVB reads all the required clues before leaving Desk in 77.9% of episodes, up from 67.6% with Base (w/ belief). RLVB also reports success less often when the task is still incomplete.</p>
+  </div>
+  <figure class="fig mid" data-rv>
+    <div class="table-scroll" role="region" aria-label="Qwen3.8-27B stopping behavior" tabindex="0">
+      <table class="tbl num stopping">
+        <thead><tr><th scope="col">Benchmark</th><th scope="col">What we counted</th><th scope="col">Base<br>(w/ belief)</th><th scope="col">RLVB</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Pro-Worlds</th><td>Answered with insufficient evidence</td><td>28.7%</td><td class="best">14.3%</td></tr>
+          <tr><th scope="row">AgentClinic HARD</th><td>Diagnosed before receiving any test result</td><td>57%</td><td class="best">46%</td></tr>
+          <tr><th scope="row">CodeARC</th><td>Submitted incorrect code that matched all observed outputs</td><td>10.8%</td><td class="best">6.4%</td></tr>
+          <tr><th scope="row">AndroidWorld</th><td>Reported an incomplete task as complete</td><td>37.9%</td><td class="best">29.7%</td></tr>
+          <tr><th scope="row">Terminal-Bench 2.1</th><td>Failed verification after choosing to submit</td><td>21.5%</td><td class="best">16.1%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption>Rates are per episode except for Terminal-Bench 2.1, which averages the failure rate among voluntary submissions across five seeds. AndroidWorld uses the selected exploration runs.</figcaption>
+  </figure>
+  <div class="col">
+    <p>Gathering more evidence and interpreting it correctly are separate skills. An agent can still make a mistake after it has seen enough. The examples below show how the agents explore and when they decide to stop.</p>
   </div>
 </section>
 
 <section id="cases" class="section">
   <div class="col">
     <h2>Episodes</h2>
-    <p>One test game of every task, played by eight methods on Qwen3-VL-4B. Pick a game, then click a method to watch
-      its turns.</p>
+    <p>Choose a task and compare the agents one turn at a time. Across seven benchmarks, 32 examples use Qwen3-VL-4B-Thinking and 12 use Qwen3.8-27B.</p>
   </div>
 
-  <div class="fig wide ep" id="explorer">
-    <div class="ep-top">
-      <label class="ep-pick"><span>Game</span><select id="game-select" aria-label="Game"></select></label>
-      <p class="ep-task" id="ep-task"></p>
+  <div class="fig mid ep" id="explorer">
+    <div id="bench-select" class="bench-picker" role="group" aria-label="Benchmark"></div>
+    <div class="task-line">
+      <div id="ep-level"></div>
+      <div id="game-select" class="task-picker" role="group" aria-label="Task"></div>
+      <span id="ep-source" class="ep-source"></span>
     </div>
+    <p class="ep-task" id="ep-task"></p>
     <div class="ep-main">
       <div class="ep-view">
         <div class="frame-box" id="frame-box">
@@ -290,6 +300,7 @@
             <svg id="fog" preserveAspectRatio="none"></svg>
             <div class="win" id="win"></div>
           </div>
+          <div id="action-view" class="action-view" hidden></div>
           <div class="outcome-badge" id="outcome-badge"></div>
           <button class="reveal-board" id="reveal-board">Show the whole board</button>
         </div>
@@ -303,10 +314,12 @@
         <div class="turn" id="step-panel" aria-live="polite"></div>
       </div>
       <div class="ep-side">
-        <h3>What each method did on this game</h3>
+        <h3>How the methods compare</h3>
         <div class="filmstrips" id="filmstrips"></div>
-        <p class="legend"><span><i class="lg"></i>a step</span><span><i class="lg ok"></i>right answer</span><span><i class="lg bad"></i>wrong answer</span>
+        <p class="legend"><span><i class="lg"></i>a step</span><span><i class="lg ok"></i>success</span><span><i class="lg bad"></i>failure</span>
+          <span><i class="lg invalid"></i>invalid or ineffective step</span>
           <span><i class="lg dot"></i>the evidence identifies the answer from here</span></p>
+        <p class="replay-note" id="replay-note"></p>
         <details class="ep-rules" id="howto"></details>
       </div>
     </div>
@@ -316,33 +329,28 @@
 <section id="benchmarks" class="section">
   <div class="col">
     <h2>Benchmarks</h2>
-    <p>In every game the answer is hidden. The agent must take actions to collect evidence and decide when it has seen
-      enough to answer. Pro-Worlds is a new benchmark in which the agent views a large world through a small window and moves
-      the window to gather visual evidence.</p>
+    <p>Across seven benchmarks and eight settings, agents gather evidence by looking around, asking questions, testing code or using software.
+      Counts are per seed. Choose an example to compare the agents’ actions.</p>
   </div>
-  <div class="fig wide bench-cards" id="bench-cards" data-rv></div>
+  <div class="fig mid bench-cards" id="bench-cards" data-rv></div>
 </section>
 
 <section id="models" class="section">
   <div class="col">
     <h2>Models</h2>
-    <p>The full models, with the adapter merged into the base model, are in the Hugging Face collection
-      <a href="https://huggingface.co/collections/richmondsin/rlvb" target="_blank" rel="noopener">richmondsin/rlvb</a>.</p>
+    <p>Each link opens a merged model in the <a href="https://huggingface.co/collections/richmondsin/rlvb" target="_blank" rel="noopener">Hugging Face collection</a>. The move limits below apply to HiddenGames, Pro-Worlds and RoboQuest.</p>
   </div>
-  <div class="fig mid table-scroll">
-    <table class="tbl models">
-      <thead><tr><th>Learner</th><th>Qwen3-VL-8B-Thinking</th><th>Qwen3-VL-4B-Thinking</th><th>Qwen3.5-4B</th></tr></thead>
+  <div class="fig mid">
+    <table class="tbl models" aria-label="Merged models and their evaluation move limits">
+      <thead><tr><th scope="col">Base model</th><th scope="col">RLVB</th><th scope="col">RLVB (EM)</th></tr></thead>
       <tbody>
-        <tr><th>RLVB (EM)</th>
-          <td><a href="https://huggingface.co/richmondsin/pl-qwen3-vl-8b-thinking" target="_blank" rel="noopener">pl-qwen3-vl-8b-thinking</a></td>
-          <td><a href="https://huggingface.co/richmondsin/pl-qwen3-vl-4b-thinking" target="_blank" rel="noopener">pl-qwen3-vl-4b-thinking</a></td>
-          <td><a href="https://huggingface.co/richmondsin/pl-qwen3.5-4b" target="_blank" rel="noopener">pl-qwen3.5-4b</a></td></tr>
-        <tr><th>RLVB (GRPO)</th>
-          <td><a href="https://huggingface.co/richmondsin/grpo-posterior-qwen3-vl-8b-thinking" target="_blank" rel="noopener">grpo-posterior-qwen3-vl-8b-thinking</a></td>
-          <td><a href="https://huggingface.co/richmondsin/grpo-posterior-qwen3-vl-4b-thinking" target="_blank" rel="noopener">grpo-posterior-qwen3-vl-4b-thinking</a></td>
-          <td><a href="https://huggingface.co/richmondsin/grpo-posterior-qwen3.5-4b" target="_blank" rel="noopener">grpo-posterior-qwen3.5-4b</a></td></tr>
+        <tr><th scope="row">Qwen3-VL-4B-Thinking</th><td><span class="model-link"><a href="https://huggingface.co/richmondsin/Qwen3-VL-4B-Thinking-RLVB" target="_blank" rel="noopener" aria-label="Qwen3-VL-4B-Thinking RLVB, standard limits and 150 moves">RLVB</a> <small>Standard limits and 150 moves</small></span></td><td><span class="model-link"><a href="https://huggingface.co/richmondsin/Qwen3-VL-4B-Thinking-RLVB-EM" target="_blank" rel="noopener" aria-label="Qwen3-VL-4B-Thinking RLVB (EM), standard limits">RLVB (EM)</a> <small>Standard limits</small></span></td></tr>
+        <tr><th scope="row">Qwen3-VL-8B-Thinking</th><td><span class="model-link"><a href="https://huggingface.co/richmondsin/Qwen3-VL-8B-Thinking-RLVB" target="_blank" rel="noopener" aria-label="Qwen3-VL-8B-Thinking RLVB, standard limits and 150 moves">RLVB</a> <small>Standard limits and 150 moves</small></span></td><td><span class="model-link"><a href="https://huggingface.co/richmondsin/Qwen3-VL-8B-Thinking-RLVB-EM" target="_blank" rel="noopener" aria-label="Qwen3-VL-8B-Thinking RLVB (EM), standard limits">RLVB (EM)</a> <small>Standard limits</small></span></td></tr>
+        <tr><th scope="row">Qwen3.5-4B</th><td><span class="model-link"><a href="https://huggingface.co/richmondsin/Qwen3.5-4B-RLVB-Standard-Move-Limits" target="_blank" rel="noopener" aria-label="Qwen3.5-4B RLVB, standard limits">RLVB</a> <small>Standard limits</small></span><span class="model-link"><a href="https://huggingface.co/richmondsin/Qwen3.5-4B-RLVB" target="_blank" rel="noopener" aria-label="Qwen3.5-4B RLVB, 150 moves">RLVB</a> <small>150 moves</small></span></td><td><span class="model-link"><a href="https://huggingface.co/richmondsin/Qwen3.5-4B-RLVB-EM" target="_blank" rel="noopener" aria-label="Qwen3.5-4B RLVB (EM), standard limits">RLVB (EM)</a> <small>Standard limits</small></span></td></tr>
+        <tr><th scope="row">Qwen3.8-27B</th><td><span class="model-link"><a href="https://huggingface.co/richmondsin/Qwen3.8-27B-RLVB" target="_blank" rel="noopener" aria-label="Qwen3.8-27B RLVB, 150 moves">RLVB</a> <small>150 moves</small></span></td><td><span aria-label="Not evaluated">–</span></td></tr>
       </tbody>
     </table>
+    <p class="model-note">Each Qwen3-VL model uses one RLVB checkpoint for both limits. Qwen3.5-4B uses update 25 at standard limits and update 50 at 150 moves.</p>
   </div>
 </section>
 
@@ -352,8 +360,7 @@
     <div class="bib">
       <button class="btn small" id="copy-bib">Copy</button>
 <pre><code id="bib-code">@misc{rlvb2026,
-  title  = {Lazy Agents Answer Against Their Own Beliefs: Reinforcement Learning
-            with Verifiable Beliefs Teaches Them to Act on What They Believe},
+  title  = {Lazy Agents Answer Too Early: Reinforcement Learning with Verifiable Beliefs Teaches Them to Gather Evidence First},
   author = {{Richmond Sin Jing Xuan} and Peilin Feng and Wenbin Wang and Soujanya Poria},
   year   = {2026},
   eprint = {2611.32884},
@@ -374,8 +381,9 @@
      <a href="https://declare-lab.github.io/RoboQuest/" target="_blank" rel="noopener">RoboQuest</a></p>
 </footer>
 
-<script src="static/explorer.js?v=106"></script>
-<script src="static/page.js?v=106"></script>
+<script src="static/replays.js?v=110"></script>
+<script src="static/explorer.js?v=110"></script>
+<script src="static/page.js?v=115"></script>
 <script src="static/credit.js?v=106"></script>
 </body>
 </html>

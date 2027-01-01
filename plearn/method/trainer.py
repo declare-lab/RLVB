@@ -210,7 +210,7 @@ pair (z_j, d_i); a decision's total weight w_i is unchanged. pi_k(d_i | h, z_j) 
 under the phase prior (the base model, or the LoRA as it was at the first update of the phase: the vLLM adapter), the DECISION
 sampler. Only the distinct own decisions with an accepted action are shared (--share_max of them, the highest R); the others keep
 their own thought. No teacher text is a target. The rows log credit_moved (the weight moved off the decision's own thought).
---update grpo ("RLVB (GRPO)", the ablation of the update rule): the same sample sets and histories (the
+--update grpo ("RLVB", the ablation of the update rule): the same sample sets and histories (the
 E-step's leave-out rules and --set_keep's filter unchanged, so a history with no acceptable own turn is left out exactly as with
 em: it has no turn to push up, and the two runs train on the same histories), the same K M own turns per history, the same scores R (with the length term) and the same
 two-block M-step; only the weights change. In place of the E-step's q, each own turn gets its group-relative advantage
@@ -303,7 +303,7 @@ score taught "do not answer early" about 100 times more strongly than "choose a 
 --tau, so the penalty on a premature answer is unchanged. A domain with look_scale = False keeps --tau (mastermind: its lookahead
 separates guesses whose real difference is about a third of a guess); TableTop's looks are all tied, so nothing changes there.
 --tau_look_play 0 (default): only the scores of own turns and the accept rule use --tau_look; the teacher's played moves (plan tgt:
---beta_expert) keep --tau, so the histories are distributed as in RLVB (GRPO). 1: tgt uses --tau_look too (a
+--beta_expert) keep --tau, so the histories are distributed as in RLVB. 1: tgt uses --tau_look too (a
 sharper teacher plays better moves; other histories). The batches hold the own turns' scores, so PL_SET_FROM refuses a saved set with
 another --tau_look or --tau_look_play (a set.json without them: 0). Logs: look_gap (nats from the best looks to the next level),
 look_accept (the share of the looks accepted) and tau_look_on (the share of scored histories where --tau_look applied); look_stats.
@@ -1850,7 +1850,7 @@ def turn_score(line_score, line_mix, S, W, Sd, A, act=1):
 
 
 def grpo_advantages(R, acc=None, clip=20.0):
-    """--update grpo (RLVB (GRPO)): the group-relative advantage of each own turn of ONE history (its group): its score R (the
+    """--update grpo (RLVB): the group-relative advantage of each own turn of ONE history (its group): its score R (the
     critic's R with the length term) minus the mean score of the history's OTHER own turns (leave-one-out, as RLOO; a group of one
     turn, or of equal scores, gets 0). clip > 0: the scores are first raised to at least the group's best minus clip, so one turn
     at the score floor (log pi* -200) cannot lift the advantages of the others, and every advantage is limited to [-clip, clip]

@@ -88,6 +88,7 @@ class TabletopTests(unittest.TestCase):
         self.assertEqual(D.reading(B, "Possible: A 2; B 1 or 3 or 4; C 1 or 3 or 4; D 1 or 3 or 4", "A3 B1 C2 D4")["kind"], "misread")
         self.assertEqual(D.reading(B, "Possible: all", "A3 B1 C2 D4")["kind"], "wider")
 
+    @needs_maniskill
     def test_two_pictures_each_observation(self):
         from plearn.tasks.tabletop.scene import SIZE
         for fam in T.FAMILIES:

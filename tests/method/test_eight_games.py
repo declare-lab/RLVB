@@ -1,4 +1,4 @@
-"""Every training file of the run scripts trains on train_suite, the 8 HiddenGames: the 3 RLVB (EM) run files and the 3 RLVB (GRPO)
+"""Every training file of the run scripts trains on train_suite, the 8 HiddenGames: the 3 RLVB (EM) run files and the 3 RLVB
 run files."""
 import glob
 import os

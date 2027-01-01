@@ -1,4 +1,4 @@
-"""plearn: dataset registration, evaluation and training for RLVB (EM) and RLVB (GRPO) (the structure of lmms-eval).
+"""plearn: dataset registration, evaluation and training for RLVB (EM) and RLVB (the structure of lmms-eval).
 
 plearn/api (the registry, the task, the episode contract), plearn/tasks/<dataset>/ (YAML task files, the episode, the teacher),
 plearn/method (the trainer), plearn/models (the model server), the evaluator and the CLI; models and training runs in configs/,

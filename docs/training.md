@@ -1,53 +1,54 @@
 # Training
 
-Each learner trains once on `train_suite` (8 training tasks: the 7 HiddenGames test tasks and 1 training-only task (see
-`plearn/tasks/suites/train_suite.yaml`); train split) and tests the final checkpoint on `test_suite`. Three base models:
-Qwen3-VL-8B-Thinking (`qwen3vl_8b_thinking`), Qwen3-VL-4B-Thinking (`qwen3vl_4b_thinking`) and Qwen3.5-4B (`qwen35_4b`). Each
-run script trains, then runs the test script at the seeds 0, 1 and 2 (`SEEDS`). `DRY=1` prints the commands only. `SKIP_TESTS=1`
-trains only. All runs use LoRA r 16, alpha 32.
+RLVB and RLVB (EM) train on `train_suite`, the training split of seven HiddenGames tasks plus Mastermind. Both use rank-16 LoRA with alpha 32. Their teacher calculates a posterior over hidden states at each step. [Method details](../plearn/method/README.md) explain how the scores become training weights.
 
-| Learner | Reward | Run script | Run file |
-|---|---|---|---|
-| RLVB (EM) | posterior process reward, EM update | `scripts/pl_<model>.sh` | `configs/train/suite_<model>.yaml` (Qwen3.5-4B: `suite_qwen35_4b_presence_8k.yaml`) |
-| RLVB (GRPO) | the same process reward, group-relative update | `scripts/grpo_posterior_<model>.sh` | `configs/train/grpo_posterior_<model>.yaml` |
+## RLVB
+
+The reported policy writes a belief before each action. Only the teacher's action score enters the reward. The learner compares candidates at the same history and clips updates against the phase prior. The internal flag `update: grpo` selects this optimizer. The GRPO (action-only) baseline in the tables instead uses the episode outcome.
+
+| Model | Training script | Checkpoint |
+| --- | --- | --- |
+| Qwen3.8-27B | [train_rlvb_qwen38_27b.sh](../scripts/train_rlvb_qwen38_27b.sh) | 50 |
+| Qwen3-VL-8B-Thinking | [pool_nobelief_qwen3vl_8b_thinking.sh](../scripts/ablation_scripts/pool_nobelief_qwen3vl_8b_thinking.sh) | 50 |
+| Qwen3-VL-4B-Thinking | [pool_nobelief_qwen3vl_4b_thinking.sh](../scripts/ablation_scripts/pool_nobelief_qwen3vl_4b_thinking.sh) | 50 |
+| Qwen3.5-4B | [phase5_nobelief_nolen_qwen35_4b.sh](../scripts/ablation_scripts/phase5_nobelief_nolen_qwen35_4b.sh) | 25 at standard limits, 50 at 150 moves |
+
+The older filenames use `nobelief` for removal of the belief **score**. The distinct `nobeliefline` ablation removes the belief **line**. The `grpo_posterior_*` scripts retain the auxiliary belief reward for experiments. See the [ablation index](../scripts/ablation_scripts/README.md).
+
+### Qwen3.8-27B
+
+The [27B configuration](../configs/train/rlvb_qwen38_27b.yaml) runs 50 updates, regenerating samples every five updates. It uses 240 histories per phase, retains 160, caps thinking at 8,192 tokens and sets the length reward and presence penalty to zero. The original training used four GPUs on each of two hosts. This launcher colocates actors and learners on one host with four GPUs by default. It preserves the learning settings, but hardware and sampling can affect the exact trajectory.
+
+```bash
+export QWEN38_27B_PATH="$PL_MODELS/Qwen3.8-27B"
+export PL_GPUS=0,1,2,3
+DRY=1 RUN_EVAL=1 scripts/train_rlvb_qwen38_27b.sh
+python -m plearn train --config rlvb_qwen38_27b --dry_run
+scripts/train_rlvb_qwen38_27b.sh
+```
+
+The first two commands after the exports print the planned runs and the resolved trainer arguments. The last starts training. Add `RUN_EVAL=1` to run the three core benchmarks on the final adapter after training. Set `EVAL_GPUS` and `RQ_GPU` for model serving and RoboQuest rendering. To continue from update 25, use `python -m plearn train --config rlvb_qwen38_27b --resume_step 25` with the original run directory.
+
+### 4B and 8B
+
+```bash
+PL_GPUS=0,1,2,3 scripts/ablation_scripts/pool_nobelief_qwen3vl_8b_thinking.sh
+PL_GPUS=0,1,2,3 SKIP_TESTS=1 scripts/ablation_scripts/phase5_nobelief_nolen_qwen35_4b.sh
+```
+
+The smaller-model launchers evaluate update 50 by default. Set `SKIP_TESTS=1` to train only. Use `PL_TEST_MOVES=0` and the appropriate checkpoint for [standard-limit evaluation](evaluation.md).
 
 ## RLVB (EM)
 
-The method and its code: [plearn/method/README.md](../plearn/method/README.md). Each training task has an exact teacher. At
-every history the teacher knows the posterior over the hidden state. It scores the agent's belief line and its action. RLVB (EM) samples
-the agent's own turns, weights them by these scores (the E-step) and fits the weighted turns (the M-step).
+The E-step weights turns by the teacher's action and belief scores. The M-step fits the weighted turns. Use `scripts/pl_<model>.sh` for `qwen3vl_8b_thinking`, `qwen3vl_4b_thinking` or `qwen35_4b`. These recipes use `suite_<model>.yaml`, with `suite_qwen35_4b_presence_8k.yaml` for Qwen3.5-4B.
 
-```sh
-PL_GPUS=0,1,2,3 scripts/pl_qwen3vl_8b_thinking.sh        # train (50 updates), then test adapter_50
-python -m plearn train --config suite_qwen3vl_8b_thinking --dry_run     # print the trainer command lines
-python -m plearn train --config suite_qwen3vl_8b_thinking --resume_step 25
+```bash
+DRY=1 scripts/pl_qwen3vl_8b_thinking.sh
+PL_GPUS=0,1,2,3 scripts/pl_qwen3vl_8b_thinking.sh
 ```
 
-The settings: METHOD in `plearn/train.py`, and in each run file thinking cap 8,192, temperature 1.0, top-p 0.95, top-k 20,
-presence penalty 1.5, `line_wide`, `line_target 0.1`, AdamW lr 1e-5, 50 updates (adapters 25 and 50). The output is
-`$PL_RUNS/<run>/queue-<run>/adapter_<k>`. `PL_GPUS` sets the GPUs (the picture server and the learner share them).
-`configs/train/abl_pl_4b*.yaml` are the ablation runs of the method's parts on Qwen3.5-4B.
+## Outputs
 
-## RLVB (GRPO)
+The launcher saves adapters under `$PL_RUNS/<run>/queue-<run>/adapter_<k>`. `PL_RUNS` defaults to `runs`. Keep the training directory and optimizer state for resumption. The released Hugging Face checkpoints merge the adapters into their base models. Use `python tools/full_model.py merge --help` for a local merge.
 
-The RLVB (EM) run file with `--update grpo`: the same samples and teacher scores, but group-relative (leave-one-out) advantages over
-the own turns of each history in place of RLVB (EM)'s posterior weights, and a PPO clip against the phase prior
-(`plearn/method/README.md`, "RLVB (GRPO): the group-relative update").
-
-```sh
-scripts/grpo_posterior_qwen3vl_8b_thinking.sh
-```
-
-## Full models
-
-The released models are full models: the adapter merged into the base model.
-
-```sh
-python tools/full_model.py merge --base $PL_MODELS/Qwen3-VL-8B-Thinking --adapter <adapter> --out <dir> \
-    --repo <org>/<name> --base_id Qwen/Qwen3-VL-8B-Thinking --about "<text>"
-```
-
-## W&B
-
-Logging is off unless `WANDB_PROJECT` (or the run file's `wandb.project`) is set. The entity comes from `WANDB_ENTITY`. The key
-comes from `WANDB_API_KEY` or `wandb login`.
+Logging to Weights & Biases is optional. Set `WANDB_PROJECT` and `WANDB_ENTITY` to enable it, and authenticate outside the repository.

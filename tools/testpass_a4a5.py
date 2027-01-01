@@ -44,10 +44,10 @@ the exact posterior D.belief(e) before each action. A domain whose __init__ take
 pictures go only into the prompt, which the replay does not build. The replay is checked against the stored row: the same kind of
 every turn (and the same `open`, `reading`, `act_ok` where the row has them), the same end (success, number of turns, looks,
 submitted, premature). An episode that differs is counted (replay_mismatch) and left out of the replay measures.
-ProWorlds expansion: the replay is the training teacher's (plearn/tasks/proworlds/expansion_teacher.py: the engine's exact belief,
-checked against the engine at every move) on the same seeds; it needs the node engine (NODE_BIN); without node it is "not
-measured". Its premature is B.identified() of the replay; the test's own premature (the engine's belief of the answer below 0.95)
-is the measure premature_engine095.
+Pro-Worlds uses the released expansion engine and the same episode class as evaluation. Replay requires Node.js on PATH or
+at NODE_BIN. The engine returns the posterior before each action. Here premature uses exact identification, and
+premature_engine095 retains the benchmark's 0.95 threshold. The decision_ok measure requires a training planner and is
+not defined for this test-only environment. Use the same PL_TEST_MOVES setting as the original evaluation.
 RoboQuest: the test episode (bench_eval) has no exact posterior, so premature, late_looks and A5 are "not defined".
 """
 from __future__ import annotations
@@ -65,7 +65,6 @@ if str(REPO) not in sys.path: sys.path.insert(0, str(REPO))
 
 BENCHMARKS = ("HiddenGames", "ProWorlds-expansion", "RoboQuest")
 DOMAIN_ENV = "plearn.tasks.domain:DomainEpisode"
-EXPANSION_TEACHER = "plearn.tasks.proworlds.expansion_teacher"
 ND, NM = "not defined", "not measured"
 A4 = ("success", "premature", "n_answered", "late_looks", "mean_t", "budget")
 A5 = ("anchor_exact", "belief_ok", "decision_ok", "open_line")
@@ -121,7 +120,59 @@ def _planner(D):
     return _PLANNERS[id(D)][1]
 
 
-EXP_KIND = {"move": "look", "budget": "look", "answer": "answer", "unreadable": "invalid"}   # expansion_env kinds -> the teacher's
+def _replay_expansion(env_args, row, two_line, out):
+    """Replay with the evaluation engine. A look counts only if the environment actually moved."""
+    from types import SimpleNamespace
+    from plearn.tasks.proworlds import expansion_env as X, format as F
+    from plearn.method import trainer as TR
+
+    ep = X.Episode(row["spec"], **env_args)
+    try:
+        out["limit"] = ep.limit
+        n = len(ep.members)
+        answers = set(range(n))
+
+        def support(text, *_):
+            return F.read_line(text, ep.keys, n) or set()
+
+        reader = SimpleNamespace(anchor_support=support)
+        for i, turn in enumerate(row.get("turn_log") or []):
+            if ep.done:
+                raise ValueError(f"episode ended before turn {i}")
+            # The engine indexes candidate probabilities in public answer order.
+            prob = ep.b(op="state")["belief"]
+            identified = max(prob) >= 1 - 1e-12
+            line = turn.get("belief") or ""
+            facts = {}
+            if two_line:
+                live = {k for k, weight in enumerate(prob) if weight > 0}
+                anchor = "Possible: " + ", ".join(str(k + 1) for k in sorted(live))
+                plan = {"answers": answers, "anchor": anchor, "post": dict(enumerate(prob))}
+                facts["anchor_exact"] = support(line) == live
+                facts["belief_ok"] = TR.belief_best(reader, None, plan) - TR.belief_score(reader, None, line, plan) <= OK_TOL
+                if live != answers:
+                    facts["open"] = support(line) == answers
+            ep.step(line, turn.get("action") or "", {})
+            kind = ep.turns[-1]["kind"]
+            if kind != turn["kind"]:
+                raise ValueError(f"turn {i}: {kind} in replay, {turn['kind']} in row")
+            if kind == "move":
+                out["looks"] += 1
+                out["late"] += identified
+            if kind == "answer":
+                out["premature"] = not identified
+            out["turns"].append(facts)
+        if not ep.done:
+            raise ValueError("turn log ended before the episode")
+        result = ep.row()
+        for field in ("game", "board", "seed", "success", "correct", "turns", "submitted", "end", "moves", "answer", "premature"):
+            if result[field] != row[field]:
+                raise ValueError(f"{field}: {result[field]} in replay, {row[field]} in row")
+        out["budget"] = ep.end in ("budget", "turns")
+        out["ok"] = True
+        return out
+    finally:
+        ep.close()
 
 
 def replay(job):
@@ -132,17 +183,14 @@ def replay(job):
     from plearn.tasks.domain import DomainEpisode
     from plearn.method import estimator as E, trainer as TR
     out = {"ok": False, "why": None, "late": 0, "looks": 0, "premature": None, "budget": None, "turns": []}
-    if kind == "domain":
+    ep = None
+    try:
+        if kind == "expansion":
+            return _replay_expansion(env_args, row, two_line, out)
         dom = env_args["domain"]; dargs = dict(env_args.get("domain_args") or {})
         import importlib
         if "render" in inspect.signature(importlib.import_module(dom).Domain.__init__).parameters: dargs["render"] = False
-        spec = row["spec"]
-    else:                                                              # the ProWorlds expansion: the training teacher on the test seed
-        game = env_args["game"]; dom, dargs = EXPANSION_TEACHER, {"tasks": game}
-        spec = ["test", [f"expansion/{game}", int(row["spec"][1]), "test"]]
-    ep = None
-    try:
-        ep = DomainEpisode(spec, domain=dom, domain_args=dargs)
+        ep = DomainEpisode(row["spec"], domain=dom, domain_args=dargs)
         D = ep.D; probe = _Probe(D); ep.D = probe; out["limit"] = ep.limit
         P = _planner(D) if (two_line and decision and hasattr(D, "line_belief")) else None
         log = row.get("turn_log") or []
@@ -159,7 +207,7 @@ def replay(job):
                     if P is not None: f["decision_ok"] = bool(TR.decision_regret(D, P, pl, b) <= OK_TOL)
             ep.step(b, t.get("action") or "", {})
             r = ep.turns[-1]
-            want = t.get("kind") if kind == "domain" else EXP_KIND.get(t.get("kind"))
+            want = t.get("kind")
             if r["kind"] != want: out["why"] = f"turn {i}: kind {r['kind']} in the replay, {t.get('kind')} in the row"; return out
             for k in ("open", "act_ok", "reading"):
                 if k in t and t[k] != r.get(k): out["why"] = f"turn {i}: {k} {r.get(k)} in the replay, {t[k]} in the row"; return out
@@ -168,15 +216,8 @@ def replay(job):
             out["turns"].append(f)
         if not ep.done: out["why"] = f"the replay has not ended after the row's {len(log)} turns"; return out
         rr = ep.row()
-        if kind == "domain":
-            for k in ("success", "turns", "looks", "submitted", "premature"):
-                if rr.get(k) != row.get(k): out["why"] = f"end: {k} {rr.get(k)} in the replay, {row.get(k)} in the row"; return out
-        else:
-            e = ep.e
-            got = {"success": rr["success"], "turns": rr["turns"], "submitted": rr["submitted"], "end": e.end, "moves": e.obs["steps"],
-                   "answer": e.answer}
-            for k, v in got.items():
-                if v != row.get(k): out["why"] = f"end: {k} {v} in the replay, {row.get(k)} in the row"; return out
+        for k in ("success", "turns", "looks", "submitted", "premature"):
+            if rr.get(k) != row.get(k): out["why"] = f"end: {k} {rr.get(k)} in the replay, {row.get(k)} in the row"; return out
         out["premature"] = rr["premature"]
         out["budget"] = rr["submitted"] == 0 and not rr["correct"] and not probe.ended_by_game
         out["ok"] = True
@@ -193,7 +234,8 @@ def replay(job):
 def node_ok():
     """The expansion engine can run: NODE_BIN (or the module's default) is an executable file."""
     from plearn.tasks.proworlds import expansion_env as X
-    return os.path.isfile(X.NODE) and os.access(X.NODE, os.X_OK)
+    import shutil
+    return shutil.which(X.NODE) is not None
 
 
 # --------------------------------------------------------------------- the episode facts
@@ -280,7 +322,7 @@ def statuses(kind, two_line, has_line_belief, has_text):
     if kind == "roboquest":
         for m in ("premature", "late_looks", "replay_n", "replay_mismatch") + A5: s[m] = ND
     if kind != "expansion": s["premature_engine095"] = ND
-    if kind == "domain" and not has_line_belief: s["decision_ok"] = ND
+    if kind == "expansion" or (kind == "domain" and not has_line_belief): s["decision_ok"] = ND
     if not two_line:
         for m in A5: s[m] = ND
     if not has_text:
@@ -399,7 +441,7 @@ def main(argv=None):
                     import importlib
                     hlb = hasattr(importlib.import_module(env_args["domain"]).Domain, "line_belief")
                 if kind == "expansion" and not do_replay: notes.append(f"{folder}: {name}: no node engine (NODE_BIN): the replay measures are not measured")
-                st = statuses(kind, two, hlb or kind == "expansion", has_text)
+                st = statuses(kind, two, hlb, has_text)
                 if args.no_decision: st["decision_ok"] = NM if st["decision_ok"] != ND else ND
                 pend = None
                 if do_replay:                                          # every task's replays go to the pool at once

@@ -1,4 +1,4 @@
-# RLVB (GRPO), Qwen3.5-4B, without the belief score: a new sample set every 5 updates and NO length term. The ablation of
+# RLVB, Qwen3.5-4B, without the belief score: a new sample set every 5 updates and NO length term. The ablation of
 # configs/train/phase5_nobelief_lb8000_c1_qwen35_4b.yaml: the same file with length_reward "0" in place of "1" (length_budget
 # stays in the file and has no effect at C = 0).
 # It answers whether this model needs a length term at all: nothing pays for a shorter thought, and nothing asks the reasoning to
@@ -30,7 +30,7 @@ method:
   length_budget: 8000          # only a thought that is cut at 8,192 (or ends just before it) pays the length term
   length_reward: "0"           # no length term (the method: 4); length_budget then has no effect
   beta_decay: 0.9856           # the teacher's share of the moves per phase, 0.93^(1/5): the method's 0.5 and 0.465 at updates 1 and 26
-  update: grpo                 # RLVB (GRPO)
+  update: grpo                 # RLVB
   grpo_clip: 20                # scores raised to at least the group's best - 20, advantages in [-20, 20] nats
   grpo_eps: 0.2                # PPO's clip rule against the phase prior
   grpo_norm: 1                 # every batch's weights get RLVB (EM)'s total absolute size (one factor per batch)
@@ -47,7 +47,7 @@ method:
   line_target: -1
   em_more_joint: 0
 wandb:
-  name: "Qwen3.5-4B · RLVB (GRPO) ablation: no belief score, phase 5 / phase_set 240 / set_keep 160, no length term"
+  name: "Qwen3.5-4B · RLVB ablation: no belief score, phase 5 / phase_set 240 / set_keep 160, no length term"
   project: ${WANDB_PROJECT:-}
   entity: ${WANDB_ENTITY:-}
   group: suite

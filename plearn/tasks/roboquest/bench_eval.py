@@ -6,11 +6,10 @@ it differs from the benchmark's: README.md beside this file.
 The agent's turn is the trainer's: the thought, the belief line and the action are sampled from the policy, the model under
 its sampler (temperature 0.6, top-p 0.95, top-k 20, the same as in training), with the trainer's system prompt; when the belief line holds the ACTION line instead, that line is the
 action. The prompt holds the benchmark's goal, the adapter's intro and action
-grammar, and every earlier action with its status and its reading (text version) or its status and, for the two newest
-observations, their three camera images (simulator version; the benchmark's own memory, roboquest/harness/agent.py: the images
-of the most recent two observations, the start view counted as the first). An evidence action uses one
-of the task's T, an action the helpers cannot do also uses one; after T only SUBMIT is taken, and an episode without SUBMIT
-after T + 2 decisions fails. Episodes run in parallel over several simulator bridges (plearn/tasks/roboquest/bench_sim.py).
+grammar, and each action with its status. Text mode includes all readings. Simulator mode keeps pictures from the two
+latest observations by default. RQ_SIM_FULL=1 keeps the start view and every subsequent observation, in order.
+Each evidence action costs one move, even when the helpers reject it. After T moves only SUBMIT is accepted.
+An episode without SUBMIT after T + 2 decisions fails. Episodes run in parallel over several simulator bridges (plearn/tasks/roboquest/bench_sim.py).
 
     python -m plearn.tasks.roboquest.bench_eval --version text|sim --tag NAME [--init_lora PATH] [--tasks a,b] [--limit N] [--repeats R] [--gpu G]
 """
@@ -23,7 +22,7 @@ from transformers import AutoTokenizer, AutoProcessor, AutoModelForImageTextToTe
 from plearn.method import estimator as E
 from plearn.method import trainer as TR
 from plearn.tasks.roboquest.bench import TASKS
-from plearn.tasks.roboquest.roboquest import SYSTEM, ANCHOR_HINT
+from plearn.tasks.roboquest.roboquest import BELIEF_SYSTEM
 from plearn.models.sampler import tag_prompt
 
 RT = os.environ.get("ROBOQUEST_RUNTIME", "")                 # the RoboQuest runtime folder (benchmarks/roboquest/README.md); no default
@@ -88,7 +87,7 @@ class Episode:
             lines = [f"\n[{k}] {x['action']}: {' '.join(s for s in (x['status'], x['reading']) if s)}" for k, x in enumerate(self.log)]
             return head + so_far + "".join(lines) + tail, []
         seen = ([-1] if self.start else []) + [k for k, x in enumerate(self.log) if x["images"]]   # -1: the start view
-        keep = set(seen[-KEEP_OBSERVATIONS:])                 # the observations that keep their images, as in the benchmark
+        keep = set(seen if os.environ.get("RQ_SIM_FULL") == "1" else seen[-KEEP_OBSERVATIONS:])
         parts, images = [{"type": "text", "text": head}], []
         if self.start:
             parts.append({"type": "text", "text": "\nStart view:"})
@@ -170,7 +169,7 @@ def main():
     if args.init_lora:
         res = model.load_state_dict(torch.load(args.init_lora, map_location="cpu"), strict=False); assert not res.unexpected_keys
     sampler.sync(model); del model
-    system = SYSTEM + ANCHOR_HINT
+    system = BELIEF_SYSTEM
 
     def prompt(e):
         if images:

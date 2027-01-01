@@ -14,8 +14,14 @@ mastermind.one_line=1 tabletop.one_line=1): the system text asks for the action 
 carries no belief line, and the evaluator samples the action line alone after the thought (plearn/api/episode.py turn). Not
 set: no change.
 
+vbppo (the turn of the PPO (belief + action) baseline: --task_args <dataset>.vbppo=1): the system
+text asks for the thinking, then the belief state as certainty-labelled bullets in <belief_state> </belief_state>, then
+<action> </action>; the observation is set by plearn/tasks/vbppo.py messages: the domain's own history prompt of the two-line turn
+with the agent's own last belief state carried. The evaluator samples the belief and the action after the thought
+(plearn/api/episode.py turn, vbppo). Not set: no change.
+
 env_args: domain (a module with a Domain class, e.g. plearn.tasks.mastermind.teacher), domain_args (its keyword arguments besides
-split), one_line.
+split), one_line, vbppo.
 """
 from __future__ import annotations
 import importlib, json, re, sys, threading
@@ -55,8 +61,9 @@ class DomainEpisode:
         D, lock = globals()["domain"](domain, domain_args, split)
         with lock: return [[split, list(s)] for s in D.eval_specs(n)]
 
-    def __init__(self, spec, domain, domain_args=None, one_line=False):
-        split, s = spec; self.one_line = bool(one_line)
+    def __init__(self, spec, domain, domain_args=None, one_line=False, vbppo=False):
+        split, s = spec; self.one_line = bool(one_line); self.vbppo = bool(vbppo)
+        if self.one_line and self.vbppo: raise ValueError("one_line and vbppo are two different turns: set one of them")
         self.D, self.lock = globals()["domain"](domain, domain_args, split)
         with self.lock: self.e = self.D.start([tuple(s)])[0]
         e = self.e; e.t, e.done, e.correct, e.invalid, e.note = getattr(e, "t", 0), False, None, 0, None
@@ -69,6 +76,9 @@ class DomainEpisode:
     def done(self): return bool(self.e.done) or len(self.turns) >= self.limit
 
     def messages(self, carry):
+        if self.vbppo:                                                # the PPO (belief + action) turn (the module text): its own context
+            from plearn.tasks.vbppo import messages
+            return messages(self)
         if self.one_line:                                             # the action line alone, no carried line (the module text)
             system, parts, images = self._messages(False)
             return action_only(system), parts, images
@@ -109,6 +119,27 @@ class DomainEpisode:
             if hasattr(D, "after_turn"): D.after_turn(e)
         e.note = belief
         self.turns.append({**record, "belief": belief, "action": action, "kind": kind})
+
+    def goal_text(self):
+        """The task's text for the belief gate's self-check (plearn/evaluator.py task_text): the agent's system text (the task, the
+        belief line's form and the answer's form)."""
+        with self.lock: return system_text(self.D, self.e)
+
+    @property
+    def has_line_reader(self):
+        """The domain reads the belief line itself (D.reading: the Tabletop tasks), in the two-line turn. Without it the belief gate
+        reads the line only with the self-check (plearn/evaluator.py, PL_BELIEF_GATE_READER auto or self)."""
+        return not self.one_line and hasattr(self.D, "reading") and hasattr(self.D, "belief")
+
+    def line_width(self, belief):
+        """How many answers the belief line allows, by the domain's own reading (D.reading: the Tabletop tasks); None for a domain
+        without a reading or a line it cannot read. The belief gate of the test reads it (plearn/evaluator.py)."""
+        if not self.has_line_reader: return None
+        with self.lock: return self.D.reading(self.D.belief(self.e), belief or "")["width"]
+
+    def out_of_moves(self):
+        """No evidence action is left (the task's actions are used up): the belief gate lets an answer through."""
+        with self.lock: return self.e.t >= self.D.T
 
     def row(self):
         e = self.e; n = max(1, len(self.turns)); op = [t["open"] for t in self.turns if "open" in t]

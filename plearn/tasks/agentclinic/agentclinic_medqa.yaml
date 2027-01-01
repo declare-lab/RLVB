@@ -1,0 +1,5 @@
+include: _ac.yaml
+task: agentclinic_medqa
+description: "AgentClinic-MedQA (extended): 215 text cases; free-text diagnosis judged by the side model, as AgentClinic."
+num_episodes: 215
+env_args: {cases: medqa}

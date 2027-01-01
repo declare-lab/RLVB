@@ -1,4 +1,4 @@
-# Ablation of RLVB (GRPO) with Qwen3-VL-4B-Thinking: the belief score OFF, the action reward ON.
+# Ablation of RLVB with Qwen3-VL-4B-Thinking: the belief score OFF, the action reward ON.
 # The same run as configs/train/grpo_posterior_qwen3vl_4b_thinking.yaml (train_suite, 50 updates, cap 8,192, T 1.0, presence 1.5,
 # lr 1e-5) with these changes only:
 #   line_score none     the turn score R is the action's log pi* only; the belief line is still written and carried, not scored
@@ -25,7 +25,7 @@ server:
   PL_ROUTE_SPILL: "2"
   PL_ROUTE_SPILL_MIN: "96"
 method:
-  update: grpo                 # RLVB (GRPO)
+  update: grpo                 # RLVB
   grpo_clip: 20                # scores raised to at least the group's best - 20, advantages in [-20, 20] nats
   grpo_eps: 0.2                # PPO's clip rule against the phase prior
   grpo_norm: 1                 # every batch's weights get RLVB (EM)'s total absolute size (one factor per batch)
@@ -42,7 +42,7 @@ method:
   line_target: -1
   em_more_joint: 0
 wandb:
-  name: "Qwen3-VL-4B-Thinking · RLVB (GRPO) ablation: no belief score"
+  name: "Qwen3-VL-4B-Thinking · RLVB ablation: no belief score"
   project: ${WANDB_PROJECT:-}
   entity: ${WANDB_ENTITY:-}
   group: suite

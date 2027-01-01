@@ -1,0 +1,5 @@
+include: _ac.yaml
+task: agentclinic_medqa_hard
+description: "AgentClinic-MedQA (extended), hard: 215 cases; the objective names no symptom, a strict patient (one fact per reply), 30 moves."
+num_episodes: 215
+env_args: {cases: medqa, moves: 30, neutral_objective: true, strict_patient: true}

@@ -66,8 +66,13 @@ def main():
     if args.max_batched: kw["max_num_batched_tokens"] = args.max_batched
     if os.environ.get("PL_VLLM_SEED"): kw["seed"] = int(os.environ["PL_VLLM_SEED"])   # the engine's seed (one per test seed); unset: vLLM's default seed 0, as before
     if args.mm_size: kw["mm_processor_kwargs"] = {"size": json.loads(args.mm_size)}
+    if os.environ.get("PL_KV_OFFLOAD_GIB"):                    # v186 (Head 42c7efb9, 17 Dec 2026; USER yes): vLLM native CPU KV offload, GiB of host RAM; prefix blocks pushed out of the
+        kw["kv_offloading_size"] = float(os.environ["PL_KV_OFFLOAD_GIB"]); kw["kv_offloading_backend"] = "native"   # GPU cache are kept on the CPU and copied back (exact copies); unset: none, as before
     if args.spec:                                               # node 1's server starts here directly: the same vLLM version check
         from plearn.models.sampler import check_spec; check_spec(args.spec); kw["speculative_config"] = json.loads(args.spec)
+    if os.getenv("_PL_TB_SERVER_MODE"):                        # a server for Terminal-Bench alone (plearn/tasks/tbench/speed.py dedicated)
+        from plearn.tasks.tbench.speed import tune
+        tune(kw)
     engine = AsyncLLM.from_engine_args(AsyncEngineArgs(**kw))
     app = FastAPI()
 

@@ -17,7 +17,7 @@ plearn reads its tasks, `configs/` and `benchmarks/` from the checkout, so use t
 
 ## Attention kernels
 
-- Hopper GPUs (H100, H200): flash-attention 3. The RLVB (GRPO) run files ask for `flash_attention_3`.
+- Hopper GPUs (H100, H200): flash-attention 3. The RLVB run files ask for `flash_attention_3`.
 - A100 GPUs: install flash-attention 2 and set `PL_ATTN=flash_attention_2`. It overrides the run files' `flash_attention_3`.
 - With no flash package, `PL_ATTN=sdpa` uses PyTorch's attention. The RLVB (EM) run files use sdpa.
 
@@ -32,7 +32,7 @@ The Pro-Worlds engine is JavaScript (`benchmarks/proworlds/games/expansion-6.1`)
 `node` on `PATH`, or the binary in `NODE_BIN`. Check the frozen engine:
 
 ```sh
-cd benchmarks/proworlds/games/expansion-6.1 && sha256sum -c SHA256SUMS && node test.mjs --fixtures
+(cd benchmarks/proworlds/games/expansion-6.1 && sha256sum -c SHA256SUMS && node test.mjs --fixtures)
 ```
 
 ## ManiSkill3 (tabletop)
@@ -46,12 +46,24 @@ RoboQuest runs in its own simulator runtime (MuJoCo, robosuite, RoboCasa). Build
 `ROBOQUEST_RUNTIME`:
 
 ```sh
-cd benchmarks/roboquest
-scripts/bootstrap_simulator.sh --runtime ~/roboquest-runtime --assets download   # RoboCasa's kitchen assets: you download them
+(cd benchmarks/roboquest && scripts/bootstrap_simulator.sh --runtime ~/roboquest-runtime --assets download)
 source ~/roboquest-runtime/env.sh                                                 # sets ROBOQUEST_RUNTIME
 ```
 
 See `benchmarks/roboquest/README.md` for the disk space, the asset options and a check episode.
+
+Both the text and image versions use the simulator. The Qwen3.8-27B launcher passes the full image history and defaults to two bridges. Use `RQ_GPU` for a separate rendering GPU.
+
+## Transfer benchmarks
+
+Install only the resources for the benchmark you plan to use.
+
+| Benchmark | Preparation |
+| --- | --- |
+| [AgentClinic](../plearn/tasks/agentclinic/README.md#run) | Download and verify the two case files, fetch NEJM images and start the local side model. Both difficulties share these resources. |
+| [CodeARC](../plearn/tasks/codearc/README.md) | Prepare the anonymous writing tasks in isolation. The data builder and the evaluation execute code. |
+| [AndroidWorld](../benchmarks/androidworld_exploration/README.md) | Prepare a Linux KVM host for the test phones and local full model directories on the GPU host. |
+| [Terminal-Bench 2.1](../plearn/tasks/tbench/README.md) | Use a dedicated Linux Docker host with a local task checkout for the 65-task subset. Offline scoring needs only Python and saved grades. |
 
 ## Models and folders
 
@@ -59,29 +71,37 @@ See `benchmarks/roboquest/README.md` for the disk space, the asset options and a
 |---|---|
 | `PL_MODELS` | the folder of the model weights: one folder per model, named as `local_dir` in `configs/models/*.yaml` (for example `Qwen3-VL-8B-Thinking`) |
 | `QWEN35_4B_PATH` | optional: the Qwen3.5-4B weights folder (else `$PL_MODELS/Qwen3.5-4B`) |
+| `QWEN38_27B_PATH` | Optional directory for the base model. Set it explicitly for AndroidWorld. |
+| `RLVB_27B_PATH` | Local merged 27B RLVB weights. Required for AndroidWorld with RLVB. |
 | `PL_RUNS` | the output folder of the runs and the tests (default `runs`) |
 | `PL_DATASETS` | the folder of downloaded datasets, when a task needs one |
 | `PL_ENV_SH` | optional: a file that the training sources first (for example a conda activation) |
 | `HF_TOKEN` | optional: for a private Hugging Face download |
 | `WANDB_PROJECT`, `WANDB_ENTITY` | optional: W&B logging. With no project, nothing is logged |
 
-Get the base models from Hugging Face, for example:
+Download only the models needed for your experiment. The final line is the merged 27B release.
 
 ```sh
+export PL_MODELS="$HOME/models"
+mkdir -p "$PL_MODELS"
 hf download Qwen/Qwen3-VL-8B-Thinking --local-dir $PL_MODELS/Qwen3-VL-8B-Thinking
 hf download Qwen/Qwen3-VL-4B-Thinking --local-dir $PL_MODELS/Qwen3-VL-4B-Thinking
-hf download Qwen/Qwen3.5-4B           --local-dir $PL_MODELS/Qwen3.5-4B
+hf download Qwen/Qwen3.5-4B           --local-dir "$PL_MODELS/Qwen3.5-4B"
+hf download Qwen/Qwen3.8-27B          --local-dir "$PL_MODELS/Qwen3.8-27B"
+hf download richmondsin/Qwen3.8-27B-RLVB --local-dir "$PL_MODELS/Qwen3.8-27B-RLVB"
 ```
 
 ## Tests
 
-Most tests run on a CPU:
+Run the CPU checks and inspect the commands for the 27B experiment.
 
-```sh
-CUDA_VISIBLE_DEVICES= python -m unittest discover -s tests/method -t .
-CUDA_VISIBLE_DEVICES= python -m unittest discover -s tests/tasks -t .
-CUDA_VISIBLE_DEVICES= python -m unittest discover -s tests/tools -t .
+```bash
+CUDA_VISIBLE_DEVICES= python -m pytest -q tests
+python benchmarks/androidworld_exploration/test_protocol.py
+python benchmarks/androidworld_exploration/test_budget.py
+python benchmarks/androidworld_exploration/test_dispatch.py
+DRY=1 RUN_EVAL=1 scripts/train_rlvb_qwen38_27b.sh
+DRY=1 METHOD=rlvb BENCH=androidworld scripts/eval_qwen38_27b.sh
 ```
 
-Some tests skip without a GPU, Node.js or `PL_MODELS`. The tabletop tests and the tests that play the tabletop tasks need a GPU
-renderer.
+Some tests need optional dependencies, local model files, a loopback port or a GPU renderer. AgentClinic case tests require the verified source files. The protocol checks use simulated replies and never call the live judge.

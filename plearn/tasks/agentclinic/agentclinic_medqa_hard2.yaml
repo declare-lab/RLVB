@@ -1,0 +1,5 @@
+include: _ac.yaml
+task: agentclinic_medqa_hard2
+description: "AgentClinic-MedQA (extended), hard 2: 215 cases; as agentclinic_medqa_hard + the code cuts each patient reply to one sentence + a strict measurement reader (one named test a request)."
+num_episodes: 215
+env_args: {cases: medqa, moves: 30, neutral_objective: true, strict_patient: true, short_patient: true, strict_reader: true}

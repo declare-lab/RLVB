@@ -4,7 +4,7 @@
     python -m plearn show test_suite
     python -m plearn eval --model qwen3-vl-8b-thinking [--adapter DIR] --tasks test_suite --gpus 0 \
         [--limit 8] [--output_path DIR] [--task_args proworlds.one_line=1] [--wandb_project P --wandb_name N]
-    python -m plearn train --config suite_qwen3vl_8b_thinking [--resume_step 25] [--dry_run]      (RLVB (EM) or RLVB (GRPO))
+    python -m plearn train --config suite_qwen3vl_8b_thinking [--resume_step 25] [--dry_run]      (RLVB (EM) or RLVB)
 """
 from __future__ import annotations
 import argparse, json, os, sys, time
@@ -75,7 +75,9 @@ def main(argv=None):
     max_think = a.max_think or (-1 if min(caps) < 0 else max(caps))      # one task with no cap (-1): the server's context for no cap
     config = {"model": a.model, "path": path, "adapter": a.adapter or None, "tasks": a.tasks, "limit": a.limit, "task_args": over}
     wb = loggers.from_args(a, config)
-    srv = models.serve(path, a.gpus, mem=a.mem, log=os.path.join(out, "vllm.log"), max_think=max_think, adapter=a.adapter or None)
+    from plearn.tasks.tbench.speed import dedicated
+    with dedicated(tasks, a.adapter):
+        srv = models.serve(path, a.gpus, mem=a.mem, log=os.path.join(out, "vllm.log"), max_think=max_think, adapter=a.adapter or None)
     os.environ.setdefault("CUDA_VISIBLE_DEVICES", a.gpus.split(",")[0])   # the tasks' simulators and renderers: the server's first GPU
     try:
         res = evaluator.evaluate(srv, models.processor(path), tasks, out, n=a.limit or None, split=a.split or None,

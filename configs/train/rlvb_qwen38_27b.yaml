@@ -1,0 +1,49 @@
+# Qwen3.8-27B RLVB, update 50. See scripts/train_rlvb_qwen38_27b.sh.
+# The released launcher uses one host. The original run used two hosts with four GPUs each.
+# Regenerate the sample set every five updates. Only the action score enters the reward.
+train: rlvb_qwen38_27b
+model: qwen3.8-27b
+train_tasks: train_suite
+eval_tasks: [train_suite]
+eval_n: 0
+output: ${PL_RUNS:-runs}/rlvb_qwen38_27b
+env_sh: ${PL_ENV_SH:-/dev/null}
+gpus: {actor: "${PL_GPUS:-0,1,2,3}", learner: "${PL_GPUS:-0,1,2,3}", colocate: true}
+server:
+  PL_PRESENCE_PENALTY: "0.0"
+  PL_EVAL_DEFER: "1"
+  PL_SKIP_EVAL0: "1"
+  PL_GPUS_PER_SERVER: "1"
+  PL_MAX_NUM_SEQS: "${PL_SEQS:-64}"
+  PL_M_SPLIT: item
+  PL_ROUTE_SPILL: "2"
+  PL_ROUTE_SPILL_MIN: "96"
+  PL_SAVE_STEPS: "5"
+method:
+  phase: 5
+  phase_set: 240
+  set_keep: 160
+  length_budget: 8000
+  length_reward: "0"
+  beta_decay: 0.9856
+  update: grpo
+  grpo_clip: 20
+  grpo_eps: 0.2
+  grpo_norm: 1
+  attn: flash_attention_3
+  score_presence: 1
+  max_think: 8192
+  steps: 50
+  eval_every: 25
+  eval_split: validation
+  worlds: 4
+  temperature: 1.0
+  line_score: none
+  line_wide: false
+  line_target: -1
+  em_more_joint: 0
+wandb:
+  name: "Qwen3.8-27B · RLVB"
+  project: ${WANDB_PROJECT:-}
+  entity: ${WANDB_ENTITY:-}
+  group: suite

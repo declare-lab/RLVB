@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# RLVB (GRPO) ablation with Qwen3-VL-8B-Thinking: no belief score, phases of 25 updates (phase_set 1200, set_keep 800), no length term and the
+# RLVB ablation with Qwen3-VL-8B-Thinking: no belief score, phases of 25 updates (phase_set 1200, set_keep 800), no length term and the
 # stall repairs (rho_exact 1, teacher_row 1, stall_cap 3.5, stall_play 1).
-# The run file configs/train/pool_nobelief_trow_stall_qwen3vl_8b_thinking.yaml says what differs from the RLVB (GRPO) run file
+# The run file configs/train/pool_nobelief_trow_stall_qwen3vl_8b_thinking.yaml says what differs from the auxiliary belief-reward run file
 # configs/train/grpo_posterior_qwen3vl_8b_thinking.yaml; everything else is the same (train_suite, 50 updates, temperature 1.0, presence penalty
 # 1.5, thinking cap 8,192 tokens). Then the test of adapter_50 on test_suite at each test seed, two-line turn, cap 8,192 tokens,
 # temperature 1.0, as scripts/grpo_posterior_qwen3vl_8b_thinking.sh.

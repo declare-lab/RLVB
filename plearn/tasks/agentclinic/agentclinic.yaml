@@ -1,0 +1,5 @@
+# The AgentClinic tests (README.md beside this file): MedQA (215 text cases, as AgentClinic) and NEJM (120 image cases, options shown).
+group: agentclinic
+task:
+  - agentclinic_medqa
+  - agentclinic_nejm

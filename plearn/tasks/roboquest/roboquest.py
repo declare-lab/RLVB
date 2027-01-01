@@ -19,11 +19,14 @@ UNIT_G, DELTA = 40, {"s": 3, "b": 5}          # deviations of 120 g and 200 g, i
 DEG_PER_UNIT = 6.744859 / 3                   # 120 g tilts the beam 6.74 degrees (the instance gate's odd_tilt_static_deg)
 STOP = 6                                      # 240 g or more drives the beam to its 12 degree stop
 LABEL_COLORS = ("red", "blue", "green", "yellow", "purple")
-SYSTEM = ("You are a robot gathering evidence before you act. Each turn, reply with exactly one line:\n"
-          "ACTION: <one of the evidence actions named in the task>  or  ACTION: SUBMIT <answer>\n"
-          "SUBMIT ends the task. Every evidence action costs time, so submit as soon as the evidence determines the answer, "
-          "and not before.")
-ANCHOR_HINT = " Before the action, write one line starting with 'Possible:' that states what is still possible."
+_ROLE = "You are a robot gathering evidence before you act."
+_ACTION = ("ACTION: <one of the evidence actions named in the task>  or  ACTION: SUBMIT <answer>\n"
+           "SUBMIT ends the task. Every evidence action costs time, so submit as soon as the evidence determines the answer, "
+           "and not before.")
+SYSTEM = f"{_ROLE} Each turn, reply with exactly one line:\n{_ACTION}"
+BELIEF_SYSTEM = (f"{_ROLE} Each turn, reply with exactly two lines.\n"
+                 "Line 1 starts with 'Possible:' and states what is still possible.\n"
+                 f"Line 2: {_ACTION}")
 
 
 def registry(task): return json.load(open(os.path.join(RQ, task, "registry", "registry.json")))["instances"]

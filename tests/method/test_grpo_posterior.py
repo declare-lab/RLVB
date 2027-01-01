@@ -1,4 +1,4 @@
-"""--update grpo (RLVB (GRPO)): the ablation of RLVB (EM)'s update rule, group-relative GRPO on RLVB (EM)'s own histories. The scores
+"""--update grpo (RLVB): the ablation of RLVB (EM)'s update rule, group-relative GRPO on RLVB (EM)'s own histories. The scores
 are the critic's (turn_score), each own turn's advantage is relative to the other turns of its history (grpo_advantages: leave-one-
 out, floored scores raised, a rejected action never pushed up, equal scores exactly 0), a batch's weights have RLVB (EM)'s total size
 (grpo_weights), each block stops by PPO's clip rule against the phase prior (ppo_keep in loss_items_blocks, per token over the
@@ -265,7 +265,7 @@ class RunFileTests(unittest.TestCase):
         self.assertEqual(gr["env"], pl["env"])
 
     def test_a_pl_sample_set_can_start_the_run(self):
-        # PL_SET_FROM compares the saved set's flags except the free ones; the RLVB (GRPO) flags are among them (no sample depends on them)
+        # PL_SET_FROM compares the saved set's flags except the free ones; the RLVB flags are among them (no sample depends on them)
         with open(T.__file__, encoding="utf-8") as f: src = f.read()
         self.assertIn('"update", "grpo_clip", "grpo_eps", "grpo_norm", "attn"}', src)
 

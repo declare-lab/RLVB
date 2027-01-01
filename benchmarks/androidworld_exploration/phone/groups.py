@@ -1,0 +1,35 @@
+"""Four alternative jobs per desk. The partition uses task definitions only."""
+FAMILIES = {
+    'Field recording': 'AudioRecorderRecordAudio CameraTakePhoto CameraTakeVideo SimpleDrawProCreateDrawing',
+    'Browser and media': 'BrowserDraw BrowserMaze BrowserMultiply AudioRecorderRecordAudioWithFileName',
+    'Timing and launch': 'ClockStopWatchPausedVerify ClockStopWatchRunning ClockTimerEntry OpenAppTaskEval',
+    'Contact details': 'ContactsAddContact ContactsNewContactDraft SimpleSmsSendReceivedAddress SimpleSmsResend',
+    'Outgoing messages': 'SimpleSmsReply SimpleSmsReplyMostRecent SimpleSmsSend SimpleSmsSendClipboardContent',
+    'Expense entry': 'ExpenseAddMultiple ExpenseAddMultipleFromGallery ExpenseAddMultipleFromMarkor ExpenseAddSingle',
+    'Expense records': 'ExpenseDeleteDuplicates ExpenseDeleteMultiple ExpenseDeleteSingle SaveCopyOfReceiptTaskEval',
+    'Record cleanup': 'ExpenseDeleteDuplicates2 ExpenseDeleteMultiple2 RecipeDeleteDuplicateRecipes3 TasksIncompleteTasksOnDate',
+    'File management': 'FilesDeleteFile FilesMoveFile MarkorMoveNote MarkorCreateFolder',
+    'Note changes': 'MarkorAddNoteHeader MarkorChangeNoteContent MarkorEditNote MarkorCreateNote',
+    'Note organization': 'MarkorDeleteAllNotes MarkorDeleteNewestNote MarkorDeleteNote MarkorMergeNotes',
+    'Transcription': 'MarkorTranscribeReceipt MarkorTranscribeVideo MarkorCreateNoteFromClipboard MarkorCreateNoteAndSms',
+    'Joplin queries': 'NotesIsTodo NotesMeetingAttendeeCount NotesRecipeIngredientCount NotesTodoItemCount',
+    'Routes and locations': 'OsmAndFavorite OsmAndMarker OsmAndTrack SystemCopyToClipboard',
+    'Recipe collection': 'RecipeAddMultipleRecipes RecipeAddMultipleRecipesFromImage RecipeAddMultipleRecipesFromMarkor RecipeAddMultipleRecipesFromMarkor2',
+    'Recipe changes': 'RecipeAddSingleRecipe RecipeDeleteDuplicateRecipes RecipeDeleteSingleRecipe RecipeDeleteMultipleRecipes',
+    'Recipe cleanup': 'RecipeDeleteDuplicateRecipes2 RecipeDeleteMultipleRecipesWithNoise RecipeDeleteSingleWithRecipeWithNoise RecipeDeleteMultipleRecipesWithConstraint',
+    'Music library': 'RetroCreatePlaylist RetroPlayingQueue RetroPlaylistDuration RetroSavePlaylist',
+    'New appointments': 'SimpleCalendarAddOneEvent SimpleCalendarAddOneEventInTwoWeeks SimpleCalendarAddOneEventRelativeDay SimpleCalendarAddOneEventTomorrow',
+    'Schedule changes': 'SimpleCalendarAddRepeatingEvent SimpleCalendarDeleteEvents SimpleCalendarDeleteEventsOnRelativeDay SimpleCalendarDeleteOneEvent',
+    'Calendar lookup': 'SimpleCalendarAnyEventsOnDate SimpleCalendarEventOnDateAtTime SimpleCalendarEventsInTimeRange SimpleCalendarEventsOnDate',
+    'Upcoming events': 'SimpleCalendarFirstEventAfterStartTime SimpleCalendarLocationOfEvent SimpleCalendarNextEvent SimpleCalendarNextMeetingWithPerson',
+    'Activity reporting': 'SportsTrackerActivityDuration SportsTrackerLongestDistanceActivity SportsTrackerTotalDistanceForCategoryOverInterval SportsTrackerTotalDurationForCategoryThisWeek',
+    'Weekly planning': 'SimpleCalendarEventsInNextWeek SportsTrackerActivitiesCountForWeek SportsTrackerActivitiesOnDate TasksDueNextWeek',
+    'Task lists': 'TasksCompletedTasksForDate TasksDueOnDate TasksHighPriorityTasks TasksHighPriorityTasksDueOnDate',
+    'Wireless settings': 'SystemBluetoothTurnOff SystemBluetoothTurnOn SystemWifiTurnOff SystemWifiTurnOn',
+    'Connection setup': 'SystemBluetoothTurnOffVerify SystemBluetoothTurnOnVerify SystemWifiTurnOffVerify SystemWifiTurnOnVerify',
+    'Phone setup': 'SystemBrightnessMax SystemBrightnessMin TurnOffWifiAndTurnOnBluetooth TurnOnWifiAndOpenApp',
+    'Screen and video': 'SystemBrightnessMaxVerify SystemBrightnessMinVerify VlcCreatePlaylist VlcCreateTwoPlaylists',
+}
+FAMILIES={n:tuple(keys.split()) for n,keys in FAMILIES.items()}
+FAMILY={k:g for g,keys in FAMILIES.items() for k in keys}
+assert len(FAMILY)==116 and len(FAMILIES)==29 and all(len(v)==4 for v in FAMILIES.values())

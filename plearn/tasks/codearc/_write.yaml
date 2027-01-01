@@ -1,0 +1,30 @@
+# CodeARC as in the original (write_env.py; README.md beside this file, section "Write the function"): the agent sees the hidden
+# function's name and its results on CodeARC's examples, calls it on inputs it chooses (ACTION: CALL, up to 10 calls in one action,
+# 150 in all), may check a function of its own against it on inputs it does not see (ACTION: CHECK + a code block, 10 checks), and
+# answers with its function (ACTION: SUBMIT + a code block). Right when the function gives the hidden function's results on every
+# test input and every input the agent saw. Five times CodeARC's budget, as every test allows 150 moves; PL_TEST_MOVES=0: CodeARC's
+# own, 30 calls and 2 checks. The turn limit is calls + checks + 2; its last turn is the answer's (forced, not counted as early). Text only; test only (no teacher: the space
+# of programs has no exact posterior). Thinking is capped at 8,192 tokens, as in every test.
+dataset: codearc
+env: write_env:Episode
+test_split: test
+generation_kwargs:
+  max_think: 8192
+  max_action: 512                     # a CALL line with up to 10 calls
+  max_code: 1536                      # the code block after CHECK and SUBMIT (plearn/api/episode.py code_block)
+metric_list:
+  - {metric: success, aggregation: mean, higher_is_better: true}
+  - {metric: submitted, aggregation: mean, higher_is_better: true}
+  - {metric: premature, aggregation: mean, higher_is_better: false}          # wrong, but fits every result the agent saw, not forced (of the answers)
+  - {metric: forced, aggregation: mean}                                       # the answer was the last turn's (of the answers)
+  - {metric: against_evidence, aggregation: mean, higher_is_better: false}   # wrong, and differs on a result the agent saw (of the answers)
+  - {metric: bad_code, aggregation: mean, higher_is_better: false}           # the answer's code cannot run (of the answers)
+  - {metric: test_pass, aggregation: mean, higher_is_better: true}           # share of test inputs right (answers whose code runs)
+  - {metric: calls, aggregation: mean}
+  - {metric: checks, aggregation: mean}
+  - {metric: turns, aggregation: mean}
+  - {metric: invalid_turns, aggregation: mean, higher_is_better: false}
+  - {metric: thought_cut, aggregation: mean}
+  - {metric: code_cut, aggregation: mean, higher_is_better: false}
+metadata:
+  version: 2                          # 16 Dec 2026: 150 calls, 10 checks, calls + checks + 2 turns; forced answers apart

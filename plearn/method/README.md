@@ -1,4 +1,8 @@
-# RLVB (EM)
+# RLVB and RLVB (EM)
+
+Both learners use an exact posterior teacher during training. RLVB uses group-relative advantages and an action score. RLVB (EM) uses a weighted fit and includes a belief score. The [training guide](../../docs/training.md) gives the configurations and checkpoints for all four base models.
+
+## RLVB (EM)
 
 RLVB (EM) is a reinforcement learning algorithm for agents that must collect evidence before they answer.
 At each step, the environment returns a teacher in place of a scalar reward:
@@ -81,7 +85,7 @@ lookahead uses an upper confidence bound of $\hat\rho$ at its last depth (`--ucb
 
 ## Run
 
-Runs start from [`plearn`](../plearn/README.md): the registered tasks, the evaluator and the training launcher.
+Runs start from [`plearn`](../README.md): the registered tasks, the evaluator and the training launcher.
 
 ```sh
 python -m plearn train --config suite_qwen3vl_8b_thinking     # train_suite; its validation split evaluated after every phase
@@ -91,7 +95,7 @@ python -m plearn eval --model qwen3-vl-8b-thinking --adapter runs/suite_qwen3vl_
 
 Settings of the reported runs: $d=2$, $\tau=0.02$, $\lambda=0.3$, $\kappa_0=4$, $\alpha_0=0.5$, $\gamma=0.93$, Qwen3.5-4B with LoRA rank 16.
 
-### RLVB (GRPO): the group-relative update
+## RLVB and the group-relative update
 
 `--update grpo` keeps everything of the critic (the sample sets and histories, so a history with no acceptable own turn is left
 out exactly as RLVB (EM) leaves it out and both runs train on the same histories; the $K M$ own turns per history and their teacher
@@ -105,11 +109,11 @@ change the step, so the factor mainly evens out how much each batch counts). The
 $-\sum_k w_k\log\pi_\phi(z_k,b_k,a_k\mid h)$ is the policy-gradient surrogate; no value model is learned. A phase's samples are
 fitted about four times, so each block of an item stops by PPO's clip rule against the phase prior (`--grpo_eps`, 0.2), its
 log-probability per token taken over the tokens the M-step counts. The sample sets do not depend on `--update`, so
-`PL_SET_FROM` can start an RLVB (GRPO) run from an RLVB (EM) run's first set. The run file
+`PL_SET_FROM` can start an RLVB run from an RLVB (EM) run's first set. The run file
 `configs/train/grpo_posterior_qwen3vl_8b_thinking.yaml` is the RLVB (EM) 8B run file with these four flags
 (`scripts/grpo_posterior_qwen3vl_8b_thinking.sh`; tests: `tests/method/test_grpo_posterior.py`). The 4B-VL and Qwen3.5-4B runs: `grpo_posterior_qwen3vl_4b_thinking.yaml` / `grpo_posterior_qwen35_4b.yaml` = `suite_qwen3vl_4b_thinking.yaml` /
 `suite_qwen35_4b_presence_8k.yaml` with the same four flags (`scripts/grpo_posterior_qwen3vl_4b_thinking.sh`, `scripts/grpo_posterior_qwen35_4b.sh`).
-The 3 RLVB (GRPO) run files also set `attn: flash_attention_3` (FlashAttention 3 for speed; the log-probabilities must not
+The group-relative run files also set `attn: flash_attention_3` (FlashAttention 3 for speed; the log-probabilities must not
 change). The trainer's `--attn` (default `sdpa`, the attention of every RLVB (EM) run) loads the learner with that attention (`PL_ATTN`
 overrides it, e.g. `flash_attention_2` on A100), and each learner rank checks it once, at its first `score()`: the first 4 pairs are
 scored without gradient with the flash attention and again with sdpa (`attn_check`); the rank keeps the flash attention only when the
@@ -126,7 +130,7 @@ differ by about one step of time cost (0.02 in log value, 0.2 nats at tau 0.1), 
 costs about 25 nats, so the score taught "do not answer early" far more strongly than "choose a good look". With `--tau_look 0.02`
 one wasted step costs 1 nat. The answer-or-look decision (pC), the stop rule, the choice among the answers and `wrong_lp` keep
 `--tau`. Mastermind keeps `--tau` (`Domain.look_scale = False`). `--tau_look_play 0` (default): the teacher's own moves (`tgt`) keep
-`--tau`, so the histories are as in RLVB (GRPO); 1: they use `--tau_look` too. PL_SET_FROM refuses a saved set with other values
+`--tau`, so the histories are as in RLVB; 1: they use `--tau_look` too. PL_SET_FROM refuses a saved set with other values
 (the batches hold the scores). Logs: `look_gap`, `look_accept`, `tau_look_on`. Run file
 `configs/train/looks_nobelief_qwen3vl_4b_thinking.yaml` = the ablation without the belief score plus `tau_look: 0.02`
 (`scripts/ablation_scripts/looks_nobelief_qwen3vl_4b_thinking.sh`; tests: `tests/method/test_tau_look.py`).
@@ -162,7 +166,7 @@ action-only rules of the one-line turn (`plearn/tasks/domain.py` `action_only`) 
 `</think>` and the action line (M actions after each thought), scored by the action's log pi* alone. A guard stops a run whose
 prompt asks for or carries a belief line, and `PL_SET_FROM` refuses a sample set saved with another `--no_belief_line`. Run files:
 `configs/train/pool_nobeliefline_qwen3vl_8b_thinking.yaml`, `pool_nobeliefline_qwen3vl_4b_thinking.yaml` (the pooled runs without the
-belief score) and `phase5_nobeliefline_nolen_qwen35_4b.yaml` (phase 5, no length term, update 25): the RLVB (GRPO) run files of the tables plus `no_belief_line: 1`; they test with the one-line turn (tests: `tests/method/test_no_belief_line.py`).
+belief score) and `phase5_nobeliefline_nolen_qwen35_4b.yaml` (phase 5, no length term, update 50): the group-relative run files of the tables plus `no_belief_line: 1`; they test with the one-line turn (tests: `tests/method/test_no_belief_line.py`).
 
 The other ablation run files and their start scripts: `scripts/ablation_scripts/README.md`.
 
@@ -179,13 +183,13 @@ The other ablation run files and their start scripts: `scripts/ablation_scripts/
 
 ## The two learners
 
-RLVB (EM) and RLVB (GRPO) use this trainer, the same teacher scores, the same LoRA adapter and the same training tasks
-(`train_suite`). Only the M-step weights are different: `--update em` (the default) or `--update grpo` with its settings. The RLVB
-(GRPO) run files also set `attn: flash_attention_3`.
+Both train on `train_suite` with rank-16 LoRA. `--update em` selects the weighted fit and `--update grpo` selects the group-relative update. The reward settings are separate. The reported RLVB configurations set `line_score: none` and keep the belief line.
 
-| Learner | Run files | Run scripts |
-|---|---|---|
-| RLVB (EM) | `configs/train/suite_<model>.yaml` (Qwen3.5-4B: `suite_qwen35_4b_presence_8k.yaml`) | `scripts/pl_<model>.sh` |
-| RLVB (GRPO) | `configs/train/grpo_posterior_<model>.yaml` (`--update grpo`) | `scripts/grpo_posterior_<model>.sh` |
+| Learner | Configuration in `configs/train/` | Launcher in `scripts/` |
+| --- | --- | --- |
+| RLVB, Qwen3.8-27B | `rlvb_qwen38_27b.yaml` | `train_rlvb_qwen38_27b.sh` |
+| RLVB, Qwen3-VL | `pool_nobelief_qwen3vl_*_thinking.yaml` | `ablation_scripts/pool_nobelief_qwen3vl_*_thinking.sh` |
+| RLVB, Qwen3.5-4B | `phase5_nobelief_nolen_qwen35_4b.yaml` | `ablation_scripts/phase5_nobelief_nolen_qwen35_4b.sh` |
+| RLVB (EM) | `suite_<model>.yaml` or `suite_qwen35_4b_presence_8k.yaml` | `pl_<model>.sh` |
 
-`configs/train/abl_pl_4b*.yaml` are the ablation runs of the parts of RLVB (EM) on Qwen3.5-4B.
+For the separate belief-reward ablation use `grpo_posterior_<model>`. The `abl_pl_4b*` runs study components of RLVB (EM).

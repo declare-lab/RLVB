@@ -1,0 +1,1 @@
+{"task": "agentclinic_hard-nejm", "bench": "AgentClinic HARD", "model": "Qwen3.8-27B", "seed": 0, "runs": {"base": {"ok": false, "steps": [{"k": "ask"}, {"k": "ask"}, {"k": "submit"}]}, "base_b": {"ok": false, "steps": [{"k": "ask"}, {"k": "images"}, {"k": "submit"}]}, "rlvb_grpo": {"ok": false, "steps": [{"k": "ask"}, {"k": "ask"}, {"k": "submit"}]}}}

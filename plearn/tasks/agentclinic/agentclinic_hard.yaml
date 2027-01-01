@@ -1,0 +1,5 @@
+# The HARD setting uses the stricter MedQA variant.
+group: agentclinic_hard
+task:
+  - agentclinic_medqa_hard2
+  - agentclinic_nejm_hard

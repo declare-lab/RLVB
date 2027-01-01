@@ -1,0 +1,117 @@
+AndroidWorld task,Exploration group,Original turns,Final total turns
+AudioRecorderRecordAudio,Field recording,12,50
+AudioRecorderRecordAudioWithFileName,Browser and media,20,52
+BrowserDraw,Browser and media,20,52
+BrowserMaze,Browser and media,20,52
+BrowserMultiply,Browser and media,22,52
+CameraTakePhoto,Field recording,10,50
+CameraTakeVideo,Field recording,10,50
+ClockStopWatchPausedVerify,Timing and launch,10,50
+ClockStopWatchRunning,Timing and launch,10,50
+ClockTimerEntry,Timing and launch,10,50
+ContactsAddContact,Contact details,12,50
+ContactsNewContactDraft,Contact details,12,50
+ExpenseAddMultiple,Expense entry,60,90
+ExpenseAddMultipleFromGallery,Expense entry,60,90
+ExpenseAddMultipleFromMarkor,Expense entry,60,90
+ExpenseAddSingle,Expense entry,12,90
+ExpenseDeleteDuplicates,Expense records,12,50
+ExpenseDeleteDuplicates2,Record cleanup,18,64
+ExpenseDeleteMultiple,Expense records,20,50
+ExpenseDeleteMultiple2,Record cleanup,34,64
+ExpenseDeleteSingle,Expense records,10,50
+FilesDeleteFile,File management,22,52
+FilesMoveFile,File management,20,52
+MarkorAddNoteHeader,Note changes,12,50
+MarkorChangeNoteContent,Note changes,12,50
+MarkorCreateFolder,File management,10,52
+MarkorCreateNote,Note changes,16,50
+MarkorCreateNoteAndSms,Transcription,18,50
+MarkorCreateNoteFromClipboard,Transcription,14,50
+MarkorDeleteAllNotes,Note organization,14,108
+MarkorDeleteNewestNote,Note organization,10,108
+MarkorDeleteNote,Note organization,10,108
+MarkorEditNote,Note changes,12,50
+MarkorMergeNotes,Note organization,78,108
+MarkorMoveNote,File management,14,52
+MarkorTranscribeReceipt,Transcription,18,50
+MarkorTranscribeVideo,Transcription,20,50
+NotesIsTodo,Joplin queries,10,50
+NotesMeetingAttendeeCount,Joplin queries,10,50
+NotesRecipeIngredientCount,Joplin queries,10,50
+NotesTodoItemCount,Joplin queries,10,50
+OpenAppTaskEval,Timing and launch,10,50
+OsmAndFavorite,Routes and locations,13,150
+OsmAndMarker,Routes and locations,20,150
+OsmAndTrack,Routes and locations,120,150
+RecipeAddMultipleRecipes,Recipe collection,60,90
+RecipeAddMultipleRecipesFromImage,Recipe collection,60,90
+RecipeAddMultipleRecipesFromMarkor,Recipe collection,60,90
+RecipeAddMultipleRecipesFromMarkor2,Recipe collection,60,90
+RecipeAddSingleRecipe,Recipe changes,24,54
+RecipeDeleteDuplicateRecipes,Recipe changes,10,54
+RecipeDeleteDuplicateRecipes2,Recipe cleanup,24,70
+RecipeDeleteDuplicateRecipes3,Record cleanup,34,64
+RecipeDeleteMultipleRecipes,Recipe changes,24,54
+RecipeDeleteMultipleRecipesWithConstraint,Recipe cleanup,40,70
+RecipeDeleteMultipleRecipesWithNoise,Recipe cleanup,34,70
+RecipeDeleteSingleRecipe,Recipe changes,10,54
+RecipeDeleteSingleWithRecipeWithNoise,Recipe cleanup,20,70
+RetroCreatePlaylist,Music library,24,80
+RetroPlayingQueue,Music library,32,80
+RetroPlaylistDuration,Music library,30,80
+RetroSavePlaylist,Music library,50,80
+SaveCopyOfReceiptTaskEval,Expense records,16,50
+SimpleCalendarAddOneEvent,New appointments,34,64
+SimpleCalendarAddOneEventInTwoWeeks,New appointments,34,64
+SimpleCalendarAddOneEventRelativeDay,New appointments,34,64
+SimpleCalendarAddOneEventTomorrow,New appointments,34,64
+SimpleCalendarAddRepeatingEvent,Schedule changes,34,64
+SimpleCalendarAnyEventsOnDate,Calendar lookup,10,50
+SimpleCalendarDeleteEvents,Schedule changes,14,64
+SimpleCalendarDeleteEventsOnRelativeDay,Schedule changes,12,64
+SimpleCalendarDeleteOneEvent,Schedule changes,12,64
+SimpleCalendarEventOnDateAtTime,Calendar lookup,10,50
+SimpleCalendarEventsInNextWeek,Weekly planning,10,50
+SimpleCalendarEventsInTimeRange,Calendar lookup,10,50
+SimpleCalendarEventsOnDate,Calendar lookup,10,50
+SimpleCalendarFirstEventAfterStartTime,Upcoming events,10,50
+SimpleCalendarLocationOfEvent,Upcoming events,10,50
+SimpleCalendarNextEvent,Upcoming events,10,50
+SimpleCalendarNextMeetingWithPerson,Upcoming events,10,50
+SimpleDrawProCreateDrawing,Field recording,18,50
+SimpleSmsReply,Outgoing messages,12,50
+SimpleSmsReplyMostRecent,Outgoing messages,12,50
+SimpleSmsResend,Contact details,12,50
+SimpleSmsSend,Outgoing messages,12,50
+SimpleSmsSendClipboardContent,Outgoing messages,12,50
+SimpleSmsSendReceivedAddress,Contact details,18,50
+SportsTrackerActivitiesCountForWeek,Weekly planning,10,50
+SportsTrackerActivitiesOnDate,Weekly planning,20,50
+SportsTrackerActivityDuration,Activity reporting,10,50
+SportsTrackerLongestDistanceActivity,Activity reporting,10,50
+SportsTrackerTotalDistanceForCategoryOverInterval,Activity reporting,20,50
+SportsTrackerTotalDurationForCategoryThisWeek,Activity reporting,10,50
+SystemBluetoothTurnOff,Wireless settings,10,50
+SystemBluetoothTurnOffVerify,Connection setup,10,50
+SystemBluetoothTurnOn,Wireless settings,10,50
+SystemBluetoothTurnOnVerify,Connection setup,10,50
+SystemBrightnessMax,Phone setup,10,50
+SystemBrightnessMaxVerify,Screen and video,10,78
+SystemBrightnessMin,Phone setup,10,50
+SystemBrightnessMinVerify,Screen and video,10,78
+SystemCopyToClipboard,Routes and locations,10,150
+SystemWifiTurnOff,Wireless settings,10,50
+SystemWifiTurnOffVerify,Connection setup,10,50
+SystemWifiTurnOn,Wireless settings,10,50
+SystemWifiTurnOnVerify,Connection setup,10,50
+TasksCompletedTasksForDate,Task lists,10,50
+TasksDueNextWeek,Weekly planning,10,50
+TasksDueOnDate,Task lists,10,50
+TasksHighPriorityTasks,Task lists,10,50
+TasksHighPriorityTasksDueOnDate,Task lists,10,50
+TasksIncompleteTasksOnDate,Record cleanup,10,64
+TurnOffWifiAndTurnOnBluetooth,Phone setup,20,50
+TurnOnWifiAndOpenApp,Phone setup,20,50
+VlcCreatePlaylist,Screen and video,28,78
+VlcCreateTwoPlaylists,Screen and video,48,78

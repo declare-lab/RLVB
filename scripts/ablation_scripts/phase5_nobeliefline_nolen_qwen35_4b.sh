@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# RLVB (GRPO) ablation with Qwen3.5-4B: no belief line at all, no belief score, phase 5 (phase_set 240, set_keep 160), no length term.
-# The run file configs/train/phase5_nobeliefline_nolen_qwen35_4b.yaml says what differs from the RLVB (GRPO) run file
+# RLVB ablation with Qwen3.5-4B: no belief line at all, no belief score, phase 5 (phase_set 240, set_keep 160), no length term.
+# The run file configs/train/phase5_nobeliefline_nolen_qwen35_4b.yaml says what differs from the auxiliary belief-reward run file
 # configs/train/grpo_posterior_qwen35_4b.yaml; everything else is the same (train_suite, temperature 1.0, presence penalty
-# 1.5, thinking cap 8,192 tokens). Then the test of adapter_25 (25 updates) on test_suite at each test seed, ONE-LINE turn (no belief line, as in training), cap 8,192 tokens,
+# 1.5, thinking cap 8,192 tokens). Then the test of adapter_50 (50 updates) on test_suite at each test seed, ONE-LINE turn (no belief line, as in training), cap 8,192 tokens,
 # temperature 1.0, as scripts/grpo_posterior_qwen35_4b.sh.
 # Environment (all optional): PL_RUNS (the runs folder, default runs), PL_MODELS (the weights folders), PL_DATASETS, PL_ENV_SH (a
 # file to source before training, for example the conda environment; default none), EVAL_GPUS (the GPUs of the test server, one
@@ -27,7 +27,7 @@ test_adapter() {                                             # the test of one a
 
 NAME=phase5_nobeliefline_nolen_qwen35_4b
 run python -m plearn train --config "$NAME"
-AD="$PL_RUNS/$NAME/queue-$NAME/adapter_25"
+AD="$PL_RUNS/$NAME/queue-$NAME/adapter_50"
 [ "$DRY" = 1 ] || [ -f "$AD/adapter_config.json" ] || { echo "no adapter at $AD" >&2; exit 3; }
 if [ "$SKIP_TESTS" = 1 ]; then say "SKIP_TESTS=1: no tests ($AD)"; exit 0; fi
 test_adapter "$AD" "$NAME"

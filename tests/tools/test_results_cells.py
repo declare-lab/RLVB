@@ -113,14 +113,14 @@ class Cells(unittest.TestCase):
         with open(readme, "w") as f: f.write(self.README)
         ds = [folder(self.tmp.name, f"vb-seed{k}", {"minigrid_keycorridor": (100, 0, 0.5 + 0.1 * k), "tabletop_cups": (100, 0, 0.25)}) for k in range(2)]
         args = ("--tasks", "minigrid_keycorridor,tabletop_cups", "--readme", readme, "--section", "3. HiddenGames", "--model", "Qwen3-VL-8B-Thinking",
-                "--column", "RLVB (GRPO), belief + action")
+                "--column", "RLVB")
         rc, out = self.run_tool(*ds, *args)
-        self.assertEqual(rc, 1); self.assertIn("column 'RLVB (GRPO), belief + action' added to the table 'Qwen3-VL-8B-Thinking'", out)   # seed 2 is not there yet
+        self.assertEqual(rc, 1); self.assertIn("column 'RLVB' added to the table 'Qwen3-VL-8B-Thinking'", out)   # seed 2 is not there yet
         new = open(readme).read().split("\n"); old = self.README.split("\n")
         changed = [k for k, (a, b) in enumerate(zip(old, new)) if a != b]
         first = old.index("#### Qwen3-VL-8B-Thinking")
         self.assertEqual(changed, [first + 2, first + 3, first + 4, first + 5, first + 6]); self.assertEqual(len(old), len(new))   # that table only
-        self.assertEqual(new[first + 2], "| Subtask | Ours (PL Method), belief + action | Base, action only | RLVB (GRPO), belief + action |")
+        self.assertEqual(new[first + 2], "| Subtask | Ours (PL Method), belief + action | Base, action only | RLVB |")
         self.assertEqual(new[first + 3], "|---|---:|---:|---:|")
         self.assertEqual(new[first + 4], "| minigrid_keycorridor | **76.0**<br><sub>75.0 · 74.0 · 79.0</sub> | **47.5**<br><sub>47.0 · 48.0 · –</sub> | **55.0**<br><sub>50.0 · 60.0 · –</sub> |")
         self.assertTrue(new[first + 6].endswith("| **40.0**<br><sub>37.5 · 42.5 · –</sub> |"))      # 75 and 85 of 200 games
@@ -128,7 +128,7 @@ class Cells(unittest.TestCase):
         rc, out = self.run_tool(*ds, *args)                                        # the third seed: the column is updated, not added again
         self.assertEqual(rc, 0); self.assertIn("updated in the table", out)
         new = open(readme).read().split("\n")
-        self.assertEqual(new[first + 2].count("RLVB (GRPO), belief + action"), 1)
+        self.assertEqual(new[first + 2].count("RLVB"), 1)
         self.assertTrue(new[first + 4].endswith("| **60.0**<br><sub>50.0 · 60.0 · 70.0</sub> |"))
         self.assertIn("| minigrid_keycorridor | **42.7**<br><sub>40.0 · 43.0 · 45.0</sub> | – |", new)       # the 4B table of the section: as it was
         for bad in (("--section", "9. none"), ("--model", "Qwen9")):

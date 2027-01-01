@@ -1,0 +1,3 @@
+group: test_suite/proworlds_extended
+task:
+  - proworlds_expansion_long

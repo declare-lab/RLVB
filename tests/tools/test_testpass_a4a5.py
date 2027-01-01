@@ -225,41 +225,74 @@ class TestPass(unittest.TestCase):
         for m in TP.A5: self.assertEqual(v[key(m)][0], TP.ND, m)
 
 
-@unittest.skipUnless(os.environ.get("NODE_BIN") and os.path.isfile(os.environ.get("NODE_BIN", "")), "the expansion engine needs NODE_BIN")
+@unittest.skipUnless(TP.node_ok(), "the expansion engine needs Node.js")
 class TestExpansion(unittest.TestCase):
     def test_expansion_replay_is_faithful(self):
-        from plearn.tasks.proworlds import expansion_env as X, expansion_teacher as XT
-        rng = random.Random(5); rows, late, prem = [], 0, []
-        for seed in X.seeds("bell", 4):
-            ep = X.Episode(["test", seed], game="bell")
-            Dt = XT.Domain(split="test", tasks="bell"); te = Dt.start([("expansion/bell", seed, "test")])[0]   # the teacher beside it
-            while not ep.done:
-                B = Dt.belief(te); ident = B.identified()
-                r = rng.random()
-                if ident and r < 0.5: a = f"ACTION: SUBMIT {Dt.anchor_answer(Dt.belief_note(te), Dt.answer_options(te), te)}"
-                elif ident and r < 0.97: a = f"ACTION: MOVE {rng.choice(['UP', 'DOWN', 'LEFT', 'RIGHT'])}"     # a late look
-                elif r < 0.95:                                                 # the teacher's best move (or a random one)
-                    pl = TP._planner(Dt)(te); mv = [s for s in pl["looks"].values()]
-                    a = max(mv, key=lambda s: pl["tgt"].get(s, 0.0)) if mv and r < 0.8 else f"ACTION: MOVE {rng.choice(['UP', 'DOWN', 'LEFT', 'RIGHT'])}"
-                elif r < 0.97: a = f"ACTION: SUBMIT {rng.randrange(1, len(te.members) + 1)}"
-                else: a = "ACTION: JUMP"
-                b = rng.choice([Dt.belief_note(te), "Possible: all"])
-                ep.step(b, a, {"thought_chars": 3, "thought_cut": False})
-                k = ep.turns[-1]["kind"]
-                if k == "move": late += ident; Dt.do_look(te, ["UP", "RIGHT", "DOWN", "LEFT"].index(a.split()[-1]))
-                if k == "answer": prem.append(float(not ident))
-                if k == "budget": Dt.do_look(te, 0)
-            rows.append({"spec": ["test", seed], **ep.row()}); ep.close(); Dt.close([te])
+        from plearn.tasks.proworlds import expansion_env as X
+        rows, late, prem = [], 0, []
+        for case, seed in enumerate(X.seeds("bell", 4)):
+            ep = X.Episode(["test", seed], game="bell", budget=150, max_turns_extra=2)
+            try:
+                # An immediate guess, then three complete board sweeps with an invalid turn.
+                # The reference values use the live engine instead of a training teacher.
+                pos = ep.obs["site"]
+                path = ["LEFT"] * (pos["column"] - 1) + ["UP"] * (pos["row"] - 1)
+                for y in range(ep.task["rows"]):
+                    if y:
+                        path.append("DOWN")
+                    path.extend(["LEFT" if y % 2 else "RIGHT"] * (ep.task["cols"] - 1))
+                if case:
+                    ep.step("Possible: all", "ACTION: JUMP", {})
+                    for move in path + ["UP"]:
+                        probs = ep.b(op="state")["belief"]
+                        late += sum(p > 0 for p in probs) == 1
+                        ep.step("Possible: all", "ACTION: MOVE " + move, {})
+                probs = ep.b(op="state")["belief"]
+                answer = 1 + probs.index(max(probs))
+                ep.step(f"Possible: {answer}", f"ACTION: SUBMIT {answer}", {})
+                self.assertTrue(ep.done)
+                prem.append(float(sum(p > 0 for p in probs) > 1))
+                rows.append({"spec": ["test", seed], **ep.row()})
+            finally:
+                ep.close()
+        self.assertEqual(prem, [1, 0, 0, 0])
+        args = {"budget": 150, "max_turns_extra": 2}
         with tempfile.TemporaryDirectory() as root:
-            f = write_folder(root, "x", {"proworlds_expansion_bell": rows}); out = os.path.join(root, "out")
+            f = write_folder(root, "x", {"proworlds_expansion_bell": rows}, {"task_args": {"proworlds": args}})
+            out = os.path.join(root, "out")
             TP.main(["--folders", f, "--labels", "PL", "--out", out, "--procs", "1"])
             v = read_csv(os.path.join(out, "scripted.csv"))
         key = lambda m: ("ProWorlds-expansion", "proworlds_expansion_bell", "PL", "0", m)
-        print(f"\nexpansion: {len(rows)} episodes, late looks {late}, answers {len(prem)}, premature {sum(prem)}")
-        self.assertGreater(late, 0)                                        # the check covers late looks
+        self.assertGreater(late, 0)
         self.assertEqual(v[key("replay_mismatch")][0], "0")
+        self.assertEqual(v[key("replay_n")][0], "4")
         self.assertAlmostEqual(num(v[key("late_looks")]), late / len(rows), places=5)
-        if prem: self.assertAlmostEqual(num(v[key("premature")]), statistics.fmean(prem), places=5)
+        self.assertAlmostEqual(num(v[key("premature")]), statistics.fmean(prem), places=5)
+        self.assertEqual(v[key("decision_ok")][0], TP.ND)
+        for m in ("anchor_exact", "belief_ok", "open_line"):
+            self.assertGreater(int(v[key(m)][1]), 0, m)
+        bad = dict(rows[0], turns=99)
+        mismatch = TP.replay(("expansion", dict(args, game="bell"), bad, True, True))
+        self.assertFalse(mismatch["ok"])
+        self.assertIn("turns", mismatch["why"])
+
+    def test_expansion_budget_does_not_count_as_a_move(self):
+        from plearn.tasks.proworlds import expansion_env as X
+        args = dict(game="bell", board="long", budget=1, max_turns_extra=2)
+        seed = X.seeds("bell", 1)[0]
+        ep = X.Episode(["test", seed], **args)
+        try:
+            for _ in range(2):
+                ep.step("", "ACTION: MOVE UP", {})
+            row = {"spec": ["test", seed], **ep.row()}
+        finally:
+            ep.close()
+        out = TP.replay(("expansion", args, row, False, False))
+        self.assertTrue(out["ok"], out["why"])
+        self.assertTrue(out["budget"])
+        self.assertIsNone(out["premature"])
+        self.assertEqual(out["looks"], 1)
+        self.assertEqual(out["turns"], [{}, {}])
 
 
 if __name__ == "__main__":

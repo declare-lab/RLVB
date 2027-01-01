@@ -6,28 +6,24 @@ colorTo: blue
 sdk: static
 app_file: index.html
 pinned: false
-short_description: Lazy agents answer against their own beliefs
+short_description: Lazy agents answer too early
 ---
 
-# Lazy Agents Answer Against Their Own Beliefs: Reinforcement Learning with Verifiable Beliefs Teaches Them to Act on What They Believe
+# Lazy Agents Answer Too Early: Reinforcement Learning with Verifiable Beliefs Teaches Them to Gather Evidence First
 
-Richmond Sin Jing Xuan, Peilin Feng, Wenbin Wang, Soujanya Poria. DeCLaRe Lab, Nanyang Technological University. Code: https://github.com/declare-lab/RLVB
+[Richmond Sin Jing Xuan](https://richmondsin.github.io/) and Peilin Feng contributed equally. Wenbin Wang and Soujanya Poria are coauthors.
 
-Project page of the paper. Each game of HiddenGames, Pro-Worlds and RoboQuest has one test episode played by eight methods
-(seven of the main table and RLVB trained with the belief term) (Qwen3-VL-4B, seed 0). The page explains how each game is played and replays every method step by step: the
-frame the agent saw, its belief, the exact posterior from the simulator, its action and the environment's reply.
+[Project page](https://declare-lab.github.io/RLVB/) · [Results](https://declare-lab.github.io/RLVB/#results) · [Paper](https://arxiv.org/abs/2611.32884) · [Code](https://github.com/declare-lab/RLVB)
 
-Static site: `index.html`, `static/` (the style, the explorer in `explorer.js`, the result charts and the hero animation of the idea in
-`page.js`, the animation of the three rewards in `credit.js`, the figures), `data/` (one JSON per game, plus `games.json`), `frames/`
-(the rendered steps), `thumbs/` (the small pictures of the games), `boards/` (the whole board of each Pro-Worlds case).
+The results cover four models and seven benchmarks, with standard and HARD settings for AgentClinic.
+The episode explorer shows 44 seed 0 examples. The 32 examples from HiddenGames, Pro-Worlds and RoboQuest compare eight methods on Qwen3-VL-4B-Thinking.
+The 12 examples from AgentClinic, CodeARC, AndroidWorld and Terminal-Bench 2.1 compare Base, Base (w/ belief) and RLVB on Qwen3.8-27B.
+Their visuals reconstruct the recorded actions. AndroidWorld uses accessibility labels and tap indices to show the phone controls.
+The 27B examples omit private reasoning, case contents and benchmark answers.
 
-To view it on your machine, run `python3 -m http.server 8765 --directory site` and open http://localhost:8765.
+`data/games.json` lists the benchmarks and examples. Each example has one JSON file in `data/`.
+The 4B examples use `frames/`, `thumbs/` and `boards/`. The viewer, charts and animations
+are in `static/`. A link with `?case=log-summary-date-ranges&m=rlvb_grpo&s=0#cases` opens the first
+turn of the RLVB log example. The method key is stable for previously shared links.
 
-To publish it as a Hugging Face Space (static SDK), from the folder above `site/`:
-
-```python
-from huggingface_hub import HfApi   # pip install -U huggingface_hub; then log in with: hf auth login
-api = HfApi()
-api.create_repo("posterior-learning/RLVB", repo_type="space", space_sdk="static", exist_ok=True)
-api.upload_folder(folder_path="site", repo_id="posterior-learning/RLVB", repo_type="space")
-```
+From the root of `gh-pages`, run `python3 -m http.server 8765` and open http://localhost:8765.

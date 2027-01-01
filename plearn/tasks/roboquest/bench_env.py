@@ -11,7 +11,7 @@ dial_zoom (true: the Odd Parcel reading aid of README.md in the sim version; no 
 RQ_DIAL_ZOOM=1 in this process and in its simulator bridges, so dial_zoom sets that variable in specs(), which plearn eval calls for
 every task before the first episode starts a bridge; the variable changes only Odd Parcel in the sim version. An episode with
 dial_zoom refuses to start when the variable is not set, or when the bridges started before it was set. one_line (true: the
-one-line turn, the action-only test of a model, for example the base model's "Base" row: the system text without ANCHOR_HINT, and the evaluator
+one-line turn, the action-only test of a model, for example the base model's "Base" row: the action-only system text, and the evaluator
 samples the action line right after the thought, with no belief line; plearn/api/episode.py); default false: the two-line turn
 of RLVB (EM). Set it with --task_args roboquest.one_line=1. final_submit (true; default false): an episode that has used
 its T + 2 decisions without a SUBMIT gets one more turn that asks for the SUBMIT alone (--task_args roboquest.final_submit=1). only (a file of lines '<task> <instance id>'): the test plays this task's listed instances alone (--task_args roboquest.only=<file>). replay (a test's turns file,
@@ -77,7 +77,8 @@ class Episode:
         return [[split, i] for i in ids]
 
     def __init__(self, spec, task, version="sim", bridges=4, render_gpu=None, out_dir=None, dial_zoom=False, one_line=False,
-                 final_submit=False, only=None, replay=None):       # only: read by specs(); the episode does not use it
+                 final_submit=False, only=None, replay=None, vbppo=False):   # only: read by specs(); the episode does not use it
+        if one_line and vbppo: raise ValueError("one_line and vbppo are two different turns: set one of them")   # before any bridge starts
         from plearn.tasks.roboquest.bench_eval import Episode as Test
         _, iid = spec
         if dial_zoom and task == "odd_parcel" and version == "sim":
@@ -87,6 +88,7 @@ class Episode:
         bridge, sid = _bridge(int(bridges), gpu, os.path.join(out_dir or "runs", "roboquest-bridges.log"))
         ep_dir = os.path.join(out_dir, "episodes", f"{task}-{iid}") if out_dir else None
         self.task, self.version, self.note, self.one_line = task, version, None, bool(one_line)
+        self.vbppo = bool(vbppo)                                    # the PPO (belief + action) turn (plearn/tasks/vbppo.py wrap; --task_args roboquest.vbppo=1)
         self.e = Test(task, iid, sid, bridge, 0, ep_dir)
         self.e.final_submit = bool(final_submit)                    # one more turn for the SUBMIT alone (bench_eval.Episode; off by default)
         self.prefill = str(final_submit) == "prefill"               # ... without a new thought: the reply is started as 'ACTION: SUBMIT'
@@ -120,8 +122,26 @@ class Episode:
         """final_submit=prefill, in the one extra turn: the evaluator takes plearn.api.episode.submit_turn (no new thought)."""
         return bool(getattr(self, "prefill", False) and self.e.last_call and not self.done)
 
+    def goal_text(self):
+        """The instance's goal as the agent reads it: the task text the belief gate's self-check shows with the agent's line
+        (plearn/evaluator.py task_text)."""
+        return self.e.goal
+
+    def last_turn(self):
+        """The belief gate lets any answer through here (plearn/evaluator.py last_chance): the turn for the SUBMIT alone
+        (final_submit), or, without final_submit, the episode's last decision (its limit: 152 with 150 moves, else T + 2)."""
+        e = self.e
+        if getattr(e, "last_call", False): return True
+        limit = getattr(e, "limit", None) or int(e.T) + 2
+        return not getattr(e, "final_submit", False) and e.decisions + 1 >= limit
+
+    def out_of_moves(self):
+        """No evidence action is left (after T only SUBMIT is taken): the belief gate lets any answer through."""
+        return self.e.t >= self.e.T
+
     def messages(self, carry):
-        from plearn.tasks.roboquest.roboquest import SYSTEM, ANCHOR_HINT
+        if getattr(self, "vbppo", False): carry = True               # the PPO (belief + action) turn always carries the last belief state (BRACE)
+        from plearn.tasks.roboquest.roboquest import SYSTEM, BELIEF_SYSTEM
         from plearn.tasks.roboquest.bench_eval import READING_RULE
         parts, images = self.e.content(self.version)
         if self.task == "odd_parcel" and self.version == "sim" and os.environ.get("RQ_DIAL_ZOOM") == "1":
@@ -132,7 +152,10 @@ class Episode:
                 parts = head + carried(self.note) + sep + tail
             else:
                 parts.insert(len(parts) - 1, {"type": "text", "text": carried(self.note)})
-        return (SYSTEM if getattr(self, "one_line", False) else SYSTEM + ANCHOR_HINT), parts, images
+        if getattr(self, "vbppo", False):                            # the history prompt, the BRACE system, the carried belief state
+            from plearn.tasks import vbppo as VB
+            return VB.wrap(SYSTEM, parts, images, "roboquest", self.note if carry else None)
+        return (SYSTEM if getattr(self, "one_line", False) else BELIEF_SYSTEM), parts, images
 
     def step(self, belief, action, record):
         self.e.turns.append(dict(record, belief=belief, action=action))

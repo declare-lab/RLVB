@@ -1,4 +1,4 @@
-"""The two flags of the RLVB (GRPO) ablations: --act_score 0 (the turn score R without the action's log pi*) and
+"""The two flags of the RLVB ablations: --act_score 0 (the turn score R without the action's log pi*) and
 --accept_rule 0 (no min(A, 0) for a turn whose action the teacher rejects). CPU only, no model."""
 import os, sys, unittest
 

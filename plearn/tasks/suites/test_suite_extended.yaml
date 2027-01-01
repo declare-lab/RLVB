@@ -1,0 +1,6 @@
+# Alias for the extended board in the current evaluation launcher.
+group: test_suite_extended
+task:
+  - test_suite/proworlds_extended
+  - test_suite/hidden_games
+  - test_suite/roboquest

@@ -1,0 +1,5 @@
+include: _ac.yaml
+task: agentclinic_nejm_hard
+description: "AgentClinic-NEJM (extended), hard: 120 image cases; no options shown (free-text diagnosis, judged), a strict patient, 30 moves."
+num_episodes: 120
+env_args: {cases: nejm, moves: 30, options: false, strict_patient: true}

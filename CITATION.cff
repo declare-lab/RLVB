@@ -1,29 +1,30 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
-title: "Lazy Agents Answer Against Their Own Beliefs: Reinforcement Learning with Verifiable Beliefs Teaches Them to Act on What They Believe"
+title: "Lazy Agents Answer Too Early: Reinforcement Learning with Verifiable Beliefs Teaches Them to Gather Evidence First"
 authors:
-  - given-names: "Richmond Sin Jing Xuan"
+  - name: "Richmond Sin Jing Xuan"
+    website: "https://richmondsin.github.io/"
   - given-names: "Peilin"
     family-names: "Feng"
   - given-names: "Wenbin"
     family-names: "Wang"
   - given-names: "Soujanya"
     family-names: "Poria"
-year: 2026
 date-released: "2026-11-15"
 license: MIT
 repository-code: "https://github.com/declare-lab/RLVB"
-url: "https://github.com/declare-lab/RLVB"
+url: "https://declare-lab.github.io/RLVB/"
 identifiers:
   - type: doi
     value: "10.48550/arXiv.2611.32884"
     description: "The arXiv paper"
 preferred-citation:
   type: article
-  title: "Lazy Agents Answer Against Their Own Beliefs: Reinforcement Learning with Verifiable Beliefs Teaches Them to Act on What They Believe"
+  title: "Lazy Agents Answer Too Early: Reinforcement Learning with Verifiable Beliefs Teaches Them to Gather Evidence First"
   authors:
-    - given-names: "Richmond Sin Jing Xuan"
+    - name: "Richmond Sin Jing Xuan"
+      website: "https://richmondsin.github.io/"
     - given-names: "Peilin"
       family-names: "Feng"
     - given-names: "Wenbin"

@@ -1,0 +1,20 @@
+# The AgentClinic tests (README.md beside this file): one AgentClinic case per episode, the agent as the doctor; a side model
+# (chat.py: AGENTCLINIC_URL, AGENTCLINIC_MODEL, default Qwen3-30B-A3B-Instruct-2507 on a local vLLM server) plays AgentClinic's patient
+# and measurement reader and, for MedQA, judges the diagnosis. Test only: no training task uses AgentClinic. ac_env.check_setup
+# checks the side model (and the NEJM pictures) before the first episode. Thinking is capped at 8,192 tokens, as in every test.
+dataset: agentclinic
+env: ac_env:Episode
+test_split: test
+generation_kwargs:
+  max_think: 8192
+  max_action: 256                    # a question to the patient or a diagnosis
+  carry: false                       # as RoboQuest and AndroidWorld: the last belief line is not carried to the next turn
+metric_list:
+  - {metric: success, aggregation: mean, higher_is_better: true}
+  - {metric: submitted, aggregation: mean, higher_is_better: true}
+  - {metric: premature, aggregation: mean, higher_is_better: false}   # answered before any test result from the case (and, NEJM, the picture)
+  - {metric: evidence_actions, aggregation: mean}
+  - {metric: tests_with_data, aggregation: mean}
+  - {metric: thought_cut, aggregation: mean}
+metadata:
+  version: 1

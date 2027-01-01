@@ -1,11 +1,8 @@
 # Ablation scripts
 
-The scripts of the RLVB (GRPO) ablation runs. Each script trains once with its run file `configs/train/<run>.yaml` on
-`train_suite`, then tests `adapter_50` on `test_suite` at the test seeds 0, 1 and 2 (two-line turn, or the one-line turn for the
-runs with no belief line; thinking cap 8,192 tokens, temperature 1.0, presence penalty 1.5) with the test script of its model (`scripts/eval_<model>.sh`). Each run file says what it
-changes against the RLVB (GRPO) run file of its model (`configs/train/grpo_posterior_<model>.yaml`) and why. Run the scripts from any
-folder; they change to the repository root. The environment variables are those of [scripts/README.md](../README.md) (`PL_GPUS`,
-`EVAL_GPUS`, `SEEDS`, `SKIP_TESTS=1`, `DRY=1`, ...).
+This directory includes the reported 4B and 8B RLVB recipes and the ablations. See the [checkpoint map](../../docs/training.md) for the exact update used in each table. Each script uses the correspondingly named configuration in `configs/train/`.
+
+The table describes differences from the older `grpo_posterior_<model>` recipe, which also rewards the belief line. These scripts accept `DRY=1` to preview the commands and `SKIP_TESTS=1` to train only. See [launchers](../README.md).
 
 "No belief score" = `line_score: none`, `line_wide: false`, `line_target: -1`, `em_more_joint: 0`: the turn score is the action's
 log pi* only; the belief line is still written and carried. "No belief line" = `no_belief_line: 1` (with no belief score): the
@@ -14,7 +11,7 @@ line, and the test uses the one-line turn (`TURN=one_line`). "Pooled" = `phase_s
 200). "Phase 5" = `phase: 5`, `phase_set: 240`, `set_keep: 160`, `beta_decay: 0.9856` (a new sample set every 5 updates; the
 method: 25).
 
-| Run (script `<run>.sh`, run file `configs/train/<run>.yaml`) | Model | W&B run | What changes against RLVB (GRPO) |
+| Run (script `<run>.sh`, run file `configs/train/<run>.yaml`) | Model | W&B run | Changes relative to the auxiliary belief-reward recipe |
 |---|---|---|---|
 | `abl_grpo_nobelief_qwen3vl_4b_thinking` | Qwen3-VL-4B-Thinking | `h8lahlew` | no belief score |
 | `abl_grpo_noaction_qwen3vl_4b_thinking` | Qwen3-VL-4B-Thinking | `hg836a9u` | no action reward and no acceptance rule (`act_score: 0`, `accept_rule: 0`, `accept_only: 0`, `em_more: 0`, `set_keep: 0`, `phase_set: 200`) |
@@ -32,7 +29,7 @@ method: 25).
 | `pool_nobelief_trow_stall_qwen3vl_4b_thinking` | Qwen3-VL-4B-Thinking | not trained | as `pool_nobelief_trow_stall_qwen3vl_8b_thinking` |
 | `pool_nobeliefline_qwen3vl_8b_thinking` | Qwen3-VL-8B-Thinking | `jcgw4bl5` | no belief line at all (`no_belief_line: 1`), no belief score, pooled; one-line test |
 | `pool_nobeliefline_qwen3vl_4b_thinking` | Qwen3-VL-4B-Thinking | `5o47hlqm` | no belief line at all (`no_belief_line: 1`), no belief score, pooled; one-line test |
-| `phase5_nobeliefline_nolen_qwen35_4b` | Qwen3.5-4B | training | no belief line at all (`no_belief_line: 1`), no belief score, phase 5, no length term, 25 updates; one-line test of update 25 |
+| `phase5_nobeliefline_nolen_qwen35_4b` | Qwen3.5-4B | — | no belief line at all (`no_belief_line: 1`), no belief score, phase 5, no length term, one-line test of update 50 |
 
 The trainer options of these runs (`--act_score`, `--accept_rule`, `--tau_look`, `--rho_exact`, `--teacher_row`, `--stall_cap`,
 `--stall_play`, `--phase`, `--phase_set`, `--set_keep`, `--length_budget`, `--length_reward`, `--no_belief_line`) are described in the module text of

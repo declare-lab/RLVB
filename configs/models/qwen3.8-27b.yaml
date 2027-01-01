@@ -1,0 +1,17 @@
+include: _vllm.yaml
+model: qwen3.8-27b
+description: Qwen3.8-27B with xhigh thinking; a base model of RLVB (configs/train/rlvb_qwen38_27b.yaml).
+pretrained: Qwen/Qwen3.8-27B
+revision: main
+path: ${QWEN38_27B_PATH:-}          # the weights folder when set; not set: local_dir under $PL_MODELS
+local_dir: Qwen3.8-27B
+local_dir_alt: [Qwen38-27B]         # another folder name under $PL_MODELS, used when local_dir is not there
+output_slug: qwen38-27b-xhigh
+serve:
+  enable_auto_tool_choice: true
+  tool_call_parser: qwen3_coder
+  reasoning_parser: qwen3
+  speculative_config: {method: mtp, num_speculative_tokens: 3}
+generation:
+  top_k: 20
+  reasoning_effort: xhigh

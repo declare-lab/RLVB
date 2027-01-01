@@ -7,6 +7,8 @@ The task file (plearn/tasks/<dataset>/<task>.yaml) holds:
     test_split, train_split        the splits for evaluation and for training (the environment's own names)
     num_episodes, seed             episodes of one evaluation (--limit overrides), the seed of their specs
     generation_kwargs              max_think, temperature, top_p, top_k, line_temperature, max_belief, max_action, carry
+                                   (max_code: SUBMIT and CHECK take a code block, plearn/api/episode.py code_block;
+                                   code_actions and code_lang: the verbs that take one and its language, tbench: RUN, bash)
                                    (PL_TEST_T set: temperature and line_temperature of EVERY task = PL_TEST_T; test_temperature)
     metric_list                    [{metric, aggregation: mean|sum, higher_is_better}]: the values come from Episode.row(),
                                    or from process_results (module:function, row -> {metric: value})

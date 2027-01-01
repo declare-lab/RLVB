@@ -1,18 +1,19 @@
 # Environments
 
-`test_suite` has three parts: RoboQuest, Pro-Worlds and HiddenGames. `train_suite` has 8 training tasks: the 7 HiddenGames
-test tasks and 1 training-only task (see `plearn/tasks/suites/train_suite.yaml`), on their train split. The methods train on
-these tasks only, so RoboQuest and Pro-Worlds test transfer to tasks that no run trained on.
+`train_suite` contains the seven HiddenGames tasks on their training splits plus Mastermind. No other benchmark supplies training episodes. `test_suite` contains the first three benchmarks below. Each transfer benchmark runs separately.
 
-| Part | Suite id | Tasks | Test games | Training |
-|---|---|---|---|---|
-| RoboQuest (text version) | `test_suite/roboquest` | 10 | 500 | none |
-| Pro-Worlds, normal board | `test_suite/proworlds` | 15 | 300 | none |
-| HiddenGames | `test_suite/hidden_games`; `train_suite` | 7 | 756 | train split |
+| Benchmark | Episodes per seed | `BENCH` | Protocol |
+| --- | ---: | --- | --- |
+| HiddenGames | 756 | `hidden_games` | Seven held-out task splits |
+| Pro-Worlds | 300 | `proworlds` | 15 games on the standard board |
+| RoboQuest | 500 | `roboquest` | Ten tasks, with text for 4B and 8B or full simulator images for 27B |
+| AgentClinic | 335 | `agentclinic` | 215 MedQA visits and 120 NEJM cases |
+| AgentClinic HARD | 335 | `agentclinic_hard` | Same cases with shorter patient replies and hidden NEJM choices |
+| CodeARC | 1,044 | `codearc` | Anonymous Python function writing |
+| AndroidWorld | 116 | `androidworld` | Exploration variant with a Desk assignment and native phone task |
+| Terminal-Bench 2.1 | 89 in the results, 65 in the launcher | `tbench` | Task-specific verification in Docker |
 
-Every task gives the agent a hidden target. The agent takes evidence actions (look, move, guess, press, lift, push), then
-answers or reaches the goal. In the default two-line turn the agent writes a belief line (`Possible: ...`) and an action line
-after its thought. `--task_args <dataset>.one_line=1` gives the action-only turn.
+The [evaluation guide](evaluation.md) lists model coverage, seeds and settings. In the core suite the default turn includes `Possible: …` followed by `ACTION: …`. Base omits the belief line.
 
 ## RoboQuest
 
@@ -25,7 +26,7 @@ pictures with one sentence. Score: `success` and the benchmark's progress `P`. T
 Tasks: Odd Parcel, Painted Cubes, Marked Mugs, Unfamiliar Containers, Search Room, Blackout Search, Locked Storage, Puzzle Box,
 Stamps, Wobbly Stand.
 
-## Pro-Worlds (normal and long board)
+## Pro-Worlds
 
 Find the member of a hidden world from pictures of a moving window. The 15 visual games come from the frozen engine v6.1
 (`benchmarks/proworlds/games/expansion-6.1`; `SHA256SUMS` lists the sha256 of every file, and no file is changed). The window
@@ -34,12 +35,14 @@ shows one site of the board; a move goes to the next site; the answer is one mem
 
 | Board | Budget | Tasks | Group |
 |---|---|---|---|
-| normal | 150 moves (35 with `PL_TEST_MOVES=0`) | `proworlds_expansion_<game>` | `proworlds_expansion` = `test_suite/proworlds` |
-| long | 150 moves (65 with `PL_TEST_MOVES=0`) | `proworlds_expansion_long_<game>` | `proworlds_expansion_long` = `test_suite/proworlds_long` |
+| standard | 150 moves (35 with `PL_TEST_MOVES=0`) | `proworlds_expansion_<game>` | `proworlds_expansion` = `test_suite/proworlds` |
+| extended | 150 moves (65 with `PL_TEST_MOVES=0`) | `proworlds_expansion_long_<game>` | `proworlds_expansion_long` = `test_suite/proworlds_extended` |
 
 The games (kind): face (relative), jigsaw (assemble), kaleido (symmetry), bird (assemble), fish (assemble), recipe (join),
 turtle (relative), balloon (assemble), rocket (relative), bell (relative), bee (relative), candle (relative), sailboat
 (assemble), barn (assemble), lantern (assemble).
+
+The launcher accepts `PROWORLDS_BOARD=standard` or `extended`. The engine calls them normal and long.
 
 The engine's README reports its own design checks. All normal-board rules pass for all 15 games. On the long board four games
 (bell, candle, sailboat, barn) do not give at least 3 informative looks in every seed. Details:
@@ -65,3 +68,19 @@ Each task folder has a README with the full protocol (budget, observations, acti
 the copy of TextArena in `benchmarks/textarena` (MIT).
 
 `minesweeper_medium` and `minesweeper_hard` stay registered (larger boards), but no suite holds them.
+
+## AgentClinic
+
+The agent asks a simulated patient questions and requests tests or images. A local side model plays the patient and the measurement reader. In the standard setting it also judges the MedQA diagnosis, while NEJM has five answer options. HARD uses one-sentence MedQA replies, one test per request and free-text NEJM diagnoses. Submitting before a test returns case data or before seeing the NEJM image is a proxy for early commitment. See [AgentClinic](../plearn/tasks/agentclinic/README.md).
+
+## CodeARC
+
+The agent probes an anonymous function and writes an implementation. Checks provide feedback before the final submission. The grader tests the implementation on both visible and hidden inputs. See [CodeARC](../plearn/tasks/codearc/README.md) for the task split, isolation and budgets.
+
+## AndroidWorld
+
+Each assignment begins in Desk. The agent compares clues, reads the active work order and performs it on the phone. AndroidWorld checks the device state. Each task allows 50–150 turns. The reported results use selected runs. See [AndroidWorld](../benchmarks/androidworld_exploration/README.md) for the phone environment and scorer.
+
+## Terminal-Bench 2.1
+
+Each task runs in its own container. A voluntary submission is premature if the verifier returns zero. Missing, unreadable and timed-out verifier results are ungraded. See [Terminal-Bench 2.1](../plearn/tasks/tbench/README.md) for the scope of the public subset and offline scoring.

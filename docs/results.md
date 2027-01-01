@@ -1,181 +1,518 @@
-# Results
+# Results by task and seed
 
-Per-task results of every method on the three benchmarks. The summary charts are in the [README](../README.md#-results) and on the [project page](https://declare-lab.github.io/RLVB/).
+[Benchmarks](#benchmarks) · [Standard budgets](#standard-budgets) · [Belief-line ablation](#belief-line-ablation) · [Methods](#methods) · [Evaluation guide](evaluation.md)
 
-Success rate in percent on the test games. A cell shows the mean of the 3 test seeds (bold) and, below it, the seed values `s0 · s1 · s2`. **Overall** = all games of the benchmark in one seed together, then the mean over the seeds. Sampling: T 1.0, top-p 0.95, top-k 20, presence penalty 1.5, thought cap 8,192 tokens (`scripts/eval_<model>.sh`). Every trained model trained only on HiddenGames tasks (`train_suite`, train split); no model trained on RoboQuest or Pro-Worlds.
+**Success rate (%)** is the mean across seeds, shown in bold. The numbers below each mean are in seed order, 0–2 for most benchmarks and 0–4 for AndroidWorld and Terminal-Bench 2.1. Overall scores pool episodes within each seed.
 
-**RLVB (GRPO)** in these tables: no belief score (the turn score is the action term only). Qwen3-VL-4B-Thinking and Qwen3-VL-8B-Thinking: the pooled sample set (`pool_nobelief_<model>`, update 50). Qwen3.5-4B: phase 5, no length term (`phase5_nobelief_nolen_qwen35_4b`, update 25). Run files and scripts: [scripts/ablation_scripts/README.md](../scripts/ablation_scripts/README.md).
+## Benchmarks
+
+[AgentClinic HARD](#agentclinic-hard) · [AgentClinic](#agentclinic) · [CodeARC](#codearc) · [AndroidWorld](#androidworld) · [Terminal-Bench 2.1](#terminal-bench-21) · [RoboQuest](#roboquest) · [Pro-Worlds](#pro-worlds) · [HiddenGames](#hiddengames)
+
+HiddenGames, Pro-Worlds and RoboQuest allow 150 moves. RoboQuest uses the simulator for 27B and the text version for 4B and 8B. CodeARC uses the anonymous function-writing task. AndroidWorld reports selected runs of the exploration variant (50–150 turns).
+
+### AgentClinic HARD
+
+#### Qwen3.5-4B
+
+| Subtask | Base | Base (w/ belief) | PPO (belief + action) | DAgger | RLVB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| NEJM HARD (120) | **11.1**<br><sub>10.8 · 12.5 · 10.0</sub> | **8.3**<br><sub>10.8 · 8.3 · 5.8</sub> | **18.6**<br><sub>16.7 · 19.2 · 20.0</sub> | **11.1**<br><sub>14.2 · 9.2 · 10.0</sub> | **10.6**<br><sub>9.2 · 11.7 · 10.8</sub> |
+| MedQA HARD 2 (215) | **29.5**<br><sub>28.4 · 27.0 · 33.0</sub> | **24.2**<br><sub>24.2 · 25.6 · 22.8</sub> | **44.7**<br><sub>41.4 · 45.6 · 47.0</sub> | **33.6**<br><sub>34.9 · 33.0 · 33.0</sub> | **40.9**<br><sub>40.9 · 38.6 · 43.3</sub> |
+| **Overall** | **22.9**<br><sub>22.1 · 21.8 · 24.8</sub> | **18.5**<br><sub>19.4 · 19.4 · 16.7</sub> | **35.3**<br><sub>32.5 · 36.1 · 37.3</sub> | **25.6**<br><sub>27.5 · 24.5 · 24.8</sub> | **30.0**<br><sub>29.6 · 29.0 · 31.6</sub> |
+
+#### Qwen3-VL-4B-Thinking
+
+| Subtask | Base | Base (w/ belief) | PPO (belief + action) | DAgger | RLVB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| NEJM HARD (120) | **9.4**<br><sub>10.8 · 9.2 · 8.3</sub> | **9.7**<br><sub>12.5 · 10.8 · 5.8</sub> | **9.4**<br><sub>9.2 · 10.0 · 9.2</sub> | **15.0**<br><sub>15.8 · 15.0 · 14.2</sub> | **13.3**<br><sub>15.8 · 14.2 · 10.0</sub> |
+| MedQA HARD 2 (215) | **26.2**<br><sub>29.8 · 22.8 · 26.0</sub> | **20.5**<br><sub>19.5 · 20.9 · 20.9</sub> | **17.8**<br><sub>16.7 · 18.1 · 18.6</sub> | **29.1**<br><sub>25.6 · 30.7 · 31.2</sub> | **30.1**<br><sub>26.5 · 36.3 · 27.4</sub> |
+| **Overall** | **20.2**<br><sub>23.0 · 17.9 · 19.7</sub> | **16.6**<br><sub>17.0 · 17.3 · 15.5</sub> | **14.8**<br><sub>14.0 · 15.2 · 15.2</sub> | **24.1**<br><sub>22.1 · 25.1 · 25.1</sub> | **24.1**<br><sub>22.7 · 28.4 · 21.2</sub> |
+
+#### Qwen3-VL-8B-Thinking
+
+| Subtask | Base | Base (w/ belief) | PPO (belief + action) | DAgger | RLVB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| NEJM HARD (120) | **10.3**<br><sub>9.2 · 11.7 · 10.0</sub> | **12.5**<br><sub>12.5 · 10.8 · 14.2</sub> | **13.9**<br><sub>11.7 · 16.7 · 13.3</sub> | **16.9**<br><sub>19.2 · 15.8 · 15.8</sub> | **16.7**<br><sub>15.8 · 18.3 · 15.8</sub> |
+| MedQA HARD 2 (215) | **34.1**<br><sub>34.0 · 34.4 · 34.0</sub> | **34.7**<br><sub>33.0 · 34.4 · 36.7</sub> | **38.8**<br><sub>37.7 · 37.7 · 40.9</sub> | **41.4**<br><sub>39.1 · 43.3 · 41.9</sub> | **42.9**<br><sub>46.5 · 41.9 · 40.5</sub> |
+| **Overall** | **25.6**<br><sub>25.1 · 26.3 · 25.4</sub> | **26.8**<br><sub>25.7 · 26.0 · 28.7</sub> | **29.9**<br><sub>28.4 · 30.1 · 31.0</sub> | **32.6**<br><sub>31.9 · 33.4 · 32.5</sub> | **33.5**<br><sub>35.5 · 33.4 · 31.6</sub> |
+
+#### Qwen3.8-27B
+
+| Subtask | Base | Base (w/ belief) | RLVB |
+| --- | ---: | ---: | ---: |
+| NEJM HARD (120) | **20.3**<br><sub>21.7 · 23.3 · 15.8</sub> | **19.2**<br><sub>19.2 · 20.0 · 18.3</sub> | **24.4**<br><sub>26.7 · 25.8 · 20.8</sub> |
+| MedQA HARD 2 (215) | **52.2**<br><sub>51.2 · 53.0 · 52.6</sub> | **52.9**<br><sub>52.1 · 51.2 · 55.3</sub> | **56.9**<br><sub>58.1 · 56.3 · 56.3</sub> |
+| **Overall** | **40.8**<br><sub>40.6 · 42.4 · 39.4</sub> | **40.8**<br><sub>40.3 · 40.0 · 42.1</sub> | **45.3**<br><sub>46.9 · 45.4 · 43.6</sub> |
+
+### AgentClinic
+
+#### Qwen3.5-4B
+
+| Subtask | Base | Base (w/ belief) | PPO (belief + action) | DAgger | RLVB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MedQA (215) | **36.0**<br><sub>38.1 · 37.7 · 32.1</sub> | **32.2**<br><sub>33.0 · 29.8 · 34.0</sub> | **50.4**<br><sub>46.5 · 56.3 · 48.4</sub> | **38.0**<br><sub>36.7 · 38.1 · 39.1</sub> | **46.0**<br><sub>45.1 · 46.5 · 46.5</sub> |
+| NEJM (120) | **53.1**<br><sub>52.5 · 53.3 · 53.3</sub> | **46.4**<br><sub>50.0 · 43.3 · 45.8</sub> | **50.6**<br><sub>49.2 · 49.2 · 53.3</sub> | **50.8**<br><sub>52.5 · 50.0 · 50.0</sub> | **54.7**<br><sub>50.0 · 59.2 · 55.0</sub> |
+| **Overall** | **42.1**<br><sub>43.3 · 43.3 · 39.7</sub> | **37.3**<br><sub>39.1 · 34.6 · 38.2</sub> | **50.4**<br><sub>47.5 · 53.7 · 50.1</sub> | **42.6**<br><sub>42.4 · 42.4 · 43.0</sub> | **49.2**<br><sub>46.9 · 51.0 · 49.6</sub> |
+
+#### Qwen3-VL-4B-Thinking
+
+| Subtask | Base | Base (w/ belief) | PPO (belief + action) | DAgger | RLVB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MedQA (215) | **43.3**<br><sub>42.3 · 45.6 · 41.9</sub> | **44.7**<br><sub>45.6 · 44.2 · 44.2</sub> | **38.0**<br><sub>38.6 · 38.6 · 36.7</sub> | **56.7**<br><sub>56.7 · 54.0 · 59.5</sub> | **48.1**<br><sub>47.0 · 49.3 · 47.9</sub> |
+| NEJM (120) | **39.7**<br><sub>37.5 · 42.5 · 39.2</sub> | **41.4**<br><sub>41.7 · 42.5 · 40.0</sub> | **38.6**<br><sub>36.7 · 40.0 · 39.2</sub> | **45.6**<br><sub>41.7 · 46.7 · 48.3</sub> | **46.7**<br><sub>41.7 · 48.3 · 50.0</sub> |
+| **Overall** | **42.0**<br><sub>40.6 · 44.5 · 40.9</sub> | **43.5**<br><sub>44.2 · 43.6 · 42.7</sub> | **38.2**<br><sub>37.9 · 39.1 · 37.6</sub> | **52.7**<br><sub>51.3 · 51.3 · 55.5</sub> | **47.6**<br><sub>45.1 · 49.0 · 48.7</sub> |
+
+#### Qwen3-VL-8B-Thinking
+
+| Subtask | Base | Base (w/ belief) | PPO (belief + action) | DAgger | RLVB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MedQA (215) | **47.8**<br><sub>48.8 · 46.5 · 47.9</sub> | **49.3**<br><sub>51.2 · 49.3 · 47.4</sub> | **49.5**<br><sub>47.0 · 48.8 · 52.6</sub> | **56.1**<br><sub>56.7 · 56.3 · 55.3</sub> | **52.4**<br><sub>53.5 · 54.0 · 49.8</sub> |
+| NEJM (120) | **53.3**<br><sub>53.3 · 53.3 · 53.3</sub> | **54.7**<br><sub>60.0 · 55.8 · 48.3</sub> | **49.4**<br><sub>48.3 · 51.7 · 48.3</sub> | **51.9**<br><sub>53.3 · 55.0 · 47.5</sub> | **56.4**<br><sub>60.0 · 54.2 · 55.0</sub> |
+| **Overall** | **49.8**<br><sub>50.4 · 49.0 · 49.9</sub> | **51.2**<br><sub>54.3 · 51.6 · 47.8</sub> | **49.5**<br><sub>47.5 · 49.9 · 51.0</sub> | **54.6**<br><sub>55.5 · 55.8 · 52.5</sub> | **53.8**<br><sub>55.8 · 54.0 · 51.6</sub> |
+
+#### Qwen3.8-27B
+
+| Subtask | Base | Base (w/ belief) | RLVB |
+| --- | ---: | ---: | ---: |
+| MedQA (215) | **66.4**<br><sub>63.3 · 67.9 · 67.9</sub> | **63.7**<br><sub>60.5 · 66.0 · 64.7</sub> | **69.0**<br><sub>70.7 · 64.7 · 71.6</sub> |
+| NEJM (120) | **61.7**<br><sub>62.5 · 61.7 · 60.8</sub> | **64.2**<br><sub>62.5 · 65.8 · 64.2</sub> | **67.8**<br><sub>68.3 · 63.3 · 71.7</sub> |
+| **Overall** | **64.7**<br><sub>63.0 · 65.7 · 65.4</sub> | **63.9**<br><sub>61.2 · 66.0 · 64.5</sub> | **68.6**<br><sub>69.9 · 64.2 · 71.6</sub> |
+
+### CodeARC
+
+#### Qwen3.8-27B
+
+| Subtask | Base | Base (w/ belief) | RLVB |
+| --- | ---: | ---: | ---: |
+| **Overall** (1,044) | **66.3**<br><sub>66.4 · 65.8 · 66.7</sub> | **74.3**<br><sub>74.0 · 74.8 · 74.0</sub> | **82.9**<br><sub>81.9 · 83.9 · 82.8</sub> |
+
+### AndroidWorld
+
+These are selected runs of the [exploration variant](../benchmarks/androidworld_exploration/README.md).
+
+#### Qwen3.8-27B
+
+| Subtask | Base | Base (w/ belief) | RLVB |
+| --- | ---: | ---: | ---: |
+| **Overall** (116) | **45.2**<br><sub>41.4 · 44.0 · 44.8 · 50.0 · 45.7</sub> | **46.0**<br><sub>50.0 · 44.8 · 47.4 · 46.6 · 41.4</sub> | **54.7**<br><sub>55.2 · 51.7 · 56.9 · 56.9 · 52.6</sub> |
+
+### Terminal-Bench 2.1
+
+These results cover the full 89 tasks. The [public launcher](../plearn/tasks/tbench/README.md) runs 65 of them. Its scores have a different denominator.
+
+#### Qwen3.8-27B
+
+| Subtask | Base | Base (w/ belief) | RLVB |
+| --- | ---: | ---: | ---: |
+| **Overall** (89) | **62.0**<br><sub>62.9 · 64.0 · 62.9 · 59.6 · 60.7</sub> | **64.7**<br><sub>62.9 · 65.2 · 65.2 · 65.2 · 65.2</sub> | **70.1**<br><sub>68.5 · 69.7 · 71.9 · 70.8 · 69.7</sub> |
+
+### RoboQuest
+
+#### Qwen3.5-4B (text version)
+
+| Subtask | Base (w/ belief) | PPO (belief + action) | RLVB | DAgger, update 50 |
+| --- | ---: | ---: | ---: | ---: |
+| Odd Parcel | **25.3**<br><sub>22.0 · 24.0 · 30.0</sub> | **38.0**<br><sub>38.0 · 38.0 · 38.0</sub> | **43.3**<br><sub>50.0 · 46.0 · 34.0</sub> | **14.7**<br><sub>18.0 · 14.0 · 12.0</sub> |
+| Painted Cubes | **17.3**<br><sub>16.0 · 12.0 · 24.0</sub> | **41.3**<br><sub>40.0 · 44.0 · 40.0</sub> | **45.3**<br><sub>42.0 · 44.0 · 50.0</sub> | **16.7**<br><sub>18.0 · 10.0 · 22.0</sub> |
+| Marked Mugs | **39.3**<br><sub>44.0 · 38.0 · 36.0</sub> | **54.0**<br><sub>52.0 · 56.0 · 54.0</sub> | **56.0**<br><sub>58.0 · 56.0 · 54.0</sub> | **36.7**<br><sub>38.0 · 36.0 · 36.0</sub> |
+| Unfamiliar Containers | **10.7**<br><sub>14.0 · 10.0 · 8.0</sub> | **27.3**<br><sub>26.0 · 26.0 · 30.0</sub> | **69.3**<br><sub>72.0 · 72.0 · 64.0</sub> | **7.3**<br><sub>6.0 · 6.0 · 10.0</sub> |
+| Search Room | **66.7**<br><sub>64.0 · 68.0 · 68.0</sub> | **93.3**<br><sub>94.0 · 94.0 · 92.0</sub> | **83.3**<br><sub>82.0 · 82.0 · 86.0</sub> | **64.0**<br><sub>68.0 · 62.0 · 62.0</sub> |
+| Blackout Search | **56.0**<br><sub>64.0 · 58.0 · 46.0</sub> | **88.7**<br><sub>98.0 · 86.0 · 82.0</sub> | **80.7**<br><sub>86.0 · 78.0 · 78.0</sub> | **48.7**<br><sub>48.0 · 44.0 · 54.0</sub> |
+| Locked Storage | **72.0**<br><sub>78.0 · 68.0 · 70.0</sub> | **80.0**<br><sub>90.0 · 74.0 · 76.0</sub> | **88.0**<br><sub>84.0 · 94.0 · 86.0</sub> | **66.7**<br><sub>62.0 · 68.0 · 70.0</sub> |
+| Puzzle Box | **46.7**<br><sub>44.0 · 48.0 · 48.0</sub> | **46.7**<br><sub>44.0 · 46.0 · 50.0</sub> | **57.3**<br><sub>52.0 · 58.0 · 62.0</sub> | **36.7**<br><sub>38.0 · 34.0 · 38.0</sub> |
+| Stamps | **5.3**<br><sub>6.0 · 6.0 · 4.0</sub> | **12.7**<br><sub>16.0 · 12.0 · 10.0</sub> | **8.7**<br><sub>10.0 · 8.0 · 8.0</sub> | **3.3**<br><sub>4.0 · 4.0 · 2.0</sub> |
+| Wobbly Stand | **95.3**<br><sub>98.0 · 94.0 · 94.0</sub> | **98.0**<br><sub>100.0 · 100.0 · 94.0</sub> | **98.7**<br><sub>98.0 · 98.0 · 100.0</sub> | **95.3**<br><sub>100.0 · 96.0 · 90.0</sub> |
+| **Overall** | **43.5**<br><sub>45.0 · 42.6 · 42.8</sub> | **58.0**<br><sub>59.8 · 57.6 · 56.6</sub> | **63.1**<br><sub>63.4 · 63.6 · 62.2</sub> | **39.0**<br><sub>40.0 · 37.4 · 39.6</sub> |
+
+#### Qwen3-VL-4B-Thinking (text version)
+
+| Subtask | Base (w/ belief) | PPO (belief + action) | RLVB | DAgger, update 50 |
+| --- | ---: | ---: | ---: | ---: |
+| Odd Parcel | **20.7**<br><sub>14.0 · 24.0 · 24.0</sub> | **14.0**<br><sub>14.0 · 16.0 · 12.0</sub> | **75.3**<br><sub>78.0 · 78.0 · 70.0</sub> | **42.7**<br><sub>44.0 · 38.0 · 46.0</sub> |
+| Painted Cubes | **6.0**<br><sub>8.0 · 4.0 · 6.0</sub> | **8.0**<br><sub>4.0 · 10.0 · 10.0</sub> | **42.7**<br><sub>50.0 · 38.0 · 40.0</sub> | **43.3**<br><sub>50.0 · 40.0 · 40.0</sub> |
+| Marked Mugs | **26.7**<br><sub>30.0 · 30.0 · 20.0</sub> | **11.3**<br><sub>12.0 · 14.0 · 8.0</sub> | **54.0**<br><sub>56.0 · 54.0 · 52.0</sub> | **58.7**<br><sub>60.0 · 56.0 · 60.0</sub> |
+| Unfamiliar Containers | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **1.3**<br><sub>2.0 · 0.0 · 2.0</sub> | **55.3**<br><sub>54.0 · 60.0 · 52.0</sub> | **18.7**<br><sub>28.0 · 14.0 · 14.0</sub> |
+| Search Room | **56.0**<br><sub>46.0 · 62.0 · 60.0</sub> | **75.3**<br><sub>80.0 · 80.0 · 66.0</sub> | **90.7**<br><sub>88.0 · 92.0 · 92.0</sub> | **86.7**<br><sub>82.0 · 84.0 · 94.0</sub> |
+| Blackout Search | **24.0**<br><sub>24.0 · 28.0 · 20.0</sub> | **64.0**<br><sub>58.0 · 72.0 · 62.0</sub> | **85.3**<br><sub>84.0 · 86.0 · 86.0</sub> | **78.7**<br><sub>74.0 · 82.0 · 80.0</sub> |
+| Locked Storage | **69.3**<br><sub>68.0 · 76.0 · 64.0</sub> | **86.7**<br><sub>94.0 · 74.0 · 92.0</sub> | **86.0**<br><sub>88.0 · 88.0 · 82.0</sub> | **76.7**<br><sub>76.0 · 76.0 · 78.0</sub> |
+| Puzzle Box | **39.3**<br><sub>38.0 · 42.0 · 38.0</sub> | **34.7**<br><sub>40.0 · 36.0 · 28.0</sub> | **47.3**<br><sub>48.0 · 44.0 · 50.0</sub> | **21.3**<br><sub>20.0 · 26.0 · 18.0</sub> |
+| Stamps | **1.3**<br><sub>0.0 · 2.0 · 2.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **2.0**<br><sub>2.0 · 2.0 · 2.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> |
+| Wobbly Stand | **96.7**<br><sub>98.0 · 94.0 · 98.0</sub> | **94.7**<br><sub>96.0 · 92.0 · 96.0</sub> | **100.0**<br><sub>100.0 · 100.0 · 100.0</sub> | **65.3**<br><sub>62.0 · 68.0 · 66.0</sub> |
+| **Overall** | **34.0**<br><sub>32.6 · 36.2 · 33.2</sub> | **39.0**<br><sub>40.0 · 39.4 · 37.6</sub> | **63.9**<br><sub>64.8 · 64.2 · 62.6</sub> | **49.2**<br><sub>49.6 · 48.4 · 49.6</sub> |
+
+#### Qwen3-VL-8B-Thinking (text version)
+
+| Subtask | Base (w/ belief) | PPO (belief + action) | RLVB | DAgger, update 50 |
+| --- | ---: | ---: | ---: | ---: |
+| Odd Parcel | **45.3**<br><sub>52.0 · 38.0 · 46.0</sub> | **47.3**<br><sub>44.0 · 50.0 · 48.0</sub> | **73.3**<br><sub>68.0 · 72.0 · 80.0</sub> | **44.0**<br><sub>48.0 · 34.0 · 50.0</sub> |
+| Painted Cubes | **14.7**<br><sub>16.0 · 16.0 · 12.0</sub> | **32.0**<br><sub>28.0 · 34.0 · 34.0</sub> | **59.3**<br><sub>60.0 · 60.0 · 58.0</sub> | **32.7**<br><sub>34.0 · 28.0 · 36.0</sub> |
+| Marked Mugs | **27.3**<br><sub>26.0 · 24.0 · 32.0</sub> | **53.3**<br><sub>54.0 · 52.0 · 54.0</sub> | **50.7**<br><sub>52.0 · 52.0 · 48.0</sub> | **38.7**<br><sub>44.0 · 34.0 · 38.0</sub> |
+| Unfamiliar Containers | **2.7**<br><sub>0.0 · 4.0 · 4.0</sub> | **26.7**<br><sub>16.0 · 30.0 · 34.0</sub> | **64.0**<br><sub>68.0 · 64.0 · 60.0</sub> | **6.7**<br><sub>12.0 · 6.0 · 2.0</sub> |
+| Search Room | **54.7**<br><sub>50.0 · 62.0 · 52.0</sub> | **84.0**<br><sub>84.0 · 84.0 · 84.0</sub> | **87.3**<br><sub>84.0 · 88.0 · 90.0</sub> | **59.3**<br><sub>68.0 · 54.0 · 56.0</sub> |
+| Blackout Search | **41.3**<br><sub>42.0 · 38.0 · 44.0</sub> | **70.0**<br><sub>66.0 · 70.0 · 74.0</sub> | **83.3**<br><sub>82.0 · 86.0 · 82.0</sub> | **44.0**<br><sub>42.0 · 50.0 · 40.0</sub> |
+| Locked Storage | **73.3**<br><sub>76.0 · 72.0 · 72.0</sub> | **78.7**<br><sub>82.0 · 84.0 · 70.0</sub> | **80.7**<br><sub>72.0 · 84.0 · 86.0</sub> | **70.7**<br><sub>74.0 · 66.0 · 72.0</sub> |
+| Puzzle Box | **42.7**<br><sub>44.0 · 38.0 · 46.0</sub> | **42.7**<br><sub>46.0 · 40.0 · 42.0</sub> | **61.3**<br><sub>66.0 · 54.0 · 64.0</sub> | **30.7**<br><sub>28.0 · 32.0 · 32.0</sub> |
+| Stamps | **2.7**<br><sub>4.0 · 2.0 · 2.0</sub> | **0.7**<br><sub>0.0 · 0.0 · 2.0</sub> | **1.3**<br><sub>2.0 · 2.0 · 0.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> |
+| Wobbly Stand | **85.3**<br><sub>82.0 · 86.0 · 88.0</sub> | **78.7**<br><sub>86.0 · 74.0 · 76.0</sub> | **94.0**<br><sub>92.0 · 92.0 · 98.0</sub> | **62.7**<br><sub>64.0 · 64.0 · 60.0</sub> |
+| **Overall** | **39.0**<br><sub>39.2 · 38.0 · 39.8</sub> | **51.4**<br><sub>50.6 · 51.8 · 51.8</sub> | **65.5**<br><sub>64.6 · 65.4 · 66.6</sub> | **38.9**<br><sub>41.4 · 36.8 · 38.6</sub> |
+
+#### Qwen3.8-27B (simulator)
+
+| Subtask | Base | Base (w/ belief) | RLVB |
+| --- | ---: | ---: | ---: |
+| Odd Parcel | **74.0**<br><sub>72.0 · 78.0 · 72.0</sub> | **72.0**<br><sub>70.0 · 78.0 · 68.0</sub> | **78.0**<br><sub>80.0 · 74.0 · 80.0</sub> |
+| Painted Cubes | **64.0**<br><sub>68.0 · 62.0 · 62.0</sub> | **69.3**<br><sub>70.0 · 70.0 · 68.0</sub> | **73.3**<br><sub>78.0 · 74.0 · 68.0</sub> |
+| Marked Mugs | **62.0**<br><sub>64.0 · 58.0 · 64.0</sub> | **62.7**<br><sub>64.0 · 62.0 · 62.0</sub> | **67.3**<br><sub>68.0 · 72.0 · 62.0</sub> |
+| Unfamiliar Containers | **97.3**<br><sub>96.0 · 96.0 · 100.0</sub> | **96.7**<br><sub>96.0 · 94.0 · 100.0</sub> | **99.3**<br><sub>98.0 · 100.0 · 100.0</sub> |
+| Search Room | **63.3**<br><sub>64.0 · 64.0 · 62.0</sub> | **59.3**<br><sub>66.0 · 54.0 · 58.0</sub> | **65.3**<br><sub>62.0 · 68.0 · 66.0</sub> |
+| Blackout Search | **65.3**<br><sub>70.0 · 58.0 · 68.0</sub> | **49.3**<br><sub>50.0 · 52.0 · 46.0</sub> | **60.0**<br><sub>60.0 · 54.0 · 66.0</sub> |
+| Locked Storage | **94.0**<br><sub>98.0 · 94.0 · 90.0</sub> | **88.0**<br><sub>88.0 · 90.0 · 86.0</sub> | **90.7**<br><sub>90.0 · 92.0 · 90.0</sub> |
+| Puzzle Box | **86.0**<br><sub>86.0 · 80.0 · 92.0</sub> | **93.3**<br><sub>90.0 · 96.0 · 94.0</sub> | **99.3**<br><sub>100.0 · 100.0 · 98.0</sub> |
+| Stamps | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **2.0**<br><sub>4.0 · 0.0 · 2.0</sub> | **2.7**<br><sub>0.0 · 4.0 · 4.0</sub> |
+| Wobbly Stand | **62.7**<br><sub>62.0 · 70.0 · 56.0</sub> | **66.0**<br><sub>66.0 · 68.0 · 64.0</sub> | **72.0**<br><sub>70.0 · 72.0 · 74.0</sub> |
+| **Overall** | **66.9**<br><sub>68.0 · 66.0 · 66.6</sub> | **65.9**<br><sub>66.4 · 66.4 · 64.8</sub> | **70.8**<br><sub>70.6 · 71.0 · 70.8</sub> |
+
+### Pro-Worlds
+
+#### Qwen3.5-4B (standard board)
+
+| Subtask | Base (w/ belief) | PPO (belief + action) | RLVB | DAgger, update 50 |
+| --- | ---: | ---: | ---: | ---: |
+| Face | **16.7**<br><sub>15.0 · 20.0 · 15.0</sub> | **15.0**<br><sub>5.0 · 20.0 · 20.0</sub> | **23.3**<br><sub>25.0 · 20.0 · 25.0</sub> | **16.7**<br><sub>15.0 · 15.0 · 20.0</sub> |
+| Fish | **33.3**<br><sub>30.0 · 45.0 · 25.0</sub> | **36.7**<br><sub>35.0 · 40.0 · 35.0</sub> | **58.3**<br><sub>65.0 · 50.0 · 60.0</sub> | **41.7**<br><sub>45.0 · 45.0 · 35.0</sub> |
+| Turtle | **38.3**<br><sub>40.0 · 40.0 · 35.0</sub> | **45.0**<br><sub>50.0 · 45.0 · 40.0</sub> | **63.3**<br><sub>55.0 · 75.0 · 60.0</sub> | **25.0**<br><sub>20.0 · 20.0 · 35.0</sub> |
+| Balloon | **36.7**<br><sub>30.0 · 50.0 · 30.0</sub> | **83.3**<br><sub>90.0 · 85.0 · 75.0</sub> | **85.0**<br><sub>80.0 · 85.0 · 90.0</sub> | **45.0**<br><sub>45.0 · 50.0 · 40.0</sub> |
+| Rocket | **25.0**<br><sub>20.0 · 25.0 · 30.0</sub> | **33.3**<br><sub>20.0 · 40.0 · 40.0</sub> | **30.0**<br><sub>30.0 · 30.0 · 30.0</sub> | **23.3**<br><sub>20.0 · 25.0 · 25.0</sub> |
+| Sailboat | **45.0**<br><sub>40.0 · 40.0 · 55.0</sub> | **58.3**<br><sub>70.0 · 50.0 · 55.0</sub> | **78.3**<br><sub>75.0 · 70.0 · 90.0</sub> | **41.7**<br><sub>40.0 · 40.0 · 45.0</sub> |
+| Barn | **38.3**<br><sub>45.0 · 45.0 · 25.0</sub> | **56.7**<br><sub>65.0 · 70.0 · 35.0</sub> | **86.7**<br><sub>85.0 · 85.0 · 90.0</sub> | **30.0**<br><sub>30.0 · 40.0 · 20.0</sub> |
+| Lantern | **15.0**<br><sub>20.0 · 15.0 · 10.0</sub> | **28.3**<br><sub>30.0 · 15.0 · 40.0</sub> | **51.7**<br><sub>50.0 · 60.0 · 45.0</sub> | **20.0**<br><sub>20.0 · 20.0 · 20.0</sub> |
+| **Seen (8 games)** | **31.0**<br><sub>30.0 · 35.0 · 28.1</sub> | **44.6**<br><sub>45.6 · 45.6 · 42.5</sub> | **59.6**<br><sub>58.1 · 59.4 · 61.3</sub> | **30.4**<br><sub>29.4 · 31.9 · 30.0</sub> |
+| Jigsaw | **10.0**<br><sub>10.0 · 10.0 · 10.0</sub> | **10.0**<br><sub>15.0 · 10.0 · 5.0</sub> | **35.0**<br><sub>20.0 · 50.0 · 35.0</sub> | **18.3**<br><sub>10.0 · 20.0 · 25.0</sub> |
+| Kaleidoscope | **20.0**<br><sub>30.0 · 20.0 · 10.0</sub> | **31.7**<br><sub>30.0 · 35.0 · 30.0</sub> | **31.7**<br><sub>25.0 · 35.0 · 35.0</sub> | **36.7**<br><sub>45.0 · 35.0 · 30.0</sub> |
+| Bird | **6.7**<br><sub>0.0 · 10.0 · 10.0</sub> | **16.7**<br><sub>20.0 · 10.0 · 20.0</sub> | **15.0**<br><sub>15.0 · 15.0 · 15.0</sub> | **13.3**<br><sub>20.0 · 5.0 · 15.0</sub> |
+| Recipe | **20.0**<br><sub>20.0 · 15.0 · 25.0</sub> | **23.3**<br><sub>25.0 · 20.0 · 25.0</sub> | **61.7**<br><sub>60.0 · 65.0 · 60.0</sub> | **28.3**<br><sub>35.0 · 25.0 · 25.0</sub> |
+| Bell | **31.7**<br><sub>30.0 · 35.0 · 30.0</sub> | **63.3**<br><sub>50.0 · 70.0 · 70.0</sub> | **80.0**<br><sub>65.0 · 85.0 · 90.0</sub> | **33.3**<br><sub>40.0 · 20.0 · 40.0</sub> |
+| Bee | **26.7**<br><sub>45.0 · 15.0 · 20.0</sub> | **50.0**<br><sub>60.0 · 45.0 · 45.0</sub> | **50.0**<br><sub>50.0 · 55.0 · 45.0</sub> | **31.7**<br><sub>20.0 · 35.0 · 40.0</sub> |
+| Candle | **28.3**<br><sub>25.0 · 25.0 · 35.0</sub> | **36.7**<br><sub>50.0 · 25.0 · 35.0</sub> | **60.0**<br><sub>70.0 · 60.0 · 50.0</sub> | **33.3**<br><sub>40.0 · 30.0 · 30.0</sub> |
+| **Unseen (7 games)** | **20.5**<br><sub>22.9 · 18.6 · 20.0</sub> | **33.1**<br><sub>35.7 · 30.7 · 32.9</sub> | **47.6**<br><sub>43.6 · 52.1 · 47.1</sub> | **27.9**<br><sub>30.0 · 24.3 · 29.3</sub> |
+| **Overall** | **26.1**<br><sub>26.7 · 27.3 · 24.3</sub> | **39.2**<br><sub>41.0 · 38.7 · 38.0</sub> | **54.0**<br><sub>51.3 · 56.0 · 54.7</sub> | **29.2**<br><sub>29.7 · 28.3 · 29.7</sub> |
+
+#### Qwen3-VL-4B-Thinking (standard board)
+
+| Subtask | Base (w/ belief) | PPO (belief + action) | RLVB | DAgger, update 50 |
+| --- | ---: | ---: | ---: | ---: |
+| Face | **16.7**<br><sub>30.0 · 15.0 · 5.0</sub> | **13.3**<br><sub>10.0 · 15.0 · 15.0</sub> | **18.3**<br><sub>20.0 · 20.0 · 15.0</sub> | **21.7**<br><sub>15.0 · 15.0 · 35.0</sub> |
+| Fish | **6.7**<br><sub>5.0 · 5.0 · 10.0</sub> | **5.0**<br><sub>0.0 · 0.0 · 15.0</sub> | **10.0**<br><sub>15.0 · 15.0 · 0.0</sub> | **18.3**<br><sub>10.0 · 30.0 · 15.0</sub> |
+| Turtle | **18.3**<br><sub>15.0 · 15.0 · 25.0</sub> | **18.3**<br><sub>35.0 · 10.0 · 10.0</sub> | **66.7**<br><sub>60.0 · 80.0 · 60.0</sub> | **46.7**<br><sub>40.0 · 55.0 · 45.0</sub> |
+| Balloon | **36.7**<br><sub>35.0 · 25.0 · 50.0</sub> | **13.3**<br><sub>15.0 · 20.0 · 5.0</sub> | **78.3**<br><sub>70.0 · 80.0 · 85.0</sub> | **40.0**<br><sub>50.0 · 40.0 · 30.0</sub> |
+| Rocket | **20.0**<br><sub>20.0 · 25.0 · 15.0</sub> | **15.0**<br><sub>20.0 · 5.0 · 20.0</sub> | **83.3**<br><sub>85.0 · 90.0 · 75.0</sub> | **30.0**<br><sub>30.0 · 25.0 · 35.0</sub> |
+| Sailboat | **26.7**<br><sub>15.0 · 45.0 · 20.0</sub> | **21.7**<br><sub>15.0 · 30.0 · 20.0</sub> | **78.3**<br><sub>75.0 · 80.0 · 80.0</sub> | **51.7**<br><sub>50.0 · 55.0 · 50.0</sub> |
+| Barn | **18.3**<br><sub>10.0 · 20.0 · 25.0</sub> | **15.0**<br><sub>15.0 · 15.0 · 15.0</sub> | **65.0**<br><sub>60.0 · 65.0 · 70.0</sub> | **50.0**<br><sub>65.0 · 50.0 · 35.0</sub> |
+| Lantern | **15.0**<br><sub>25.0 · 15.0 · 5.0</sub> | **11.7**<br><sub>15.0 · 15.0 · 5.0</sub> | **48.3**<br><sub>60.0 · 50.0 · 35.0</sub> | **25.0**<br><sub>15.0 · 25.0 · 35.0</sub> |
+| **Seen (8 games)** | **19.8**<br><sub>19.4 · 20.6 · 19.4</sub> | **14.2**<br><sub>15.6 · 13.8 · 13.1</sub> | **56.0**<br><sub>55.6 · 60.0 · 52.5</sub> | **35.4**<br><sub>34.4 · 36.9 · 35.0</sub> |
+| Jigsaw | **5.0**<br><sub>0.0 · 5.0 · 10.0</sub> | **6.7**<br><sub>5.0 · 10.0 · 5.0</sub> | **8.3**<br><sub>10.0 · 10.0 · 5.0</sub> | **15.0**<br><sub>15.0 · 15.0 · 15.0</sub> |
+| Kaleidoscope | **21.7**<br><sub>20.0 · 30.0 · 15.0</sub> | **23.3**<br><sub>25.0 · 25.0 · 20.0</sub> | **15.0**<br><sub>10.0 · 20.0 · 15.0</sub> | **18.3**<br><sub>20.0 · 15.0 · 20.0</sub> |
+| Bird | **16.7**<br><sub>10.0 · 15.0 · 25.0</sub> | **11.7**<br><sub>5.0 · 10.0 · 20.0</sub> | **10.0**<br><sub>5.0 · 10.0 · 15.0</sub> | **5.0**<br><sub>5.0 · 0.0 · 10.0</sub> |
+| Recipe | **11.7**<br><sub>5.0 · 15.0 · 15.0</sub> | **11.7**<br><sub>15.0 · 5.0 · 15.0</sub> | **20.0**<br><sub>30.0 · 20.0 · 10.0</sub> | **26.7**<br><sub>20.0 · 25.0 · 35.0</sub> |
+| Bell | **23.3**<br><sub>35.0 · 25.0 · 10.0</sub> | **18.3**<br><sub>20.0 · 20.0 · 15.0</sub> | **85.0**<br><sub>85.0 · 80.0 · 90.0</sub> | **41.7**<br><sub>45.0 · 40.0 · 40.0</sub> |
+| Bee | **21.7**<br><sub>35.0 · 20.0 · 10.0</sub> | **16.7**<br><sub>10.0 · 15.0 · 25.0</sub> | **40.0**<br><sub>50.0 · 40.0 · 30.0</sub> | **28.3**<br><sub>35.0 · 30.0 · 20.0</sub> |
+| Candle | **16.7**<br><sub>10.0 · 25.0 · 15.0</sub> | **8.3**<br><sub>0.0 · 10.0 · 15.0</sub> | **41.7**<br><sub>40.0 · 50.0 · 35.0</sub> | **23.3**<br><sub>15.0 · 30.0 · 25.0</sub> |
+| **Unseen (7 games)** | **16.7**<br><sub>16.4 · 19.3 · 14.3</sub> | **13.8**<br><sub>11.4 · 13.6 · 16.4</sub> | **31.4**<br><sub>32.9 · 32.9 · 28.6</sub> | **22.6**<br><sub>22.1 · 22.1 · 23.6</sub> |
+| **Overall** | **18.3**<br><sub>18.0 · 20.0 · 17.0</sub> | **14.0**<br><sub>13.7 · 13.7 · 14.7</sub> | **44.6**<br><sub>45.0 · 47.3 · 41.3</sub> | **29.4**<br><sub>28.7 · 30.0 · 29.7</sub> |
+
+#### Qwen3-VL-8B-Thinking (standard board)
+
+| Subtask | Base (w/ belief) | PPO (belief + action) | RLVB | DAgger, update 50 |
+| --- | ---: | ---: | ---: | ---: |
+| Face | **16.7**<br><sub>25.0 · 15.0 · 10.0</sub> | **10.0**<br><sub>15.0 · 10.0 · 5.0</sub> | **21.7**<br><sub>25.0 · 5.0 · 35.0</sub> | **18.3**<br><sub>20.0 · 25.0 · 10.0</sub> |
+| Fish | **10.0**<br><sub>15.0 · 5.0 · 10.0</sub> | **13.3**<br><sub>20.0 · 15.0 · 5.0</sub> | **10.0**<br><sub>10.0 · 5.0 · 15.0</sub> | **11.7**<br><sub>15.0 · 5.0 · 15.0</sub> |
+| Turtle | **28.3**<br><sub>30.0 · 35.0 · 20.0</sub> | **16.7**<br><sub>15.0 · 20.0 · 15.0</sub> | **71.7**<br><sub>75.0 · 70.0 · 70.0</sub> | **51.7**<br><sub>50.0 · 55.0 · 50.0</sub> |
+| Balloon | **20.0**<br><sub>10.0 · 20.0 · 30.0</sub> | **15.0**<br><sub>5.0 · 15.0 · 25.0</sub> | **81.7**<br><sub>85.0 · 75.0 · 85.0</sub> | **36.7**<br><sub>45.0 · 30.0 · 35.0</sub> |
+| Rocket | **21.7**<br><sub>20.0 · 20.0 · 25.0</sub> | **16.7**<br><sub>25.0 · 15.0 · 10.0</sub> | **78.3**<br><sub>85.0 · 75.0 · 75.0</sub> | **30.0**<br><sub>40.0 · 25.0 · 25.0</sub> |
+| Sailboat | **23.3**<br><sub>25.0 · 25.0 · 20.0</sub> | **6.7**<br><sub>0.0 · 10.0 · 10.0</sub> | **71.7**<br><sub>75.0 · 75.0 · 65.0</sub> | **46.7**<br><sub>55.0 · 45.0 · 40.0</sub> |
+| Barn | **16.7**<br><sub>15.0 · 15.0 · 20.0</sub> | **10.0**<br><sub>10.0 · 15.0 · 5.0</sub> | **60.0**<br><sub>60.0 · 60.0 · 60.0</sub> | **50.0**<br><sub>40.0 · 65.0 · 45.0</sub> |
+| Lantern | **21.7**<br><sub>15.0 · 35.0 · 15.0</sub> | **23.3**<br><sub>25.0 · 5.0 · 40.0</sub> | **53.3**<br><sub>55.0 · 60.0 · 45.0</sub> | **35.0**<br><sub>15.0 · 45.0 · 45.0</sub> |
+| **Seen (8 games)** | **19.8**<br><sub>19.4 · 21.3 · 18.8</sub> | **14.0**<br><sub>14.4 · 13.1 · 14.4</sub> | **56.0**<br><sub>58.8 · 53.1 · 56.3</sub> | **35.0**<br><sub>35.0 · 36.9 · 33.1</sub> |
+| Jigsaw | **8.3**<br><sub>10.0 · 10.0 · 5.0</sub> | **8.3**<br><sub>5.0 · 15.0 · 5.0</sub> | **31.7**<br><sub>35.0 · 35.0 · 25.0</sub> | **11.7**<br><sub>20.0 · 5.0 · 10.0</sub> |
+| Kaleidoscope | **8.3**<br><sub>10.0 · 0.0 · 15.0</sub> | **23.3**<br><sub>25.0 · 15.0 · 30.0</sub> | **38.3**<br><sub>45.0 · 20.0 · 50.0</sub> | **23.3**<br><sub>20.0 · 20.0 · 30.0</sub> |
+| Bird | **8.3**<br><sub>5.0 · 5.0 · 15.0</sub> | **3.3**<br><sub>5.0 · 0.0 · 5.0</sub> | **10.0**<br><sub>15.0 · 5.0 · 10.0</sub> | **3.3**<br><sub>0.0 · 10.0 · 0.0</sub> |
+| Recipe | **11.7**<br><sub>15.0 · 15.0 · 5.0</sub> | **10.0**<br><sub>10.0 · 5.0 · 15.0</sub> | **23.3**<br><sub>30.0 · 25.0 · 15.0</sub> | **26.7**<br><sub>30.0 · 25.0 · 25.0</sub> |
+| Bell | **20.0**<br><sub>10.0 · 20.0 · 30.0</sub> | **23.3**<br><sub>40.0 · 20.0 · 10.0</sub> | **90.0**<br><sub>90.0 · 90.0 · 90.0</sub> | **53.3**<br><sub>70.0 · 40.0 · 50.0</sub> |
+| Bee | **26.7**<br><sub>15.0 · 30.0 · 35.0</sub> | **18.3**<br><sub>25.0 · 5.0 · 25.0</sub> | **73.3**<br><sub>75.0 · 70.0 · 75.0</sub> | **43.3**<br><sub>55.0 · 35.0 · 40.0</sub> |
+| Candle | **23.3**<br><sub>35.0 · 20.0 · 15.0</sub> | **21.7**<br><sub>25.0 · 20.0 · 20.0</sub> | **81.7**<br><sub>85.0 · 80.0 · 80.0</sub> | **43.3**<br><sub>30.0 · 50.0 · 50.0</sub> |
+| **Unseen (7 games)** | **15.2**<br><sub>14.3 · 14.3 · 17.1</sub> | **15.5**<br><sub>19.3 · 11.4 · 15.7</sub> | **49.8**<br><sub>53.6 · 46.4 · 49.3</sub> | **29.3**<br><sub>32.1 · 26.4 · 29.3</sub> |
+| **Overall** | **17.7**<br><sub>17.0 · 18.0 · 18.0</sub> | **14.7**<br><sub>16.7 · 12.3 · 15.0</sub> | **53.1**<br><sub>56.3 · 50.0 · 53.0</sub> | **32.3**<br><sub>33.7 · 32.0 · 31.3</sub> |
+
+#### Qwen3.8-27B (standard board)
+
+| Subtask | Base | Base (w/ belief) | RLVB |
+| --- | ---: | ---: | ---: |
+| Face | **48.3**<br><sub>40.0 · 60.0 · 45.0</sub> | **60.0**<br><sub>65.0 · 60.0 · 55.0</sub> | **70.0**<br><sub>70.0 · 75.0 · 65.0</sub> |
+| Fish | **66.7**<br><sub>60.0 · 75.0 · 65.0</sub> | **75.0**<br><sub>70.0 · 90.0 · 65.0</sub> | **88.3**<br><sub>90.0 · 90.0 · 85.0</sub> |
+| Turtle | **78.3**<br><sub>75.0 · 90.0 · 70.0</sub> | **95.0**<br><sub>95.0 · 90.0 · 100.0</sub> | **98.3**<br><sub>100.0 · 100.0 · 95.0</sub> |
+| Balloon | **71.7**<br><sub>80.0 · 75.0 · 60.0</sub> | **91.7**<br><sub>90.0 · 95.0 · 90.0</sub> | **100.0**<br><sub>100.0 · 100.0 · 100.0</sub> |
+| Rocket | **58.3**<br><sub>65.0 · 55.0 · 55.0</sub> | **73.3**<br><sub>80.0 · 60.0 · 80.0</sub> | **88.3**<br><sub>95.0 · 90.0 · 80.0</sub> |
+| Sailboat | **90.0**<br><sub>95.0 · 90.0 · 85.0</sub> | **93.3**<br><sub>90.0 · 95.0 · 95.0</sub> | **100.0**<br><sub>100.0 · 100.0 · 100.0</sub> |
+| Barn | **76.7**<br><sub>80.0 · 75.0 · 75.0</sub> | **95.0**<br><sub>90.0 · 95.0 · 100.0</sub> | **100.0**<br><sub>100.0 · 100.0 · 100.0</sub> |
+| Lantern | **60.0**<br><sub>45.0 · 75.0 · 60.0</sub> | **66.7**<br><sub>70.0 · 45.0 · 85.0</sub> | **70.0**<br><sub>80.0 · 65.0 · 65.0</sub> |
+| **Seen (8 games)** | **68.8**<br><sub>67.5 · 74.4 · 64.4</sub> | **81.3**<br><sub>81.3 · 78.8 · 83.8</sub> | **89.4**<br><sub>91.9 · 90.0 · 86.3</sub> |
+| Jigsaw | **63.3**<br><sub>60.0 · 65.0 · 65.0</sub> | **56.7**<br><sub>50.0 · 65.0 · 55.0</sub> | **61.7**<br><sub>65.0 · 50.0 · 70.0</sub> |
+| Kaleidoscope | **51.7**<br><sub>40.0 · 80.0 · 35.0</sub> | **55.0**<br><sub>50.0 · 60.0 · 55.0</sub> | **55.0**<br><sub>65.0 · 40.0 · 60.0</sub> |
+| Bird | **73.3**<br><sub>85.0 · 70.0 · 65.0</sub> | **85.0**<br><sub>70.0 · 90.0 · 95.0</sub> | **96.7**<br><sub>95.0 · 100.0 · 95.0</sub> |
+| Recipe | **80.0**<br><sub>90.0 · 80.0 · 70.0</sub> | **83.3**<br><sub>85.0 · 70.0 · 95.0</sub> | **90.0**<br><sub>85.0 · 90.0 · 95.0</sub> |
+| Bell | **86.7**<br><sub>80.0 · 100.0 · 80.0</sub> | **96.7**<br><sub>95.0 · 100.0 · 95.0</sub> | **100.0**<br><sub>100.0 · 100.0 · 100.0</sub> |
+| Bee | **45.0**<br><sub>45.0 · 40.0 · 50.0</sub> | **80.0**<br><sub>80.0 · 75.0 · 85.0</sub> | **71.7**<br><sub>75.0 · 75.0 · 65.0</sub> |
+| Candle | **55.0**<br><sub>60.0 · 50.0 · 55.0</sub> | **80.0**<br><sub>80.0 · 70.0 · 90.0</sub> | **95.0**<br><sub>95.0 · 90.0 · 100.0</sub> |
+| **Unseen (7 games)** | **65.0**<br><sub>65.7 · 69.3 · 60.0</sub> | **76.7**<br><sub>72.9 · 75.7 · 81.4</sub> | **81.4**<br><sub>82.9 · 77.9 · 83.6</sub> |
+| **Overall** | **67.0**<br><sub>66.7 · 72.0 · 62.3</sub> | **79.1**<br><sub>77.3 · 77.3 · 82.7</sub> | **85.7**<br><sub>87.7 · 84.3 · 85.0</sub> |
+
+### HiddenGames
+
+#### Qwen3.5-4B
+
+| Subtask | Base (w/ belief) | PPO (belief + action) | RLVB | DAgger, update 50 |
+| --- | ---: | ---: | ---: | ---: |
+| minesweeper_easy | **2.0**<br><sub>0.0 · 3.0 · 3.0</sub> | **5.3**<br><sub>5.0 · 5.0 · 6.0</sub> | **1.3**<br><sub>0.0 · 2.0 · 2.0</sub> | **1.7**<br><sub>3.0 · 1.0 · 1.0</sub> |
+| minigrid_keycorridor | **35.3**<br><sub>37.0 · 34.0 · 35.0</sub> | **32.7**<br><sub>27.0 · 28.0 · 43.0</sub> | **9.3**<br><sub>10.0 · 8.0 · 10.0</sub> | **32.0**<br><sub>32.0 · 38.0 · 26.0</sub> |
+| frozenlake_hidden_goal | **51.6**<br><sub>50.0 · 53.9 · 50.8</sub> | **50.8**<br><sub>45.3 · 55.5 · 51.6</sub> | **59.1**<br><sub>60.2 · 59.4 · 57.8</sub> | **47.9**<br><sub>47.7 · 52.3 · 43.8</sub> |
+| sokoban_hidden_target | **45.6**<br><sub>47.7 · 43.0 · 46.1</sub> | **51.6**<br><sub>46.9 · 53.9 · 53.9</sub> | **45.8**<br><sub>46.9 · 46.9 · 43.8</sub> | **50.3**<br><sub>59.4 · 50.8 · 40.6</sub> |
+| tabletop_lamps | **75.7**<br><sub>78.0 · 74.0 · 75.0</sub> | **82.3**<br><sub>79.0 · 81.0 · 87.0</sub> | **92.0**<br><sub>92.0 · 95.0 · 89.0</sub> | **80.3**<br><sub>79.0 · 80.0 · 82.0</sub> |
+| tabletop_cups | **57.0**<br><sub>56.0 · 58.0 · 57.0</sub> | **64.0**<br><sub>67.0 · 67.0 · 58.0</sub> | **88.7**<br><sub>89.0 · 89.0 · 88.0</sub> | **65.3**<br><sub>66.0 · 66.0 · 64.0</sub> |
+| tabletop_blocks | **36.0**<br><sub>34.0 · 38.0 · 36.0</sub> | **34.3**<br><sub>39.0 · 29.0 · 35.0</sub> | **57.3**<br><sub>62.0 · 54.0 · 56.0</sub> | **43.7**<br><sub>48.0 · 47.0 · 36.0</sub> |
+| **Overall** | **43.7**<br><sub>43.7 · 43.8 · 43.7</sub> | **46.3**<br><sub>44.3 · 46.3 · 48.1</sub> | **50.7**<br><sub>51.6 · 50.8 · 49.6</sub> | **46.1**<br><sub>48.3 · 48.1 · 41.9</sub> |
+
+#### Qwen3-VL-4B-Thinking
+
+| Subtask | Base (w/ belief) | PPO (belief + action) | RLVB | DAgger, update 50 |
+| --- | ---: | ---: | ---: | ---: |
+| minesweeper_easy | **2.7**<br><sub>3.0 · 1.0 · 4.0</sub> | **1.7**<br><sub>4.0 · 1.0 · 0.0</sub> | **6.3**<br><sub>5.0 · 8.0 · 6.0</sub> | **1.7**<br><sub>0.0 · 1.0 · 4.0</sub> |
+| minigrid_keycorridor | **32.7**<br><sub>35.0 · 29.0 · 34.0</sub> | **28.7**<br><sub>29.0 · 28.0 · 29.0</sub> | **37.0**<br><sub>36.0 · 41.0 · 34.0</sub> | **28.3**<br><sub>27.0 · 28.0 · 30.0</sub> |
+| frozenlake_hidden_goal | **46.9**<br><sub>48.4 · 44.5 · 47.7</sub> | **45.3**<br><sub>48.4 · 45.3 · 42.2</sub> | **48.2**<br><sub>48.4 · 45.3 · 50.8</sub> | **33.6**<br><sub>33.6 · 31.3 · 35.9</sub> |
+| sokoban_hidden_target | **39.3**<br><sub>43.8 · 36.7 · 37.5</sub> | **40.6**<br><sub>43.0 · 41.4 · 37.5</sub> | **40.6**<br><sub>39.1 · 40.6 · 42.2</sub> | **37.5**<br><sub>33.6 · 40.6 · 38.3</sub> |
+| tabletop_lamps | **1.7**<br><sub>1.0 · 1.0 · 3.0</sub> | **4.7**<br><sub>5.0 · 5.0 · 4.0</sub> | **47.0**<br><sub>49.0 · 47.0 · 45.0</sub> | **43.0**<br><sub>43.0 · 41.0 · 45.0</sub> |
+| tabletop_cups | **26.3**<br><sub>31.0 · 23.0 · 25.0</sub> | **28.3**<br><sub>26.0 · 30.0 · 29.0</sub> | **69.0**<br><sub>69.0 · 70.0 · 68.0</sub> | **75.0**<br><sub>75.0 · 79.0 · 71.0</sub> |
+| tabletop_blocks | **31.3**<br><sub>29.0 · 35.0 · 30.0</sub> | **32.7**<br><sub>33.0 · 34.0 · 31.0</sub> | **28.7**<br><sub>34.0 · 20.0 · 32.0</sub> | **33.0**<br><sub>37.0 · 32.0 · 30.0</sub> |
+| **Overall** | **27.1**<br><sub>28.7 · 25.5 · 27.1</sub> | **27.2**<br><sub>28.3 · 27.6 · 25.8</sub> | **39.9**<br><sub>40.3 · 39.2 · 40.2</sub> | **36.0**<br><sub>35.4 · 36.1 · 36.4</sub> |
+
+#### Qwen3-VL-8B-Thinking
+
+| Subtask | Base (w/ belief) | PPO (belief + action) | RLVB | DAgger, update 50 |
+| --- | ---: | ---: | ---: | ---: |
+| minesweeper_easy | **1.0**<br><sub>1.0 · 1.0 · 1.0</sub> | **0.7**<br><sub>0.0 · 1.0 · 1.0</sub> | **1.0**<br><sub>1.0 · 1.0 · 1.0</sub> | **1.7**<br><sub>3.0 · 2.0 · 0.0</sub> |
+| minigrid_keycorridor | **30.0**<br><sub>32.0 · 31.0 · 27.0</sub> | **34.7**<br><sub>32.0 · 40.0 · 32.0</sub> | **28.7**<br><sub>30.0 · 22.0 · 34.0</sub> | **34.0**<br><sub>32.0 · 35.0 · 35.0</sub> |
+| frozenlake_hidden_goal | **45.1**<br><sub>43.0 · 49.2 · 43.0</sub> | **39.8**<br><sub>38.3 · 42.2 · 39.1</sub> | **43.8**<br><sub>46.1 · 41.4 · 43.8</sub> | **33.6**<br><sub>33.6 · 33.6 · 33.6</sub> |
+| sokoban_hidden_target | **40.6**<br><sub>38.3 · 45.3 · 38.3</sub> | **42.4**<br><sub>43.8 · 43.0 · 40.6</sub> | **39.6**<br><sub>42.2 · 38.3 · 38.3</sub> | **44.8**<br><sub>42.2 · 44.5 · 47.7</sub> |
+| tabletop_lamps | **1.3**<br><sub>0.0 · 0.0 · 4.0</sub> | **4.3**<br><sub>5.0 · 3.0 · 5.0</sub> | **38.3**<br><sub>40.0 · 41.0 · 34.0</sub> | **25.7**<br><sub>31.0 · 26.0 · 20.0</sub> |
+| tabletop_cups | **39.3**<br><sub>38.0 · 39.0 · 41.0</sub> | **58.7**<br><sub>60.0 · 54.0 · 62.0</sub> | **60.7**<br><sub>62.0 · 65.0 · 55.0</sub> | **63.0**<br><sub>65.0 · 65.0 · 59.0</sub> |
+| tabletop_blocks | **26.3**<br><sub>24.0 · 27.0 · 28.0</sub> | **30.3**<br><sub>36.0 · 27.0 · 28.0</sub> | **27.0**<br><sub>30.0 · 27.0 · 24.0</sub> | **34.0**<br><sub>31.0 · 40.0 · 31.0</sub> |
+| **Overall** | **27.5**<br><sub>26.3 · 29.0 · 27.1</sub> | **31.0**<br><sub>31.5 · 31.0 · 30.4</sub> | **34.7**<br><sub>36.5 · 34.1 · 33.5</sub> | **34.2**<br><sub>34.3 · 35.4 · 32.9</sub> |
+
+#### Qwen3.8-27B
+
+| Subtask | Base | Base (w/ belief) | RLVB |
+| --- | ---: | ---: | ---: |
+| minesweeper_easy | **47.3**<br><sub>52.0 · 42.0 · 48.0</sub> | **52.3**<br><sub>55.0 · 56.0 · 46.0</sub> | **62.0**<br><sub>59.0 · 60.0 · 67.0</sub> |
+| minigrid_keycorridor | **30.7**<br><sub>32.0 · 32.0 · 28.0</sub> | **29.3**<br><sub>32.0 · 26.0 · 30.0</sub> | **28.0**<br><sub>34.0 · 29.0 · 21.0</sub> |
+| frozenlake_hidden_goal | **87.0**<br><sub>86.7 · 84.4 · 89.8</sub> | **84.6**<br><sub>86.7 · 84.4 · 82.8</sub> | **89.1**<br><sub>85.9 · 87.5 · 93.8</sub> |
+| sokoban_hidden_target | **73.2**<br><sub>66.4 · 74.2 · 78.9</sub> | **73.2**<br><sub>71.1 · 77.3 · 71.1</sub> | **75.0**<br><sub>70.3 · 85.9 · 68.8</sub> |
+| tabletop_lamps | **99.7**<br><sub>100.0 · 100.0 · 99.0</sub> | **100.0**<br><sub>100.0 · 100.0 · 100.0</sub> | **100.0**<br><sub>100.0 · 100.0 · 100.0</sub> |
+| tabletop_cups | **86.3**<br><sub>85.0 · 90.0 · 84.0</sub> | **84.0**<br><sub>86.0 · 83.0 · 83.0</sub> | **88.7**<br><sub>87.0 · 89.0 · 90.0</sub> |
+| tabletop_blocks | **75.3**<br><sub>75.0 · 73.0 · 78.0</sub> | **76.3**<br><sub>80.0 · 76.0 · 73.0</sub> | **79.0**<br><sub>79.0 · 81.0 · 77.0</sub> |
+| **Overall** | **72.0**<br><sub>71.4 · 71.4 · 73.1</sub> | **72.0**<br><sub>73.4 · 72.5 · 70.0</sub> | **75.1**<br><sub>73.9 · 76.9 · 74.5</sub> |
+
+## Standard budgets
+
+The 4B and 8B models use each task’s original move limit. For Qwen3.5-4B, RLVB uses update 25 here and update 50 in the 150-move tables above.
+
+<details>
+<summary>RoboQuest · text</summary>
+
+### Qwen3.5-4B
+
+| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Odd Parcel | **22.7**<br><sub>22.0 · 24.0 · 22.0</sub> | **24.0**<br><sub>22.0 · 20.0 · 30.0</sub> | **18.0**<br><sub>30.0 · 14.0 · 10.0</sub> | **8.0**<br><sub>8.0 · 8.0 · 8.0</sub> | **22.7**<br><sub>20.0 · 22.0 · 26.0</sub> | **44.0**<br><sub>44.0 · 40.0 · 48.0</sub> | **28.7**<br><sub>22.0 · 30.0 · 34.0</sub> | **39.3**<br><sub>38.0 · 36.0 · 44.0</sub> |
+| Painted Cubes | **10.7**<br><sub>8.0 · 16.0 · 8.0</sub> | **18.7**<br><sub>22.0 · 14.0 · 20.0</sub> | **12.7**<br><sub>14.0 · 10.0 · 14.0</sub> | **2.0**<br><sub>2.0 · 0.0 · 4.0</sub> | **12.0**<br><sub>10.0 · 12.0 · 14.0</sub> | **42.0**<br><sub>34.0 · 48.0 · 44.0</sub> | **30.0**<br><sub>28.0 · 30.0 · 32.0</sub> | **38.0**<br><sub>42.0 · 30.0 · 42.0</sub> |
+| Marked Mugs | **33.3**<br><sub>26.0 · 38.0 · 36.0</sub> | **36.0**<br><sub>34.0 · 34.0 · 40.0</sub> | **37.3**<br><sub>38.0 · 36.0 · 38.0</sub> | **25.3**<br><sub>22.0 · 30.0 · 24.0</sub> | **34.7**<br><sub>36.0 · 30.0 · 38.0</sub> | **58.7**<br><sub>54.0 · 64.0 · 58.0</sub> | **41.3**<br><sub>36.0 · 44.0 · 44.0</sub> | **47.3**<br><sub>48.0 · 48.0 · 46.0</sub> |
+| Unfamiliar Containers | **10.0**<br><sub>10.0 · 10.0 · 10.0</sub> | **9.3**<br><sub>12.0 · 2.0 · 14.0</sub> | **5.3**<br><sub>10.0 · 4.0 · 2.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **4.7**<br><sub>8.0 · 2.0 · 4.0</sub> | **16.7**<br><sub>10.0 · 16.0 · 24.0</sub> | **10.0**<br><sub>8.0 · 14.0 · 8.0</sub> | **28.7**<br><sub>26.0 · 30.0 · 30.0</sub> |
+| Search Room | **60.0**<br><sub>58.0 · 68.0 · 54.0</sub> | **64.7**<br><sub>62.0 · 62.0 · 70.0</sub> | **70.7**<br><sub>68.0 · 72.0 · 72.0</sub> | **4.0**<br><sub>4.0 · 4.0 · 4.0</sub> | **62.0**<br><sub>62.0 · 56.0 · 68.0</sub> | **94.7**<br><sub>96.0 · 96.0 · 92.0</sub> | **73.3**<br><sub>72.0 · 72.0 · 76.0</sub> | **80.7**<br><sub>84.0 · 80.0 · 78.0</sub> |
+| Blackout Search | **55.3**<br><sub>46.0 · 56.0 · 64.0</sub> | **54.0**<br><sub>48.0 · 58.0 · 56.0</sub> | **54.7**<br><sub>48.0 · 56.0 · 60.0</sub> | **2.0**<br><sub>2.0 · 2.0 · 2.0</sub> | **47.3**<br><sub>48.0 · 54.0 · 40.0</sub> | **91.3**<br><sub>94.0 · 90.0 · 90.0</sub> | **64.7**<br><sub>68.0 · 66.0 · 60.0</sub> | **78.0**<br><sub>74.0 · 82.0 · 78.0</sub> |
+| Locked Storage | **70.7**<br><sub>72.0 · 70.0 · 70.0</sub> | **66.7**<br><sub>66.0 · 72.0 · 62.0</sub> | **61.3**<br><sub>70.0 · 50.0 · 64.0</sub> | **14.7**<br><sub>14.0 · 12.0 · 18.0</sub> | **62.0**<br><sub>62.0 · 62.0 · 62.0</sub> | **75.3**<br><sub>72.0 · 82.0 · 72.0</sub> | **74.0**<br><sub>78.0 · 70.0 · 74.0</sub> | **81.3**<br><sub>78.0 · 76.0 · 90.0</sub> |
+| Puzzle Box | **42.7**<br><sub>50.0 · 36.0 · 42.0</sub> | **38.7**<br><sub>44.0 · 34.0 · 38.0</sub> | **32.7**<br><sub>34.0 · 32.0 · 32.0</sub> | **6.0**<br><sub>10.0 · 6.0 · 2.0</sub> | **31.3**<br><sub>28.0 · 34.0 · 32.0</sub> | **43.3**<br><sub>44.0 · 40.0 · 46.0</sub> | **42.0**<br><sub>36.0 · 46.0 · 44.0</sub> | **41.3**<br><sub>34.0 · 46.0 · 44.0</sub> |
+| Stamps | **4.0**<br><sub>2.0 · 6.0 · 4.0</sub> | **6.0**<br><sub>4.0 · 6.0 · 8.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **8.0**<br><sub>6.0 · 10.0 · 8.0</sub> | **6.7**<br><sub>10.0 · 4.0 · 6.0</sub> | **6.7**<br><sub>6.0 · 8.0 · 6.0</sub> |
+| Wobbly Stand | **96.0**<br><sub>96.0 · 98.0 · 94.0</sub> | **94.7**<br><sub>96.0 · 92.0 · 96.0</sub> | **90.7**<br><sub>90.0 · 90.0 · 92.0</sub> | **64.0**<br><sub>66.0 · 54.0 · 72.0</sub> | **92.7**<br><sub>96.0 · 90.0 · 92.0</sub> | **96.7**<br><sub>100.0 · 98.0 · 92.0</sub> | **98.0**<br><sub>100.0 · 98.0 · 96.0</sub> | **98.7**<br><sub>96.0 · 100.0 · 100.0</sub> |
+| **Overall** | **40.5**<br><sub>39.0 · 42.2 · 40.4</sub> | **41.3**<br><sub>41.0 · 39.4 · 43.4</sub> | **38.3**<br><sub>40.2 · 36.4 · 38.4</sub> | **12.6**<br><sub>12.8 · 11.6 · 13.4</sub> | **36.9**<br><sub>37.0 · 36.2 · 37.6</sub> | **57.1**<br><sub>55.4 · 58.4 · 57.4</sub> | **46.9**<br><sub>45.8 · 47.4 · 47.4</sub> | **54.0**<br><sub>52.6 · 53.6 · 55.8</sub> |
+
+### Qwen3-VL-4B-Thinking
+
+| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Odd Parcel | **13.3**<br><sub>12.0 · 10.0 · 18.0</sub> | **22.7**<br><sub>22.0 · 26.0 · 20.0</sub> | **30.0**<br><sub>28.0 · 32.0 · 30.0</sub> | **2.7**<br><sub>4.0 · 0.0 · 4.0</sub> | **8.0**<br><sub>12.0 · 6.0 · 6.0</sub> | **15.3**<br><sub>10.0 · 14.0 · 22.0</sub> | **36.7**<br><sub>44.0 · 26.0 · 40.0</sub> | **72.7**<br><sub>66.0 · 80.0 · 72.0</sub> |
+| Painted Cubes | **3.3**<br><sub>4.0 · 0.0 · 6.0</sub> | **3.3**<br><sub>0.0 · 4.0 · 6.0</sub> | **8.0**<br><sub>6.0 · 12.0 · 6.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **2.7**<br><sub>2.0 · 4.0 · 2.0</sub> | **10.0**<br><sub>10.0 · 8.0 · 12.0</sub> | **11.3**<br><sub>14.0 · 8.0 · 12.0</sub> | **45.3**<br><sub>48.0 · 44.0 · 44.0</sub> |
+| Marked Mugs | **19.3**<br><sub>20.0 · 18.0 · 20.0</sub> | **25.3**<br><sub>22.0 · 26.0 · 28.0</sub> | **38.0**<br><sub>40.0 · 36.0 · 38.0</sub> | **4.0**<br><sub>6.0 · 2.0 · 4.0</sub> | **16.7**<br><sub>16.0 · 20.0 · 14.0</sub> | **8.7**<br><sub>10.0 · 6.0 · 10.0</sub> | **41.3**<br><sub>44.0 · 40.0 · 40.0</sub> | **53.3**<br><sub>54.0 · 52.0 · 54.0</sub> |
+| Unfamiliar Containers | **0.7**<br><sub>0.0 · 0.0 · 2.0</sub> | **0.7**<br><sub>2.0 · 0.0 · 0.0</sub> | **2.0**<br><sub>4.0 · 0.0 · 2.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **1.3**<br><sub>0.0 · 2.0 · 2.0</sub> | **4.7**<br><sub>8.0 · 4.0 · 2.0</sub> | **40.0**<br><sub>40.0 · 40.0 · 40.0</sub> |
+| Search Room | **34.0**<br><sub>30.0 · 30.0 · 42.0</sub> | **56.0**<br><sub>58.0 · 54.0 · 56.0</sub> | **54.0**<br><sub>60.0 · 52.0 · 50.0</sub> | **14.0**<br><sub>14.0 · 18.0 · 10.0</sub> | **25.3**<br><sub>26.0 · 24.0 · 26.0</sub> | **75.3**<br><sub>78.0 · 82.0 · 66.0</sub> | **72.7**<br><sub>80.0 · 68.0 · 70.0</sub> | **89.3**<br><sub>86.0 · 96.0 · 86.0</sub> |
+| Blackout Search | **12.0**<br><sub>10.0 · 12.0 · 14.0</sub> | **25.3**<br><sub>26.0 · 18.0 · 32.0</sub> | **29.3**<br><sub>32.0 · 26.0 · 30.0</sub> | **1.3**<br><sub>0.0 · 4.0 · 0.0</sub> | **5.3**<br><sub>12.0 · 2.0 · 2.0</sub> | **64.7**<br><sub>66.0 · 64.0 · 64.0</sub> | **54.0**<br><sub>58.0 · 50.0 · 54.0</sub> | **82.7**<br><sub>86.0 · 80.0 · 82.0</sub> |
+| Locked Storage | **64.7**<br><sub>70.0 · 68.0 · 56.0</sub> | **66.0**<br><sub>62.0 · 66.0 · 70.0</sub> | **72.0**<br><sub>66.0 · 78.0 · 72.0</sub> | **54.0**<br><sub>58.0 · 48.0 · 56.0</sub> | **68.0**<br><sub>72.0 · 70.0 · 62.0</sub> | **81.3**<br><sub>80.0 · 84.0 · 80.0</sub> | **81.3**<br><sub>84.0 · 78.0 · 82.0</sub> | **83.3**<br><sub>82.0 · 90.0 · 78.0</sub> |
+| Puzzle Box | **32.7**<br><sub>36.0 · 30.0 · 32.0</sub> | **38.7**<br><sub>42.0 · 34.0 · 40.0</sub> | **17.3**<br><sub>20.0 · 20.0 · 12.0</sub> | **33.3**<br><sub>32.0 · 26.0 · 42.0</sub> | **11.3**<br><sub>8.0 · 10.0 · 16.0</sub> | **33.3**<br><sub>40.0 · 30.0 · 30.0</sub> | **24.7**<br><sub>24.0 · 24.0 · 26.0</sub> | **43.3**<br><sub>40.0 · 44.0 · 46.0</sub> |
+| Stamps | **0.7**<br><sub>2.0 · 0.0 · 0.0</sub> | **0.7**<br><sub>0.0 · 0.0 · 2.0</sub> | **0.7**<br><sub>2.0 · 0.0 · 0.0</sub> | **0.7**<br><sub>0.0 · 2.0 · 0.0</sub> | **0.7**<br><sub>2.0 · 0.0 · 0.0</sub> | **1.3**<br><sub>0.0 · 0.0 · 4.0</sub> | **0.7**<br><sub>0.0 · 2.0 · 0.0</sub> | **2.0**<br><sub>2.0 · 4.0 · 0.0</sub> |
+| Wobbly Stand | **98.0**<br><sub>100.0 · 96.0 · 98.0</sub> | **98.0**<br><sub>100.0 · 98.0 · 96.0</sub> | **94.0**<br><sub>94.0 · 94.0 · 94.0</sub> | **98.7**<br><sub>98.0 · 98.0 · 100.0</sub> | **90.0**<br><sub>88.0 · 88.0 · 94.0</sub> | **96.0**<br><sub>96.0 · 96.0 · 96.0</sub> | **98.7**<br><sub>100.0 · 98.0 · 98.0</sub> | **100.0**<br><sub>100.0 · 100.0 · 100.0</sub> |
+| **Overall** | **27.9**<br><sub>28.4 · 26.4 · 28.8</sub> | **33.7**<br><sub>33.4 · 32.6 · 35.0</sub> | **34.5**<br><sub>35.2 · 35.0 · 33.4</sub> | **20.9**<br><sub>21.2 · 19.8 · 21.6</sub> | **22.8**<br><sub>23.8 · 22.4 · 22.2</sub> | **38.7**<br><sub>39.0 · 38.6 · 38.6</sub> | **42.6**<br><sub>45.6 · 39.8 · 42.4</sub> | **61.2**<br><sub>60.4 · 63.0 · 60.2</sub> |
+
+### Qwen3-VL-8B-Thinking
+
+| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Odd Parcel | **38.7**<br><sub>42.0 · 38.0 · 36.0</sub> | **43.3**<br><sub>40.0 · 40.0 · 50.0</sub> | **38.7**<br><sub>34.0 · 44.0 · 38.0</sub> | **39.3**<br><sub>36.0 · 38.0 · 44.0</sub> | **34.7**<br><sub>32.0 · 38.0 · 34.0</sub> | **46.0**<br><sub>42.0 · 48.0 · 48.0</sub> | **46.7**<br><sub>44.0 · 52.0 · 44.0</sub> | **70.0**<br><sub>64.0 · 70.0 · 76.0</sub> |
+| Painted Cubes | **10.0**<br><sub>12.0 · 8.0 · 10.0</sub> | **14.0**<br><sub>12.0 · 14.0 · 16.0</sub> | **17.3**<br><sub>16.0 · 18.0 · 18.0</sub> | **14.0**<br><sub>14.0 · 14.0 · 14.0</sub> | **13.3**<br><sub>14.0 · 14.0 · 12.0</sub> | **30.7**<br><sub>38.0 · 26.0 · 28.0</sub> | **26.7**<br><sub>20.0 · 28.0 · 32.0</sub> | **53.3**<br><sub>54.0 · 54.0 · 52.0</sub> |
+| Marked Mugs | **26.0**<br><sub>24.0 · 30.0 · 24.0</sub> | **27.3**<br><sub>26.0 · 28.0 · 28.0</sub> | **40.0**<br><sub>44.0 · 38.0 · 38.0</sub> | **30.7**<br><sub>30.0 · 30.0 · 32.0</sub> | **22.7**<br><sub>24.0 · 22.0 · 22.0</sub> | **48.0**<br><sub>44.0 · 44.0 · 56.0</sub> | **46.7**<br><sub>48.0 · 46.0 · 46.0</sub> | **54.7**<br><sub>52.0 · 56.0 · 56.0</sub> |
+| Unfamiliar Containers | **5.3**<br><sub>4.0 · 4.0 · 8.0</sub> | **3.3**<br><sub>10.0 · 0.0 · 0.0</sub> | **6.7**<br><sub>12.0 · 4.0 · 4.0</sub> | **12.7**<br><sub>6.0 · 18.0 · 14.0</sub> | **2.7**<br><sub>0.0 · 2.0 · 6.0</sub> | **20.7**<br><sub>18.0 · 16.0 · 28.0</sub> | **11.3**<br><sub>6.0 · 12.0 · 16.0</sub> | **40.0**<br><sub>42.0 · 42.0 · 36.0</sub> |
+| Search Room | **42.7**<br><sub>38.0 · 44.0 · 46.0</sub> | **51.3**<br><sub>50.0 · 52.0 · 52.0</sub> | **52.7**<br><sub>56.0 · 48.0 · 54.0</sub> | **53.3**<br><sub>52.0 · 54.0 · 54.0</sub> | **45.3**<br><sub>44.0 · 52.0 · 40.0</sub> | **83.3**<br><sub>82.0 · 86.0 · 82.0</sub> | **75.3**<br><sub>70.0 · 82.0 · 74.0</sub> | **87.3**<br><sub>88.0 · 90.0 · 84.0</sub> |
+| Blackout Search | **17.3**<br><sub>12.0 · 22.0 · 18.0</sub> | **43.3**<br><sub>48.0 · 46.0 · 36.0</sub> | **48.7**<br><sub>42.0 · 54.0 · 50.0</sub> | **37.3**<br><sub>32.0 · 40.0 · 40.0</sub> | **20.7**<br><sub>22.0 · 22.0 · 18.0</sub> | **76.7**<br><sub>78.0 · 82.0 · 70.0</sub> | **62.7**<br><sub>54.0 · 64.0 · 70.0</sub> | **88.7**<br><sub>94.0 · 88.0 · 84.0</sub> |
+| Locked Storage | **84.7**<br><sub>92.0 · 84.0 · 78.0</sub> | **80.0**<br><sub>84.0 · 82.0 · 74.0</sub> | **84.7**<br><sub>86.0 · 78.0 · 90.0</sub> | **90.7**<br><sub>84.0 · 94.0 · 94.0</sub> | **78.0**<br><sub>80.0 · 74.0 · 80.0</sub> | **79.3**<br><sub>80.0 · 76.0 · 82.0</sub> | **78.7**<br><sub>80.0 · 78.0 · 78.0</sub> | **86.0**<br><sub>78.0 · 88.0 · 92.0</sub> |
+| Puzzle Box | **48.0**<br><sub>44.0 · 52.0 · 48.0</sub> | **51.3**<br><sub>50.0 · 52.0 · 52.0</sub> | **48.0**<br><sub>48.0 · 52.0 · 44.0</sub> | **44.7**<br><sub>44.0 · 44.0 · 46.0</sub> | **51.3**<br><sub>54.0 · 48.0 · 52.0</sub> | **40.7**<br><sub>36.0 · 38.0 · 48.0</sub> | **36.0**<br><sub>36.0 · 38.0 · 34.0</sub> | **55.3**<br><sub>52.0 · 58.0 · 56.0</sub> |
+| Stamps | **1.3**<br><sub>0.0 · 2.0 · 2.0</sub> | **0.7**<br><sub>0.0 · 2.0 · 0.0</sub> | **0.7**<br><sub>0.0 · 2.0 · 0.0</sub> | **0.7**<br><sub>0.0 · 0.0 · 2.0</sub> | **2.0**<br><sub>2.0 · 4.0 · 0.0</sub> | **1.3**<br><sub>2.0 · 0.0 · 2.0</sub> | **0.7**<br><sub>0.0 · 0.0 · 2.0</sub> | **0.7**<br><sub>0.0 · 0.0 · 2.0</sub> |
+| Wobbly Stand | **80.7**<br><sub>80.0 · 82.0 · 80.0</sub> | **83.3**<br><sub>86.0 · 78.0 · 86.0</sub> | **87.3**<br><sub>92.0 · 90.0 · 80.0</sub> | **83.3**<br><sub>80.0 · 86.0 · 84.0</sub> | **80.7**<br><sub>86.0 · 78.0 · 78.0</sub> | **87.3**<br><sub>94.0 · 84.0 · 84.0</sub> | **84.7**<br><sub>78.0 · 90.0 · 86.0</sub> | **91.3**<br><sub>90.0 · 92.0 · 92.0</sub> |
+| **Overall** | **35.5**<br><sub>34.8 · 36.6 · 35.0</sub> | **39.8**<br><sub>40.6 · 39.4 · 39.4</sub> | **42.5**<br><sub>43.0 · 42.8 · 41.6</sub> | **40.7**<br><sub>37.8 · 41.8 · 42.4</sub> | **35.1**<br><sub>35.8 · 35.4 · 34.2</sub> | **51.4**<br><sub>51.4 · 50.0 · 52.8</sub> | **46.9**<br><sub>43.6 · 49.0 · 48.2</sub> | **62.7**<br><sub>61.4 · 63.8 · 63.0</sub> |
+
+</details>
+
+<details>
+<summary>Pro-Worlds · standard board</summary>
+
+### Qwen3.5-4B
+
+| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Face | **16.7**<br><sub>20.0 · 20.0 · 10.0</sub> | **18.3**<br><sub>20.0 · 20.0 · 15.0</sub> | **10.0**<br><sub>15.0 · 10.0 · 5.0</sub> | **8.3**<br><sub>5.0 · 10.0 · 10.0</sub> | **25.0**<br><sub>15.0 · 20.0 · 40.0</sub> | **20.0**<br><sub>15.0 · 25.0 · 20.0</sub> | **21.7**<br><sub>30.0 · 10.0 · 25.0</sub> | **25.0**<br><sub>30.0 · 20.0 · 25.0</sub> |
+| Fish | **13.3**<br><sub>15.0 · 10.0 · 15.0</sub> | **20.0**<br><sub>15.0 · 25.0 · 20.0</sub> | **8.3**<br><sub>5.0 · 15.0 · 5.0</sub> | **1.7**<br><sub>0.0 · 0.0 · 5.0</sub> | **11.7**<br><sub>20.0 · 5.0 · 10.0</sub> | **23.3**<br><sub>30.0 · 25.0 · 15.0</sub> | **36.7**<br><sub>40.0 · 30.0 · 40.0</sub> | **23.3**<br><sub>20.0 · 25.0 · 25.0</sub> |
+| Turtle | **40.0**<br><sub>35.0 · 50.0 · 35.0</sub> | **28.3**<br><sub>25.0 · 30.0 · 30.0</sub> | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> | **16.7**<br><sub>20.0 · 10.0 · 20.0</sub> | **6.7**<br><sub>10.0 · 0.0 · 10.0</sub> | **31.7**<br><sub>35.0 · 35.0 · 25.0</sub> | **33.3**<br><sub>35.0 · 30.0 · 35.0</sub> | **30.0**<br><sub>35.0 · 20.0 · 35.0</sub> |
+| Balloon | **28.3**<br><sub>20.0 · 35.0 · 30.0</sub> | **33.3**<br><sub>40.0 · 25.0 · 35.0</sub> | **11.7**<br><sub>10.0 · 5.0 · 20.0</sub> | **5.0**<br><sub>0.0 · 0.0 · 15.0</sub> | **10.0**<br><sub>15.0 · 15.0 · 0.0</sub> | **51.7**<br><sub>55.0 · 50.0 · 50.0</sub> | **45.0**<br><sub>55.0 · 40.0 · 40.0</sub> | **43.3**<br><sub>30.0 · 55.0 · 45.0</sub> |
+| Rocket | **16.7**<br><sub>15.0 · 25.0 · 10.0</sub> | **16.7**<br><sub>10.0 · 20.0 · 20.0</sub> | **13.3**<br><sub>5.0 · 15.0 · 20.0</sub> | **16.7**<br><sub>15.0 · 15.0 · 20.0</sub> | **13.3**<br><sub>10.0 · 20.0 · 10.0</sub> | **18.3**<br><sub>15.0 · 20.0 · 20.0</sub> | **23.3**<br><sub>20.0 · 30.0 · 20.0</sub> | **15.0**<br><sub>15.0 · 10.0 · 20.0</sub> |
+| Sailboat | **33.3**<br><sub>35.0 · 35.0 · 30.0</sub> | **43.3**<br><sub>30.0 · 65.0 · 35.0</sub> | **10.0**<br><sub>15.0 · 10.0 · 5.0</sub> | **6.7**<br><sub>10.0 · 5.0 · 5.0</sub> | **18.3**<br><sub>20.0 · 15.0 · 20.0</sub> | **36.7**<br><sub>40.0 · 30.0 · 40.0</sub> | **50.0**<br><sub>50.0 · 55.0 · 45.0</sub> | **40.0**<br><sub>40.0 · 40.0 · 40.0</sub> |
+| Barn | **13.3**<br><sub>10.0 · 25.0 · 5.0</sub> | **21.7**<br><sub>25.0 · 20.0 · 20.0</sub> | **16.7**<br><sub>30.0 · 5.0 · 15.0</sub> | **8.3**<br><sub>10.0 · 5.0 · 10.0</sub> | **13.3**<br><sub>10.0 · 10.0 · 20.0</sub> | **35.0**<br><sub>35.0 · 35.0 · 35.0</sub> | **43.3**<br><sub>40.0 · 45.0 · 45.0</sub> | **48.3**<br><sub>30.0 · 65.0 · 50.0</sub> |
+| Lantern | **20.0**<br><sub>25.0 · 15.0 · 20.0</sub> | **21.7**<br><sub>25.0 · 20.0 · 20.0</sub> | **13.3**<br><sub>5.0 · 20.0 · 15.0</sub> | **13.3**<br><sub>10.0 · 0.0 · 30.0</sub> | **13.3**<br><sub>10.0 · 20.0 · 10.0</sub> | **21.7**<br><sub>15.0 · 20.0 · 30.0</sub> | **20.0**<br><sub>5.0 · 30.0 · 25.0</sub> | **21.7**<br><sub>30.0 · 20.0 · 15.0</sub> |
+| **Seen (8 games)** | **22.7**<br><sub>21.9 · 26.9 · 19.4</sub> | **25.4**<br><sub>23.8 · 28.1 · 24.4</sub> | **11.0**<br><sub>11.3 · 10.6 · 11.3</sub> | **9.6**<br><sub>8.8 · 5.6 · 14.4</sub> | **14.0**<br><sub>13.8 · 13.1 · 15.0</sub> | **29.8**<br><sub>30.0 · 30.0 · 29.4</sub> | **34.2**<br><sub>34.4 · 33.8 · 34.4</sub> | **30.8**<br><sub>28.8 · 31.9 · 31.9</sub> |
+| Jigsaw | **6.7**<br><sub>10.0 · 5.0 · 5.0</sub> | **8.3**<br><sub>5.0 · 10.0 · 10.0</sub> | **6.7**<br><sub>5.0 · 0.0 · 15.0</sub> | **5.0**<br><sub>5.0 · 0.0 · 10.0</sub> | **6.7**<br><sub>5.0 · 5.0 · 10.0</sub> | **6.7**<br><sub>5.0 · 0.0 · 15.0</sub> | **8.3**<br><sub>5.0 · 10.0 · 10.0</sub> | **23.3**<br><sub>25.0 · 30.0 · 15.0</sub> |
+| Kaleidoscope | **18.3**<br><sub>20.0 · 15.0 · 20.0</sub> | **21.7**<br><sub>20.0 · 25.0 · 20.0</sub> | **20.0**<br><sub>10.0 · 15.0 · 35.0</sub> | **25.0**<br><sub>35.0 · 20.0 · 20.0</sub> | **25.0**<br><sub>30.0 · 25.0 · 20.0</sub> | **25.0**<br><sub>30.0 · 20.0 · 25.0</sub> | **30.0**<br><sub>25.0 · 30.0 · 35.0</sub> | **30.0**<br><sub>50.0 · 20.0 · 20.0</sub> |
+| Bird | **11.7**<br><sub>25.0 · 5.0 · 5.0</sub> | **8.3**<br><sub>15.0 · 5.0 · 5.0</sub> | **13.3**<br><sub>20.0 · 20.0 · 0.0</sub> | **10.0**<br><sub>10.0 · 5.0 · 15.0</sub> | **10.0**<br><sub>10.0 · 10.0 · 10.0</sub> | **16.7**<br><sub>15.0 · 25.0 · 10.0</sub> | **8.3**<br><sub>5.0 · 10.0 · 10.0</sub> | **8.3**<br><sub>15.0 · 10.0 · 0.0</sub> |
+| Recipe | **15.0**<br><sub>10.0 · 20.0 · 15.0</sub> | **25.0**<br><sub>20.0 · 25.0 · 30.0</sub> | **18.3**<br><sub>15.0 · 35.0 · 5.0</sub> | **15.0**<br><sub>20.0 · 10.0 · 15.0</sub> | **13.3**<br><sub>5.0 · 10.0 · 25.0</sub> | **26.7**<br><sub>25.0 · 30.0 · 25.0</sub> | **30.0**<br><sub>15.0 · 40.0 · 35.0</sub> | **35.0**<br><sub>25.0 · 30.0 · 50.0</sub> |
+| Bell | **33.3**<br><sub>30.0 · 40.0 · 30.0</sub> | **35.0**<br><sub>30.0 · 35.0 · 40.0</sub> | **16.7**<br><sub>20.0 · 10.0 · 20.0</sub> | **15.0**<br><sub>20.0 · 5.0 · 20.0</sub> | **25.0**<br><sub>20.0 · 25.0 · 30.0</sub> | **48.3**<br><sub>45.0 · 55.0 · 45.0</sub> | **36.7**<br><sub>20.0 · 40.0 · 50.0</sub> | **50.0**<br><sub>55.0 · 50.0 · 45.0</sub> |
+| Bee | **35.0**<br><sub>45.0 · 35.0 · 25.0</sub> | **31.7**<br><sub>40.0 · 20.0 · 35.0</sub> | **28.3**<br><sub>35.0 · 25.0 · 25.0</sub> | **16.7**<br><sub>15.0 · 25.0 · 10.0</sub> | **21.7**<br><sub>20.0 · 15.0 · 30.0</sub> | **48.3**<br><sub>50.0 · 45.0 · 50.0</sub> | **46.7**<br><sub>50.0 · 35.0 · 55.0</sub> | **46.7**<br><sub>45.0 · 40.0 · 55.0</sub> |
+| Candle | **23.3**<br><sub>20.0 · 30.0 · 20.0</sub> | **25.0**<br><sub>25.0 · 15.0 · 35.0</sub> | **11.7**<br><sub>10.0 · 5.0 · 20.0</sub> | **10.0**<br><sub>5.0 · 5.0 · 20.0</sub> | **13.3**<br><sub>10.0 · 10.0 · 20.0</sub> | **26.7**<br><sub>30.0 · 25.0 · 25.0</sub> | **28.3**<br><sub>10.0 · 35.0 · 40.0</sub> | **41.7**<br><sub>45.0 · 35.0 · 45.0</sub> |
+| **Unseen (7 games)** | **20.5**<br><sub>22.9 · 21.4 · 17.1</sub> | **22.1**<br><sub>22.1 · 19.3 · 25.0</sub> | **16.4**<br><sub>16.4 · 15.7 · 17.1</sub> | **13.8**<br><sub>15.7 · 10.0 · 15.7</sub> | **16.4**<br><sub>14.3 · 14.3 · 20.7</sub> | **28.3**<br><sub>28.6 · 28.6 · 27.9</sub> | **26.9**<br><sub>18.6 · 28.6 · 33.6</sub> | **33.6**<br><sub>37.1 · 30.7 · 32.9</sub> |
+| **Overall** | **21.7**<br><sub>22.3 · 24.3 · 18.3</sub> | **23.9**<br><sub>23.0 · 24.0 · 24.7</sub> | **13.6**<br><sub>13.7 · 13.0 · 14.0</sub> | **11.6**<br><sub>12.0 · 7.7 · 15.0</sub> | **15.1**<br><sub>14.0 · 13.7 · 17.7</sub> | **29.1**<br><sub>29.3 · 29.3 · 28.7</sub> | **30.8**<br><sub>27.0 · 31.3 · 34.0</sub> | **32.1**<br><sub>32.7 · 31.3 · 32.3</sub> |
+
+### Qwen3-VL-4B-Thinking
+
+| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Face | **15.0**<br><sub>25.0 · 10.0 · 10.0</sub> | **11.7**<br><sub>15.0 · 20.0 · 0.0</sub> | **11.7**<br><sub>15.0 · 10.0 · 10.0</sub> | **10.0**<br><sub>5.0 · 10.0 · 15.0</sub> | **13.3**<br><sub>10.0 · 10.0 · 20.0</sub> | **13.3**<br><sub>15.0 · 10.0 · 15.0</sub> | **11.7**<br><sub>15.0 · 10.0 · 10.0</sub> | **16.7**<br><sub>15.0 · 10.0 · 25.0</sub> |
+| Fish | **21.7**<br><sub>5.0 · 35.0 · 25.0</sub> | **16.7**<br><sub>15.0 · 20.0 · 15.0</sub> | **10.0**<br><sub>15.0 · 15.0 · 0.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **10.0**<br><sub>5.0 · 10.0 · 15.0</sub> | **3.3**<br><sub>5.0 · 5.0 · 0.0</sub> | **16.7**<br><sub>25.0 · 20.0 · 5.0</sub> | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> |
+| Turtle | **23.3**<br><sub>30.0 · 25.0 · 15.0</sub> | **21.7**<br><sub>20.0 · 25.0 · 20.0</sub> | **31.7**<br><sub>20.0 · 25.0 · 50.0</sub> | **20.0**<br><sub>15.0 · 30.0 · 15.0</sub> | **23.3**<br><sub>30.0 · 20.0 · 20.0</sub> | **13.3**<br><sub>10.0 · 5.0 · 25.0</sub> | **33.3**<br><sub>35.0 · 35.0 · 30.0</sub> | **40.0**<br><sub>25.0 · 40.0 · 55.0</sub> |
+| Balloon | **15.0**<br><sub>10.0 · 25.0 · 10.0</sub> | **28.3**<br><sub>30.0 · 30.0 · 25.0</sub> | **28.3**<br><sub>30.0 · 30.0 · 25.0</sub> | **16.7**<br><sub>10.0 · 25.0 · 15.0</sub> | **21.7**<br><sub>25.0 · 20.0 · 20.0</sub> | **8.3**<br><sub>5.0 · 15.0 · 5.0</sub> | **38.3**<br><sub>35.0 · 45.0 · 35.0</sub> | **40.0**<br><sub>55.0 · 45.0 · 20.0</sub> |
+| Rocket | **23.3**<br><sub>30.0 · 20.0 · 20.0</sub> | **26.7**<br><sub>15.0 · 40.0 · 25.0</sub> | **25.0**<br><sub>15.0 · 30.0 · 30.0</sub> | **30.0**<br><sub>30.0 · 25.0 · 35.0</sub> | **16.7**<br><sub>5.0 · 15.0 · 30.0</sub> | **21.7**<br><sub>35.0 · 10.0 · 20.0</sub> | **35.0**<br><sub>35.0 · 30.0 · 40.0</sub> | **40.0**<br><sub>30.0 · 45.0 · 45.0</sub> |
+| Sailboat | **21.7**<br><sub>15.0 · 25.0 · 25.0</sub> | **25.0**<br><sub>30.0 · 20.0 · 25.0</sub> | **23.3**<br><sub>20.0 · 20.0 · 30.0</sub> | **13.3**<br><sub>10.0 · 15.0 · 15.0</sub> | **13.3**<br><sub>20.0 · 10.0 · 10.0</sub> | **18.3**<br><sub>20.0 · 20.0 · 15.0</sub> | **20.0**<br><sub>25.0 · 15.0 · 20.0</sub> | **26.7**<br><sub>30.0 · 25.0 · 25.0</sub> |
+| Barn | **15.0**<br><sub>15.0 · 15.0 · 15.0</sub> | **21.7**<br><sub>15.0 · 25.0 · 25.0</sub> | **20.0**<br><sub>20.0 · 30.0 · 10.0</sub> | **10.0**<br><sub>5.0 · 10.0 · 15.0</sub> | **16.7**<br><sub>10.0 · 15.0 · 25.0</sub> | **18.3**<br><sub>5.0 · 30.0 · 20.0</sub> | **23.3**<br><sub>25.0 · 20.0 · 25.0</sub> | **36.7**<br><sub>40.0 · 35.0 · 35.0</sub> |
+| Lantern | **18.3**<br><sub>15.0 · 10.0 · 30.0</sub> | **16.7**<br><sub>10.0 · 25.0 · 15.0</sub> | **18.3**<br><sub>15.0 · 20.0 · 20.0</sub> | **11.7**<br><sub>10.0 · 10.0 · 15.0</sub> | **20.0**<br><sub>20.0 · 20.0 · 20.0</sub> | **15.0**<br><sub>25.0 · 15.0 · 5.0</sub> | **16.7**<br><sub>10.0 · 15.0 · 25.0</sub> | **30.0**<br><sub>25.0 · 40.0 · 25.0</sub> |
+| **Seen (8 games)** | **19.2**<br><sub>18.1 · 20.6 · 18.8</sub> | **21.0**<br><sub>18.8 · 25.6 · 18.8</sub> | **21.0**<br><sub>18.8 · 22.5 · 21.9</sub> | **14.0**<br><sub>10.6 · 15.6 · 15.6</sub> | **16.9**<br><sub>15.6 · 15.0 · 20.0</sub> | **14.0**<br><sub>15.0 · 13.8 · 13.1</sub> | **24.4**<br><sub>25.6 · 23.8 · 23.8</sub> | **29.4**<br><sub>28.1 · 30.6 · 29.4</sub> |
+| Jigsaw | **6.7**<br><sub>10.0 · 5.0 · 5.0</sub> | **6.7**<br><sub>5.0 · 5.0 · 10.0</sub> | **6.7**<br><sub>5.0 · 10.0 · 5.0</sub> | **3.3**<br><sub>5.0 · 5.0 · 0.0</sub> | **8.3**<br><sub>10.0 · 10.0 · 5.0</sub> | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> | **8.3**<br><sub>10.0 · 5.0 · 10.0</sub> |
+| Kaleidoscope | **10.0**<br><sub>10.0 · 5.0 · 15.0</sub> | **15.0**<br><sub>20.0 · 15.0 · 10.0</sub> | **16.7**<br><sub>10.0 · 20.0 · 20.0</sub> | **20.0**<br><sub>15.0 · 25.0 · 20.0</sub> | **15.0**<br><sub>15.0 · 10.0 · 20.0</sub> | **20.0**<br><sub>25.0 · 15.0 · 20.0</sub> | **23.3**<br><sub>20.0 · 20.0 · 30.0</sub> | **18.3**<br><sub>15.0 · 15.0 · 25.0</sub> |
+| Bird | **15.0**<br><sub>15.0 · 25.0 · 5.0</sub> | **15.0**<br><sub>15.0 · 10.0 · 20.0</sub> | **15.0**<br><sub>20.0 · 5.0 · 20.0</sub> | **10.0**<br><sub>10.0 · 10.0 · 10.0</sub> | **13.3**<br><sub>10.0 · 15.0 · 15.0</sub> | **13.3**<br><sub>15.0 · 10.0 · 15.0</sub> | **13.3**<br><sub>10.0 · 10.0 · 20.0</sub> | **6.7**<br><sub>5.0 · 5.0 · 10.0</sub> |
+| Recipe | **16.7**<br><sub>15.0 · 20.0 · 15.0</sub> | **18.3**<br><sub>15.0 · 20.0 · 20.0</sub> | **16.7**<br><sub>15.0 · 25.0 · 10.0</sub> | **10.0**<br><sub>10.0 · 5.0 · 15.0</sub> | **8.3**<br><sub>0.0 · 15.0 · 10.0</sub> | **20.0**<br><sub>20.0 · 15.0 · 25.0</sub> | **15.0**<br><sub>15.0 · 10.0 · 20.0</sub> | **28.3**<br><sub>30.0 · 35.0 · 20.0</sub> |
+| Bell | **18.3**<br><sub>20.0 · 30.0 · 5.0</sub> | **33.3**<br><sub>30.0 · 30.0 · 40.0</sub> | **30.0**<br><sub>40.0 · 25.0 · 25.0</sub> | **25.0**<br><sub>35.0 · 25.0 · 15.0</sub> | **16.7**<br><sub>10.0 · 15.0 · 25.0</sub> | **25.0**<br><sub>25.0 · 20.0 · 30.0</sub> | **50.0**<br><sub>45.0 · 60.0 · 45.0</sub> | **68.3**<br><sub>70.0 · 65.0 · 70.0</sub> |
+| Bee | **26.7**<br><sub>25.0 · 25.0 · 30.0</sub> | **20.0**<br><sub>15.0 · 35.0 · 10.0</sub> | **18.3**<br><sub>25.0 · 20.0 · 10.0</sub> | **23.3**<br><sub>20.0 · 25.0 · 25.0</sub> | **21.7**<br><sub>25.0 · 10.0 · 30.0</sub> | **16.7**<br><sub>20.0 · 5.0 · 25.0</sub> | **16.7**<br><sub>15.0 · 20.0 · 15.0</sub> | **28.3**<br><sub>30.0 · 30.0 · 25.0</sub> |
+| Candle | **10.0**<br><sub>5.0 · 15.0 · 10.0</sub> | **18.3**<br><sub>10.0 · 20.0 · 25.0</sub> | **20.0**<br><sub>15.0 · 25.0 · 20.0</sub> | **13.3**<br><sub>20.0 · 10.0 · 10.0</sub> | **8.3**<br><sub>10.0 · 5.0 · 10.0</sub> | **15.0**<br><sub>20.0 · 10.0 · 15.0</sub> | **28.3**<br><sub>30.0 · 25.0 · 30.0</sub> | **36.7**<br><sub>25.0 · 50.0 · 35.0</sub> |
+| **Unseen (7 games)** | **14.8**<br><sub>14.3 · 17.9 · 12.1</sub> | **18.1**<br><sub>15.7 · 19.3 · 19.3</sub> | **17.6**<br><sub>18.6 · 18.6 · 15.7</sub> | **15.0**<br><sub>16.4 · 15.0 · 13.6</sub> | **13.1**<br><sub>11.4 · 11.4 · 16.4</sub> | **16.4**<br><sub>18.6 · 11.4 · 19.3</sub> | **21.7**<br><sub>20.0 · 21.4 · 23.6</sub> | **27.9**<br><sub>26.4 · 29.3 · 27.9</sub> |
+| **Overall** | **17.1**<br><sub>16.3 · 19.3 · 15.7</sub> | **19.7**<br><sub>17.3 · 22.7 · 19.0</sub> | **19.4**<br><sub>18.7 · 20.7 · 19.0</sub> | **14.4**<br><sub>13.3 · 15.3 · 14.7</sub> | **15.1**<br><sub>13.7 · 13.3 · 18.3</sub> | **15.1**<br><sub>16.7 · 12.7 · 16.0</sub> | **23.1**<br><sub>23.0 · 22.7 · 23.7</sub> | **28.7**<br><sub>27.3 · 30.0 · 28.7</sub> |
+
+### Qwen3-VL-8B-Thinking
+
+| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Face | **18.3**<br><sub>20.0 · 15.0 · 20.0</sub> | **13.3**<br><sub>10.0 · 5.0 · 25.0</sub> | **15.0**<br><sub>25.0 · 15.0 · 5.0</sub> | **15.0**<br><sub>15.0 · 15.0 · 15.0</sub> | **15.0**<br><sub>20.0 · 10.0 · 15.0</sub> | **16.7**<br><sub>15.0 · 15.0 · 20.0</sub> | **28.3**<br><sub>40.0 · 25.0 · 20.0</sub> | **16.7**<br><sub>25.0 · 15.0 · 10.0</sub> |
+| Fish | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> | **11.7**<br><sub>15.0 · 10.0 · 10.0</sub> | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> | **8.3**<br><sub>0.0 · 15.0 · 10.0</sub> | **5.0**<br><sub>0.0 · 10.0 · 5.0</sub> | **13.3**<br><sub>10.0 · 10.0 · 20.0</sub> | **15.0**<br><sub>20.0 · 10.0 · 15.0</sub> | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> |
+| Turtle | **15.0**<br><sub>25.0 · 5.0 · 15.0</sub> | **38.3**<br><sub>55.0 · 30.0 · 30.0</sub> | **21.7**<br><sub>30.0 · 10.0 · 25.0</sub> | **16.7**<br><sub>15.0 · 10.0 · 25.0</sub> | **11.7**<br><sub>20.0 · 5.0 · 10.0</sub> | **25.0**<br><sub>20.0 · 30.0 · 25.0</sub> | **45.0**<br><sub>55.0 · 30.0 · 50.0</sub> | **45.0**<br><sub>50.0 · 60.0 · 25.0</sub> |
+| Balloon | **15.0**<br><sub>10.0 · 20.0 · 15.0</sub> | **26.7**<br><sub>30.0 · 25.0 · 25.0</sub> | **30.0**<br><sub>35.0 · 25.0 · 30.0</sub> | **11.7**<br><sub>15.0 · 0.0 · 20.0</sub> | **10.0**<br><sub>15.0 · 5.0 · 10.0</sub> | **21.7**<br><sub>20.0 · 25.0 · 20.0</sub> | **40.0**<br><sub>45.0 · 40.0 · 35.0</sub> | **38.3**<br><sub>35.0 · 45.0 · 35.0</sub> |
+| Rocket | **20.0**<br><sub>15.0 · 25.0 · 20.0</sub> | **28.3**<br><sub>15.0 · 30.0 · 40.0</sub> | **30.0**<br><sub>20.0 · 30.0 · 40.0</sub> | **26.7**<br><sub>25.0 · 15.0 · 40.0</sub> | **20.0**<br><sub>20.0 · 15.0 · 25.0</sub> | **31.7**<br><sub>45.0 · 25.0 · 25.0</sub> | **40.0**<br><sub>55.0 · 40.0 · 25.0</sub> | **38.3**<br><sub>45.0 · 35.0 · 35.0</sub> |
+| Sailboat | **8.3**<br><sub>0.0 · 15.0 · 10.0</sub> | **25.0**<br><sub>30.0 · 15.0 · 30.0</sub> | **15.0**<br><sub>15.0 · 15.0 · 15.0</sub> | **15.0**<br><sub>5.0 · 20.0 · 20.0</sub> | **15.0**<br><sub>10.0 · 10.0 · 25.0</sub> | **21.7**<br><sub>30.0 · 5.0 · 30.0</sub> | **38.3**<br><sub>35.0 · 50.0 · 30.0</sub> | **31.7**<br><sub>25.0 · 35.0 · 35.0</sub> |
+| Barn | **11.7**<br><sub>10.0 · 15.0 · 10.0</sub> | **13.3**<br><sub>15.0 · 15.0 · 10.0</sub> | **18.3**<br><sub>25.0 · 10.0 · 20.0</sub> | **16.7**<br><sub>10.0 · 10.0 · 30.0</sub> | **10.0**<br><sub>20.0 · 5.0 · 5.0</sub> | **15.0**<br><sub>20.0 · 15.0 · 10.0</sub> | **38.3**<br><sub>50.0 · 40.0 · 25.0</sub> | **36.7**<br><sub>40.0 · 25.0 · 45.0</sub> |
+| Lantern | **16.7**<br><sub>15.0 · 20.0 · 15.0</sub> | **18.3**<br><sub>10.0 · 30.0 · 15.0</sub> | **28.3**<br><sub>25.0 · 20.0 · 40.0</sub> | **21.7**<br><sub>20.0 · 20.0 · 25.0</sub> | **8.3**<br><sub>5.0 · 15.0 · 5.0</sub> | **16.7**<br><sub>5.0 · 25.0 · 20.0</sub> | **16.7**<br><sub>15.0 · 20.0 · 15.0</sub> | **31.7**<br><sub>10.0 · 45.0 · 40.0</sub> |
+| **Seen (8 games)** | **13.8**<br><sub>12.5 · 15.0 · 13.8</sub> | **21.9**<br><sub>22.5 · 20.0 · 23.1</sub> | **20.4**<br><sub>22.5 · 16.3 · 22.5</sub> | **16.5**<br><sub>13.1 · 13.1 · 23.1</sub> | **11.9**<br><sub>13.8 · 9.4 · 12.5</sub> | **20.2**<br><sub>20.6 · 18.8 · 21.3</sub> | **32.7**<br><sub>39.4 · 31.9 · 26.9</sub> | **30.4**<br><sub>29.4 · 33.1 · 28.8</sub> |
+| Jigsaw | **6.7**<br><sub>5.0 · 5.0 · 10.0</sub> | **3.3**<br><sub>0.0 · 5.0 · 5.0</sub> | **5.0**<br><sub>0.0 · 10.0 · 5.0</sub> | **6.7**<br><sub>5.0 · 5.0 · 10.0</sub> | **5.0**<br><sub>5.0 · 0.0 · 10.0</sub> | **6.7**<br><sub>10.0 · 0.0 · 10.0</sub> | **6.7**<br><sub>10.0 · 5.0 · 5.0</sub> | **26.7**<br><sub>15.0 · 40.0 · 25.0</sub> |
+| Kaleidoscope | **13.3**<br><sub>15.0 · 15.0 · 10.0</sub> | **15.0**<br><sub>20.0 · 15.0 · 10.0</sub> | **16.7**<br><sub>10.0 · 20.0 · 20.0</sub> | **20.0**<br><sub>15.0 · 30.0 · 15.0</sub> | **11.7**<br><sub>10.0 · 15.0 · 10.0</sub> | **18.3**<br><sub>20.0 · 25.0 · 10.0</sub> | **33.3**<br><sub>40.0 · 35.0 · 25.0</sub> | **26.7**<br><sub>25.0 · 30.0 · 25.0</sub> |
+| Bird | **10.0**<br><sub>10.0 · 10.0 · 10.0</sub> | **16.7**<br><sub>15.0 · 15.0 · 20.0</sub> | **15.0**<br><sub>5.0 · 25.0 · 15.0</sub> | **11.7**<br><sub>10.0 · 10.0 · 15.0</sub> | **25.0**<br><sub>30.0 · 25.0 · 20.0</sub> | **5.0**<br><sub>0.0 · 5.0 · 10.0</sub> | **8.3**<br><sub>5.0 · 15.0 · 5.0</sub> | **5.0**<br><sub>10.0 · 5.0 · 0.0</sub> |
+| Recipe | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> | **15.0**<br><sub>15.0 · 15.0 · 15.0</sub> | **11.7**<br><sub>10.0 · 20.0 · 5.0</sub> | **10.0**<br><sub>15.0 · 15.0 · 0.0</sub> | **10.0**<br><sub>10.0 · 10.0 · 10.0</sub> | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> | **25.0**<br><sub>20.0 · 20.0 · 35.0</sub> | **18.3**<br><sub>20.0 · 30.0 · 5.0</sub> |
+| Bell | **20.0**<br><sub>35.0 · 20.0 · 5.0</sub> | **31.7**<br><sub>35.0 · 30.0 · 30.0</sub> | **26.7**<br><sub>25.0 · 20.0 · 35.0</sub> | **20.0**<br><sub>10.0 · 35.0 · 15.0</sub> | **25.0**<br><sub>30.0 · 10.0 · 35.0</sub> | **26.7**<br><sub>35.0 · 35.0 · 10.0</sub> | **53.3**<br><sub>50.0 · 50.0 · 60.0</sub> | **50.0**<br><sub>40.0 · 40.0 · 70.0</sub> |
+| Bee | **21.7**<br><sub>15.0 · 35.0 · 15.0</sub> | **30.0**<br><sub>25.0 · 30.0 · 35.0</sub> | **21.7**<br><sub>15.0 · 25.0 · 25.0</sub> | **21.7**<br><sub>20.0 · 15.0 · 30.0</sub> | **20.0**<br><sub>25.0 · 30.0 · 5.0</sub> | **13.3**<br><sub>15.0 · 15.0 · 10.0</sub> | **43.3**<br><sub>50.0 · 30.0 · 50.0</sub> | **43.3**<br><sub>40.0 · 45.0 · 45.0</sub> |
+| Candle | **21.7**<br><sub>30.0 · 15.0 · 20.0</sub> | **20.0**<br><sub>25.0 · 25.0 · 10.0</sub> | **30.0**<br><sub>25.0 · 45.0 · 20.0</sub> | **33.3**<br><sub>35.0 · 30.0 · 35.0</sub> | **25.0**<br><sub>30.0 · 25.0 · 20.0</sub> | **16.7**<br><sub>25.0 · 15.0 · 10.0</sub> | **55.0**<br><sub>55.0 · 50.0 · 60.0</sub> | **35.0**<br><sub>35.0 · 30.0 · 40.0</sub> |
+| **Unseen (7 games)** | **14.0**<br><sub>16.4 · 15.0 · 10.7</sub> | **18.8**<br><sub>19.3 · 19.3 · 17.9</sub> | **18.1**<br><sub>12.9 · 23.6 · 17.9</sub> | **17.6**<br><sub>15.7 · 20.0 · 17.1</sub> | **17.4**<br><sub>20.0 · 16.4 · 15.7</sub> | **13.1**<br><sub>15.7 · 14.3 · 9.3</sub> | **32.1**<br><sub>32.9 · 29.3 · 34.3</sub> | **29.3**<br><sub>26.4 · 31.4 · 30.0</sub> |
+| **Overall** | **13.9**<br><sub>14.3 · 15.0 · 12.3</sub> | **20.4**<br><sub>21.0 · 19.7 · 20.7</sub> | **19.3**<br><sub>18.0 · 19.7 · 20.3</sub> | **17.0**<br><sub>14.3 · 16.3 · 20.3</sub> | **14.4**<br><sub>16.7 · 12.7 · 14.0</sub> | **16.9**<br><sub>18.3 · 16.7 · 15.7</sub> | **32.4**<br><sub>36.3 · 30.7 · 30.3</sub> | **29.9**<br><sub>28.0 · 32.3 · 29.3</sub> |
+
+</details>
+
+<details>
+<summary>HiddenGames</summary>
+
+### Qwen3.5-4B
+
+| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| minesweeper_easy | **2.3**<br><sub>3.0 · 4.0 · 0.0</sub> | **0.3**<br><sub>1.0 · 0.0 · 0.0</sub> | **0.3**<br><sub>1.0 · 0.0 · 0.0</sub> | **0.7**<br><sub>1.0 · 0.0 · 1.0</sub> | **0.7**<br><sub>0.0 · 2.0 · 0.0</sub> | **4.0**<br><sub>4.0 · 6.0 · 2.0</sub> | **3.3**<br><sub>4.0 · 3.0 · 3.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> |
+| minigrid_keycorridor | **28.7**<br><sub>28.0 · 28.0 · 30.0</sub> | **30.7**<br><sub>36.0 · 26.0 · 30.0</sub> | **29.7**<br><sub>27.0 · 30.0 · 32.0</sub> | **34.7**<br><sub>32.0 · 37.0 · 35.0</sub> | **32.7**<br><sub>30.0 · 28.0 · 40.0</sub> | **29.3**<br><sub>20.0 · 33.0 · 35.0</sub> | **29.7**<br><sub>32.0 · 28.0 · 29.0</sub> | **32.3**<br><sub>23.0 · 36.0 · 38.0</sub> |
+| frozenlake_hidden_goal | **42.2**<br><sub>43.0 · 43.8 · 39.8</sub> | **46.4**<br><sub>46.1 · 43.0 · 50.0</sub> | **31.0**<br><sub>31.3 · 31.3 · 30.5</sub> | **16.7**<br><sub>14.8 · 14.8 · 20.3</sub> | **28.1**<br><sub>30.5 · 24.2 · 29.7</sub> | **45.1**<br><sub>47.7 · 40.6 · 46.9</sub> | **52.9**<br><sub>56.3 · 47.7 · 54.7</sub> | **54.4**<br><sub>54.7 · 54.7 · 53.9</sub> |
+| sokoban_hidden_target | **24.5**<br><sub>31.3 · 19.5 · 22.7</sub> | **30.2**<br><sub>30.5 · 29.7 · 30.5</sub> | **23.7**<br><sub>22.7 · 24.2 · 24.2</sub> | **28.4**<br><sub>25.0 · 32.8 · 27.3</sub> | **24.0**<br><sub>25.0 · 22.7 · 24.2</sub> | **31.3**<br><sub>30.5 · 34.4 · 28.9</sub> | **32.0**<br><sub>28.1 · 33.6 · 34.4</sub> | **27.9**<br><sub>30.5 · 25.0 · 28.1</sub> |
+| tabletop_lamps | **20.3**<br><sub>17.0 · 24.0 · 20.0</sub> | **67.0**<br><sub>66.0 · 59.0 · 76.0</sub> | **31.7**<br><sub>34.0 · 35.0 · 26.0</sub> | **1.0**<br><sub>1.0 · 2.0 · 0.0</sub> | **53.3**<br><sub>60.0 · 52.0 · 48.0</sub> | **78.7**<br><sub>76.0 · 85.0 · 75.0</sub> | **86.3**<br><sub>87.0 · 89.0 · 83.0</sub> | **95.7**<br><sub>94.0 · 97.0 · 96.0</sub> |
+| tabletop_cups | **42.7**<br><sub>43.0 · 42.0 · 43.0</sub> | **51.3**<br><sub>44.0 · 54.0 · 56.0</sub> | **43.7**<br><sub>51.0 · 40.0 · 40.0</sub> | **49.3**<br><sub>43.0 · 48.0 · 57.0</sub> | **56.0**<br><sub>52.0 · 56.0 · 60.0</sub> | **63.0**<br><sub>67.0 · 55.0 · 67.0</sub> | **62.0**<br><sub>65.0 · 64.0 · 57.0</sub> | **77.7**<br><sub>81.0 · 73.0 · 79.0</sub> |
+| tabletop_blocks | **16.3**<br><sub>19.0 · 14.0 · 16.0</sub> | **40.7**<br><sub>36.0 · 49.0 · 37.0</sub> | **28.0**<br><sub>27.0 · 30.0 · 27.0</sub> | **30.0**<br><sub>23.0 · 35.0 · 32.0</sub> | **36.7**<br><sub>40.0 · 38.0 · 32.0</sub> | **34.0**<br><sub>35.0 · 35.0 · 32.0</sub> | **46.3**<br><sub>43.0 · 45.0 · 51.0</sub> | **55.3**<br><sub>54.0 · 54.0 · 58.0</sub> |
+| **Overall** | **25.9**<br><sub>27.1 · 25.5 · 25.0</sub> | **38.1**<br><sub>37.2 · 37.2 · 39.9</sub> | **26.9**<br><sub>27.6 · 27.2 · 25.8</sub> | **22.9**<br><sub>20.0 · 24.2 · 24.6</sub> | **32.5**<br><sub>33.5 · 31.2 · 32.9</sub> | **40.6**<br><sub>39.9 · 41.0 · 40.7</sub> | **44.5**<br><sub>44.8 · 44.0 · 44.6</sub> | **48.5**<br><sub>47.8 · 47.9 · 49.7</sub> |
+
+### Qwen3-VL-4B-Thinking
+
+| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| minesweeper_easy | **2.3**<br><sub>3.0 · 1.0 · 3.0</sub> | **2.7**<br><sub>1.0 · 6.0 · 1.0</sub> | **1.7**<br><sub>1.0 · 1.0 · 3.0</sub> | **0.7**<br><sub>0.0 · 1.0 · 1.0</sub> | **0.3**<br><sub>0.0 · 0.0 · 1.0</sub> | **2.3**<br><sub>1.0 · 2.0 · 4.0</sub> | **0.7**<br><sub>0.0 · 2.0 · 0.0</sub> | **0.7**<br><sub>1.0 · 0.0 · 1.0</sub> |
+| minigrid_keycorridor | **30.3**<br><sub>29.0 · 30.0 · 32.0</sub> | **31.3**<br><sub>33.0 · 37.0 · 24.0</sub> | **28.7**<br><sub>28.0 · 26.0 · 32.0</sub> | **31.7**<br><sub>29.0 · 35.0 · 31.0</sub> | **32.0**<br><sub>35.0 · 32.0 · 29.0</sub> | **36.7**<br><sub>33.0 · 35.0 · 42.0</sub> | **35.3**<br><sub>38.0 · 30.0 · 38.0</sub> | **34.0**<br><sub>32.0 · 37.0 · 33.0</sub> |
+| frozenlake_hidden_goal | **46.6**<br><sub>45.3 · 46.9 · 47.7</sub> | **44.0**<br><sub>41.4 · 48.4 · 42.2</sub> | **47.7**<br><sub>46.1 · 50.0 · 46.9</sub> | **49.7**<br><sub>50.0 · 47.7 · 51.6</sub> | **45.3**<br><sub>48.4 · 44.5 · 43.0</sub> | **41.9**<br><sub>39.8 · 42.2 · 43.8</sub> | **39.8**<br><sub>39.1 · 40.6 · 39.8</sub> | **48.7**<br><sub>46.9 · 49.2 · 50.0</sub> |
+| sokoban_hidden_target | **24.7**<br><sub>24.2 · 23.4 · 26.6</sub> | **24.2**<br><sub>24.2 · 23.4 · 25.0</sub> | **25.5**<br><sub>28.1 · 22.7 · 25.8</sub> | **26.0**<br><sub>27.3 · 24.2 · 26.6</sub> | **24.7**<br><sub>25.8 · 24.2 · 24.2</sub> | **24.5**<br><sub>24.2 · 24.2 · 25.0</sub> | **25.0**<br><sub>29.7 · 22.7 · 22.7</sub> | **23.7**<br><sub>24.2 · 21.9 · 25.0</sub> |
+| tabletop_lamps | **1.3**<br><sub>2.0 · 1.0 · 1.0</sub> | **3.7**<br><sub>2.0 · 3.0 · 6.0</sub> | **29.0**<br><sub>31.0 · 25.0 · 31.0</sub> | **1.7**<br><sub>2.0 · 2.0 · 1.0</sub> | **1.3**<br><sub>2.0 · 2.0 · 0.0</sub> | **8.3**<br><sub>8.0 · 6.0 · 11.0</sub> | **29.3**<br><sub>29.0 · 31.0 · 28.0</sub> | **47.3**<br><sub>47.0 · 49.0 · 46.0</sub> |
+| tabletop_cups | **34.0**<br><sub>36.0 · 31.0 · 35.0</sub> | **31.0**<br><sub>35.0 · 25.0 · 33.0</sub> | **59.3**<br><sub>54.0 · 61.0 · 63.0</sub> | **45.0**<br><sub>46.0 · 42.0 · 47.0</sub> | **34.3**<br><sub>38.0 · 33.0 · 32.0</sub> | **30.3**<br><sub>38.0 · 27.0 · 26.0</sub> | **66.3**<br><sub>69.0 · 59.0 · 71.0</sub> | **70.3**<br><sub>72.0 · 72.0 · 67.0</sub> |
+| tabletop_blocks | **29.7**<br><sub>29.0 · 32.0 · 28.0</sub> | **33.0**<br><sub>32.0 · 33.0 · 34.0</sub> | **19.0**<br><sub>17.0 · 23.0 · 17.0</sub> | **24.0**<br><sub>23.0 · 25.0 · 24.0</sub> | **31.0**<br><sub>34.0 · 28.0 · 31.0</sub> | **33.0**<br><sub>41.0 · 29.0 · 29.0</sub> | **34.0**<br><sub>34.0 · 37.0 · 31.0</sub> | **29.0**<br><sub>33.0 · 24.0 · 30.0</sub> |
+| **Overall** | **25.0**<br><sub>24.9 · 24.5 · 25.7</sub> | **25.0**<br><sub>24.7 · 25.9 · 24.3</sub> | **30.6**<br><sub>29.9 · 30.3 · 31.6</sub> | **26.5**<br><sub>26.3 · 26.1 · 27.0</sub> | **25.0**<br><sub>27.0 · 24.2 · 23.7</sub> | **25.9**<br><sub>26.9 · 24.3 · 26.5</sub> | **32.9**<br><sub>34.1 · 31.7 · 32.8</sub> | **36.2**<br><sub>36.5 · 36.1 · 36.1</sub> |
+
+### Qwen3-VL-8B-Thinking
+
+| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| minesweeper_easy | **1.7**<br><sub>1.0 · 3.0 · 1.0</sub> | **1.0**<br><sub>2.0 · 0.0 · 1.0</sub> | **1.0**<br><sub>2.0 · 0.0 · 1.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **2.0**<br><sub>1.0 · 2.0 · 3.0</sub> | **2.0**<br><sub>1.0 · 4.0 · 1.0</sub> | **0.3**<br><sub>0.0 · 1.0 · 0.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> |
+| minigrid_keycorridor | **30.3**<br><sub>31.0 · 32.0 · 28.0</sub> | **31.3**<br><sub>29.0 · 31.0 · 34.0</sub> | **32.3**<br><sub>31.0 · 28.0 · 38.0</sub> | **34.3**<br><sub>36.0 · 32.0 · 35.0</sub> | **32.7**<br><sub>31.0 · 33.0 · 34.0</sub> | **34.3**<br><sub>34.0 · 31.0 · 38.0</sub> | **32.3**<br><sub>39.0 · 29.0 · 29.0</sub> | **32.7**<br><sub>32.0 · 29.0 · 37.0</sub> |
+| frozenlake_hidden_goal | **42.2**<br><sub>43.8 · 39.8 · 43.0</sub> | **41.1**<br><sub>45.3 · 42.2 · 35.9</sub> | **44.5**<br><sub>45.3 · 43.8 · 44.5</sub> | **42.7**<br><sub>39.8 · 43.8 · 44.5</sub> | **41.9**<br><sub>43.0 · 43.8 · 39.1</sub> | **37.8**<br><sub>38.3 · 39.1 · 35.9</sub> | **35.4**<br><sub>39.1 · 33.6 · 33.6</sub> | **40.9**<br><sub>41.4 · 38.3 · 43.0</sub> |
+| sokoban_hidden_target | **20.1**<br><sub>21.9 · 21.1 · 17.2</sub> | **24.0**<br><sub>24.2 · 26.6 · 21.1</sub> | **20.8**<br><sub>21.9 · 18.0 · 22.7</sub> | **25.0**<br><sub>21.9 · 25.0 · 28.1</sub> | **22.1**<br><sub>22.7 · 19.5 · 24.2</sub> | **21.4**<br><sub>21.9 · 25.0 · 17.2</sub> | **23.4**<br><sub>23.4 · 21.9 · 25.0</sub> | **24.2**<br><sub>22.7 · 26.6 · 23.4</sub> |
+| tabletop_lamps | **1.3**<br><sub>2.0 · 1.0 · 1.0</sub> | **1.7**<br><sub>0.0 · 2.0 · 3.0</sub> | **5.7**<br><sub>6.0 · 4.0 · 7.0</sub> | **1.0**<br><sub>1.0 · 1.0 · 1.0</sub> | **0.3**<br><sub>1.0 · 0.0 · 0.0</sub> | **1.3**<br><sub>2.0 · 1.0 · 1.0</sub> | **21.3**<br><sub>18.0 · 20.0 · 26.0</sub> | **32.3**<br><sub>32.0 · 28.0 · 37.0</sub> |
+| tabletop_cups | **28.7**<br><sub>34.0 · 21.0 · 31.0</sub> | **38.3**<br><sub>39.0 · 37.0 · 39.0</sub> | **51.7**<br><sub>56.0 · 51.0 · 48.0</sub> | **29.7**<br><sub>31.0 · 30.0 · 28.0</sub> | **24.3**<br><sub>25.0 · 25.0 · 23.0</sub> | **56.3**<br><sub>58.0 · 61.0 · 50.0</sub> | **64.3**<br><sub>67.0 · 57.0 · 69.0</sub> | **61.3**<br><sub>63.0 · 66.0 · 55.0</sub> |
+| tabletop_blocks | **32.3**<br><sub>34.0 · 31.0 · 32.0</sub> | **25.0**<br><sub>27.0 · 24.0 · 24.0</sub> | **29.7**<br><sub>30.0 · 31.0 · 28.0</sub> | **30.3**<br><sub>31.0 · 27.0 · 33.0</sub> | **32.0**<br><sub>34.0 · 30.0 · 32.0</sub> | **30.0**<br><sub>30.0 · 28.0 · 32.0</sub> | **25.7**<br><sub>19.0 · 33.0 · 25.0</sub> | **25.7**<br><sub>30.0 · 21.0 · 26.0</sub> |
+| **Overall** | **23.0**<br><sub>24.6 · 22.0 · 22.5</sub> | **23.9**<br><sub>24.6 · 24.1 · 23.0</sub> | **27.0**<br><sub>27.9 · 25.5 · 27.5</sub> | **24.1**<br><sub>23.5 · 23.5 · 25.1</sub> | **22.9**<br><sub>23.3 · 22.6 · 22.9</sub> | **26.4**<br><sub>26.7 · 27.4 · 25.1</sub> | **29.0**<br><sub>29.5 · 27.9 · 29.6</sub> | **31.1**<br><sub>31.6 · 30.0 · 31.7</sub> |
+
+</details>
+
+## Belief-line ablation
+
+The last row of the website’s smaller-model charts removes the belief line during training and evaluation. All three ablation checkpoints use update 50. These are mean success rates (%) at the original move limits for seeds 0–2.
+
+| Model | HiddenGames | Pro-Worlds | RoboQuest |
+| --- | ---: | ---: | ---: |
+| Qwen3.5-4B | 41.8 | 20.1 | 56.3 |
+| Qwen3-VL-4B-Thinking | 36.1 | 27.7 | 46.7 |
+| Qwen3-VL-8B-Thinking | 32.2 | 25.4 | 56.2 |
+
+## Methods
 
 | Method (column) | Reward | What is rewarded |
 | --- | --- | --- |
 | RLVB (EM) | **process** | Each turn gets the teacher's score R = a belief term + an action term, from the exact posterior at that history. No episode-success reward. |
-| RLVB (GRPO) | **process** | Each turn gets the teacher's action score log pi* from the exact posterior at that history (these runs: no belief score), with group-relative (leave-one-out) advantages. |
+| RLVB | **process** | Each turn gets the teacher's action score log pi* from the exact posterior at that history (these runs: no belief score), with group-relative (leave-one-out) advantages. |
 | PPO (action-only) | **outcome** | The same episode reward as GRPO, through a learned critic (GAE). |
 | GRPO (action-only) | **outcome** | The episode reward R = 0.999^t x 1[correct], given to every turn of the episode. |
 | PPO (belief + action) | **both** | The outcome episode reward through the critic (GAE) for the other tokens, plus a process belief value from an LLM judge at the belief-state tokens (BRACE). |
 | SFT (action-only) | neither | Supervised training on the teacher's target turns, no reward. |
 | Base, Base (w/ belief) | - | The base model, no training. |
-
-### 1. RoboQuest (no training on RoboQuest; tested on all 10 tasks)
-
-#### Qwen3.5-4B
-
-| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB (GRPO) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Odd Parcel | **22.0**<br><sub>22.0 · 22.0 · 22.0</sub> | **24.0**<br><sub>22.0 · 20.0 · 30.0</sub> | **18.0**<br><sub>30.0 · 14.0 · 10.0</sub> | **8.0**<br><sub>8.0 · 8.0 · 8.0</sub> | **22.7**<br><sub>20.0 · 22.0 · 26.0</sub> | **44.0**<br><sub>44.0 · 40.0 · 48.0</sub> | **31.3**<br><sub>30.0 · 26.0 · 38.0</sub> | **39.3**<br><sub>38.0 · 36.0 · 44.0</sub> |
-| Painted Cubes | **10.7**<br><sub>8.0 · 16.0 · 8.0</sub> | **18.7**<br><sub>22.0 · 14.0 · 20.0</sub> | **12.7**<br><sub>14.0 · 10.0 · 14.0</sub> | **2.0**<br><sub>2.0 · 0.0 · 4.0</sub> | **12.0**<br><sub>10.0 · 12.0 · 14.0</sub> | **42.0**<br><sub>34.0 · 48.0 · 44.0</sub> | **20.7**<br><sub>24.0 · 16.0 · 22.0</sub> | **38.0**<br><sub>42.0 · 30.0 · 42.0</sub> |
-| Marked Mugs | **30.7**<br><sub>26.0 · 30.0 · 36.0</sub> | **36.0**<br><sub>34.0 · 34.0 · 40.0</sub> | **37.3**<br><sub>38.0 · 36.0 · 38.0</sub> | **25.3**<br><sub>22.0 · 30.0 · 24.0</sub> | **34.7**<br><sub>36.0 · 30.0 · 38.0</sub> | **58.7**<br><sub>54.0 · 64.0 · 58.0</sub> | **40.7**<br><sub>46.0 · 38.0 · 38.0</sub> | **47.3**<br><sub>48.0 · 48.0 · 46.0</sub> |
-| Unfamiliar Containers | **8.7**<br><sub>10.0 · 6.0 · 10.0</sub> | **9.3**<br><sub>12.0 · 2.0 · 14.0</sub> | **5.3**<br><sub>10.0 · 4.0 · 2.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **4.7**<br><sub>8.0 · 2.0 · 4.0</sub> | **16.7**<br><sub>10.0 · 16.0 · 24.0</sub> | **17.3**<br><sub>16.0 · 20.0 · 16.0</sub> | **28.7**<br><sub>26.0 · 30.0 · 30.0</sub> |
-| Search Room | **60.0**<br><sub>58.0 · 68.0 · 54.0</sub> | **64.7**<br><sub>62.0 · 62.0 · 70.0</sub> | **70.7**<br><sub>68.0 · 72.0 · 72.0</sub> | **4.0**<br><sub>4.0 · 4.0 · 4.0</sub> | **62.0**<br><sub>62.0 · 56.0 · 68.0</sub> | **94.7**<br><sub>96.0 · 96.0 · 92.0</sub> | **74.7**<br><sub>76.0 · 76.0 · 72.0</sub> | **80.7**<br><sub>84.0 · 80.0 · 78.0</sub> |
-| Blackout Search | **50.7**<br><sub>46.0 · 42.0 · 64.0</sub> | **54.0**<br><sub>48.0 · 58.0 · 56.0</sub> | **54.7**<br><sub>48.0 · 56.0 · 60.0</sub> | **2.0**<br><sub>2.0 · 2.0 · 2.0</sub> | **47.3**<br><sub>48.0 · 54.0 · 40.0</sub> | **91.3**<br><sub>94.0 · 90.0 · 90.0</sub> | **68.0**<br><sub>72.0 · 64.0 · 68.0</sub> | **78.0**<br><sub>74.0 · 82.0 · 78.0</sub> |
-| Locked Storage | **69.3**<br><sub>72.0 · 66.0 · 70.0</sub> | **66.7**<br><sub>66.0 · 72.0 · 62.0</sub> | **61.3**<br><sub>70.0 · 50.0 · 64.0</sub> | **14.7**<br><sub>14.0 · 12.0 · 18.0</sub> | **62.0**<br><sub>62.0 · 62.0 · 62.0</sub> | **75.3**<br><sub>72.0 · 82.0 · 72.0</sub> | **77.3**<br><sub>80.0 · 74.0 · 78.0</sub> | **81.3**<br><sub>78.0 · 76.0 · 90.0</sub> |
-| Puzzle Box | **44.7**<br><sub>50.0 · 42.0 · 42.0</sub> | **38.7**<br><sub>44.0 · 34.0 · 38.0</sub> | **32.7**<br><sub>34.0 · 32.0 · 32.0</sub> | **6.0**<br><sub>10.0 · 6.0 · 2.0</sub> | **31.3**<br><sub>28.0 · 34.0 · 32.0</sub> | **43.3**<br><sub>44.0 · 40.0 · 46.0</sub> | **38.0**<br><sub>48.0 · 36.0 · 30.0</sub> | **41.3**<br><sub>34.0 · 46.0 · 44.0</sub> |
-| Stamps | **4.0**<br><sub>2.0 · 6.0 · 4.0</sub> | **6.0**<br><sub>4.0 · 6.0 · 8.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **8.0**<br><sub>6.0 · 10.0 · 8.0</sub> | **7.3**<br><sub>8.0 · 8.0 · 6.0</sub> | **6.7**<br><sub>6.0 · 8.0 · 6.0</sub> |
-| Wobbly Stand | **95.3**<br><sub>96.0 · 96.0 · 94.0</sub> | **94.7**<br><sub>96.0 · 92.0 · 96.0</sub> | **90.7**<br><sub>90.0 · 90.0 · 92.0</sub> | **64.0**<br><sub>66.0 · 54.0 · 72.0</sub> | **92.7**<br><sub>96.0 · 90.0 · 92.0</sub> | **96.7**<br><sub>100.0 · 98.0 · 92.0</sub> | **97.3**<br><sub>94.0 · 100.0 · 98.0</sub> | **98.7**<br><sub>96.0 · 100.0 · 100.0</sub> |
-| **Overall** | **39.6**<br><sub>39.0 · 39.4 · 40.4</sub> | **41.3**<br><sub>41.0 · 39.4 · 43.4</sub> | **38.3**<br><sub>40.2 · 36.4 · 38.4</sub> | **12.6**<br><sub>12.8 · 11.6 · 13.4</sub> | **36.9**<br><sub>37.0 · 36.2 · 37.6</sub> | **57.1**<br><sub>55.4 · 58.4 · 57.4</sub> | **47.3**<br><sub>49.4 · 45.8 · 46.6</sub> | **54.0**<br><sub>52.6 · 53.6 · 55.8</sub> |
-
-#### Qwen3-VL-4B-Thinking
-
-| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB (GRPO) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Odd Parcel | **12.0**<br><sub>12.0 · 18.0 · 6.0</sub> | **23.3**<br><sub>30.0 · 28.0 · 12.0</sub> | **28.0**<br><sub>30.0 · 26.0 · 28.0</sub> | **2.7**<br><sub>4.0 · 0.0 · 4.0</sub> | **12.7**<br><sub>12.0 · 10.0 · 16.0</sub> | **15.3**<br><sub>10.0 · 14.0 · 22.0</sub> | **36.7**<br><sub>44.0 · 32.0 · 34.0</sub> | **72.7**<br><sub>66.0 · 80.0 · 72.0</sub> |
-| Painted Cubes | **4.0**<br><sub>4.0 · 6.0 · 2.0</sub> | **6.7**<br><sub>4.0 · 6.0 · 10.0</sub> | **12.0**<br><sub>12.0 · 16.0 · 8.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **4.0**<br><sub>6.0 · 2.0 · 4.0</sub> | **10.0**<br><sub>10.0 · 8.0 · 12.0</sub> | **10.7**<br><sub>14.0 · 10.0 · 8.0</sub> | **45.3**<br><sub>48.0 · 44.0 · 44.0</sub> |
-| Marked Mugs | **20.0**<br><sub>20.0 · 18.0 · 22.0</sub> | **24.7**<br><sub>22.0 · 28.0 · 24.0</sub> | **38.7**<br><sub>42.0 · 38.0 · 36.0</sub> | **4.0**<br><sub>6.0 · 2.0 · 4.0</sub> | **17.3**<br><sub>18.0 · 16.0 · 18.0</sub> | **8.7**<br><sub>10.0 · 6.0 · 10.0</sub> | **40.7**<br><sub>44.0 · 38.0 · 40.0</sub> | **53.3**<br><sub>54.0 · 52.0 · 54.0</sub> |
-| Unfamiliar Containers | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **0.7**<br><sub>2.0 · 0.0 · 0.0</sub> | **1.3**<br><sub>0.0 · 2.0 · 2.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **1.3**<br><sub>0.0 · 2.0 · 2.0</sub> | **5.3**<br><sub>8.0 · 2.0 · 6.0</sub> | **40.0**<br><sub>40.0 · 40.0 · 40.0</sub> |
-| Search Room | **38.0**<br><sub>40.0 · 42.0 · 32.0</sub> | **56.7**<br><sub>54.0 · 56.0 · 60.0</sub> | **51.3**<br><sub>56.0 · 54.0 · 44.0</sub> | **14.0**<br><sub>14.0 · 18.0 · 10.0</sub> | **30.7**<br><sub>36.0 · 28.0 · 28.0</sub> | **75.3**<br><sub>78.0 · 82.0 · 66.0</sub> | **76.0**<br><sub>80.0 · 72.0 · 76.0</sub> | **89.3**<br><sub>86.0 · 96.0 · 86.0</sub> |
-| Blackout Search | **11.3**<br><sub>10.0 · 16.0 · 8.0</sub> | **28.0**<br><sub>28.0 · 24.0 · 32.0</sub> | **30.0**<br><sub>24.0 · 32.0 · 34.0</sub> | **1.3**<br><sub>0.0 · 4.0 · 0.0</sub> | **7.3**<br><sub>6.0 · 4.0 · 12.0</sub> | **64.7**<br><sub>66.0 · 64.0 · 64.0</sub> | **49.3**<br><sub>58.0 · 48.0 · 42.0</sub> | **82.7**<br><sub>86.0 · 80.0 · 82.0</sub> |
-| Locked Storage | **69.3**<br><sub>66.0 · 70.0 · 72.0</sub> | **68.0**<br><sub>64.0 · 74.0 · 66.0</sub> | **68.7**<br><sub>64.0 · 72.0 · 70.0</sub> | **54.0**<br><sub>58.0 · 48.0 · 56.0</sub> | **65.3**<br><sub>64.0 · 64.0 · 68.0</sub> | **81.3**<br><sub>80.0 · 84.0 · 80.0</sub> | **82.7**<br><sub>84.0 · 78.0 · 86.0</sub> | **83.3**<br><sub>82.0 · 90.0 · 78.0</sub> |
-| Puzzle Box | **28.7**<br><sub>30.0 · 28.0 · 28.0</sub> | **34.0**<br><sub>32.0 · 32.0 · 38.0</sub> | **19.3**<br><sub>14.0 · 24.0 · 20.0</sub> | **33.3**<br><sub>32.0 · 26.0 · 42.0</sub> | **12.7**<br><sub>20.0 · 10.0 · 8.0</sub> | **33.3**<br><sub>40.0 · 30.0 · 30.0</sub> | **24.7**<br><sub>24.0 · 30.0 · 20.0</sub> | **43.3**<br><sub>40.0 · 44.0 · 46.0</sub> |
-| Stamps | **0.7**<br><sub>0.0 · 0.0 · 2.0</sub> | **0.7**<br><sub>0.0 · 2.0 · 0.0</sub> | **0.7**<br><sub>0.0 · 2.0 · 0.0</sub> | **0.7**<br><sub>0.0 · 2.0 · 0.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **1.3**<br><sub>0.0 · 0.0 · 4.0</sub> | **0.7**<br><sub>0.0 · 0.0 · 2.0</sub> | **2.0**<br><sub>2.0 · 4.0 · 0.0</sub> |
-| Wobbly Stand | **100.0**<br><sub>100.0 · 100.0 · 100.0</sub> | **97.3**<br><sub>98.0 · 100.0 · 94.0</sub> | **94.7**<br><sub>92.0 · 96.0 · 96.0</sub> | **98.7**<br><sub>98.0 · 98.0 · 100.0</sub> | **93.3**<br><sub>90.0 · 94.0 · 96.0</sub> | **96.0**<br><sub>96.0 · 96.0 · 96.0</sub> | **99.3**<br><sub>100.0 · 98.0 · 100.0</sub> | **100.0**<br><sub>100.0 · 100.0 · 100.0</sub> |
-| **Overall** | **28.4**<br><sub>28.2 · 29.8 · 27.2</sub> | **34.0**<br><sub>33.4 · 35.0 · 33.6</sub> | **34.5**<br><sub>33.4 · 36.2 · 33.8</sub> | **20.9**<br><sub>21.2 · 19.8 · 21.6</sub> | **24.3**<br><sub>25.2 · 22.8 · 25.0</sub> | **38.7**<br><sub>39.0 · 38.6 · 38.6</sub> | **42.6**<br><sub>45.6 · 40.8 · 41.4</sub> | **61.2**<br><sub>60.4 · 63.0 · 60.2</sub> |
-
-#### Qwen3-VL-8B-Thinking
-
-| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB (GRPO) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Odd Parcel | **39.3**<br><sub>42.0 · 38.0 · 38.0</sub> | **43.3**<br><sub>40.0 · 40.0 · 50.0</sub> | **38.7**<br><sub>34.0 · 44.0 · 38.0</sub> | **42.7**<br><sub>46.0 · 42.0 · 40.0</sub> | **31.3**<br><sub>32.0 · 32.0 · 30.0</sub> | **46.0**<br><sub>42.0 · 48.0 · 48.0</sub> | **50.0**<br><sub>44.0 · 52.0 · 54.0</sub> | **70.0**<br><sub>64.0 · 70.0 · 76.0</sub> |
-| Painted Cubes | **9.3**<br><sub>12.0 · 8.0 · 8.0</sub> | **14.0**<br><sub>12.0 · 14.0 · 16.0</sub> | **17.3**<br><sub>16.0 · 18.0 · 18.0</sub> | **13.3**<br><sub>16.0 · 10.0 · 14.0</sub> | **14.0**<br><sub>14.0 · 18.0 · 10.0</sub> | **30.7**<br><sub>38.0 · 26.0 · 28.0</sub> | **25.3**<br><sub>20.0 · 28.0 · 28.0</sub> | **53.3**<br><sub>54.0 · 54.0 · 52.0</sub> |
-| Marked Mugs | **28.0**<br><sub>24.0 · 30.0 · 30.0</sub> | **27.3**<br><sub>26.0 · 28.0 · 28.0</sub> | **40.0**<br><sub>44.0 · 38.0 · 38.0</sub> | **29.3**<br><sub>28.0 · 30.0 · 30.0</sub> | **25.3**<br><sub>24.0 · 24.0 · 28.0</sub> | **48.0**<br><sub>44.0 · 44.0 · 56.0</sub> | **45.3**<br><sub>48.0 · 46.0 · 42.0</sub> | **54.7**<br><sub>52.0 · 56.0 · 56.0</sub> |
-| Unfamiliar Containers | **4.7**<br><sub>4.0 · 4.0 · 6.0</sub> | **3.3**<br><sub>10.0 · 0.0 · 0.0</sub> | **6.7**<br><sub>12.0 · 4.0 · 4.0</sub> | **10.0**<br><sub>8.0 · 12.0 · 10.0</sub> | **2.7**<br><sub>0.0 · 4.0 · 4.0</sub> | **20.7**<br><sub>18.0 · 16.0 · 28.0</sub> | **6.7**<br><sub>6.0 · 12.0 · 2.0</sub> | **40.0**<br><sub>42.0 · 42.0 · 36.0</sub> |
-| Search Room | **40.7**<br><sub>38.0 · 44.0 · 40.0</sub> | **51.3**<br><sub>50.0 · 52.0 · 52.0</sub> | **52.7**<br><sub>56.0 · 48.0 · 54.0</sub> | **45.3**<br><sub>44.0 · 40.0 · 52.0</sub> | **46.0**<br><sub>44.0 · 52.0 · 42.0</sub> | **83.3**<br><sub>82.0 · 86.0 · 82.0</sub> | **74.7**<br><sub>70.0 · 82.0 · 72.0</sub> | **87.3**<br><sub>88.0 · 90.0 · 84.0</sub> |
-| Blackout Search | **20.7**<br><sub>12.0 · 22.0 · 28.0</sub> | **43.3**<br><sub>48.0 · 46.0 · 36.0</sub> | **48.7**<br><sub>42.0 · 54.0 · 50.0</sub> | **39.3**<br><sub>50.0 · 32.0 · 36.0</sub> | **17.3**<br><sub>22.0 · 12.0 · 18.0</sub> | **76.7**<br><sub>78.0 · 82.0 · 70.0</sub> | **59.3**<br><sub>54.0 · 64.0 · 60.0</sub> | **88.7**<br><sub>94.0 · 88.0 · 84.0</sub> |
-| Locked Storage | **86.7**<br><sub>92.0 · 84.0 · 84.0</sub> | **80.0**<br><sub>84.0 · 82.0 · 74.0</sub> | **84.7**<br><sub>86.0 · 78.0 · 90.0</sub> | **87.3**<br><sub>88.0 · 82.0 · 92.0</sub> | **79.3**<br><sub>80.0 · 82.0 · 76.0</sub> | **79.3**<br><sub>80.0 · 76.0 · 82.0</sub> | **83.3**<br><sub>80.0 · 78.0 · 92.0</sub> | **86.0**<br><sub>78.0 · 88.0 · 92.0</sub> |
-| Puzzle Box | **50.0**<br><sub>44.0 · 52.0 · 54.0</sub> | **51.3**<br><sub>50.0 · 52.0 · 52.0</sub> | **48.0**<br><sub>48.0 · 52.0 · 44.0</sub> | **41.3**<br><sub>38.0 · 42.0 · 44.0</sub> | **50.0**<br><sub>54.0 · 46.0 · 50.0</sub> | **40.7**<br><sub>36.0 · 38.0 · 48.0</sub> | **40.7**<br><sub>36.0 · 38.0 · 48.0</sub> | **55.3**<br><sub>52.0 · 58.0 · 56.0</sub> |
-| Stamps | **0.7**<br><sub>0.0 · 2.0 · 0.0</sub> | **0.7**<br><sub>0.0 · 2.0 · 0.0</sub> | **0.7**<br><sub>0.0 · 2.0 · 0.0</sub> | **0.7**<br><sub>0.0 · 2.0 · 0.0</sub> | **1.3**<br><sub>2.0 · 0.0 · 2.0</sub> | **1.3**<br><sub>2.0 · 0.0 · 2.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **0.7**<br><sub>0.0 · 0.0 · 2.0</sub> |
-| Wobbly Stand | **82.0**<br><sub>80.0 · 82.0 · 84.0</sub> | **83.3**<br><sub>86.0 · 78.0 · 86.0</sub> | **87.3**<br><sub>92.0 · 90.0 · 80.0</sub> | **82.7**<br><sub>86.0 · 84.0 · 78.0</sub> | **80.0**<br><sub>86.0 · 84.0 · 70.0</sub> | **87.3**<br><sub>94.0 · 84.0 · 84.0</sub> | **86.7**<br><sub>78.0 · 90.0 · 92.0</sub> | **91.3**<br><sub>90.0 · 92.0 · 92.0</sub> |
-| **Overall** | **36.2**<br><sub>34.8 · 36.6 · 37.2</sub> | **39.8**<br><sub>40.6 · 39.4 · 39.4</sub> | **42.5**<br><sub>43.0 · 42.8 · 41.6</sub> | **39.2**<br><sub>40.4 · 37.6 · 39.6</sub> | **34.7**<br><sub>35.8 · 35.4 · 33.0</sub> | **51.4**<br><sub>51.4 · 50.0 · 52.8</sub> | **47.2**<br><sub>43.6 · 49.0 · 49.0</sub> | **62.7**<br><sub>61.4 · 63.8 · 63.0</sub> |
-
-PPO (belief + action) = adapter-50.
-
-### 2. Pro-Worlds (normal board; no training on Pro-Worlds; tested on all 15 games)
-
-#### Qwen3.5-4B
-
-| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB (GRPO) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Face | **15.0**<br><sub>20.0 · 15.0 · 10.0</sub> | **18.3**<br><sub>20.0 · 20.0 · 15.0</sub> | **10.0**<br><sub>15.0 · 10.0 · 5.0</sub> | **8.3**<br><sub>5.0 · 10.0 · 10.0</sub> | **25.0**<br><sub>15.0 · 20.0 · 40.0</sub> | **20.0**<br><sub>15.0 · 25.0 · 20.0</sub> | **15.0**<br><sub>15.0 · 10.0 · 20.0</sub> | **25.0**<br><sub>30.0 · 20.0 · 25.0</sub> |
-| Fish | **16.7**<br><sub>15.0 · 20.0 · 15.0</sub> | **20.0**<br><sub>15.0 · 25.0 · 20.0</sub> | **8.3**<br><sub>5.0 · 15.0 · 5.0</sub> | **1.7**<br><sub>0.0 · 0.0 · 5.0</sub> | **11.7**<br><sub>20.0 · 5.0 · 10.0</sub> | **23.3**<br><sub>30.0 · 25.0 · 15.0</sub> | **18.3**<br><sub>20.0 · 10.0 · 25.0</sub> | **23.3**<br><sub>20.0 · 25.0 · 25.0</sub> |
-| Turtle | **31.7**<br><sub>35.0 · 25.0 · 35.0</sub> | **28.3**<br><sub>25.0 · 30.0 · 30.0</sub> | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> | **16.7**<br><sub>20.0 · 10.0 · 20.0</sub> | **6.7**<br><sub>10.0 · 0.0 · 10.0</sub> | **31.7**<br><sub>35.0 · 35.0 · 25.0</sub> | **35.0**<br><sub>45.0 · 30.0 · 30.0</sub> | **30.0**<br><sub>35.0 · 20.0 · 35.0</sub> |
-| Balloon | **31.7**<br><sub>20.0 · 45.0 · 30.0</sub> | **33.3**<br><sub>40.0 · 25.0 · 35.0</sub> | **11.7**<br><sub>10.0 · 5.0 · 20.0</sub> | **5.0**<br><sub>0.0 · 0.0 · 15.0</sub> | **10.0**<br><sub>15.0 · 15.0 · 0.0</sub> | **51.7**<br><sub>55.0 · 50.0 · 50.0</sub> | **48.3**<br><sub>50.0 · 40.0 · 55.0</sub> | **43.3**<br><sub>30.0 · 55.0 · 45.0</sub> |
-| Rocket | **10.0**<br><sub>15.0 · 5.0 · 10.0</sub> | **16.7**<br><sub>10.0 · 20.0 · 20.0</sub> | **13.3**<br><sub>5.0 · 15.0 · 20.0</sub> | **16.7**<br><sub>15.0 · 15.0 · 20.0</sub> | **13.3**<br><sub>10.0 · 20.0 · 10.0</sub> | **18.3**<br><sub>15.0 · 20.0 · 20.0</sub> | **21.7**<br><sub>15.0 · 20.0 · 30.0</sub> | **15.0**<br><sub>15.0 · 10.0 · 20.0</sub> |
-| Sailboat | **30.0**<br><sub>35.0 · 25.0 · 30.0</sub> | **43.3**<br><sub>30.0 · 65.0 · 35.0</sub> | **10.0**<br><sub>15.0 · 10.0 · 5.0</sub> | **6.7**<br><sub>10.0 · 5.0 · 5.0</sub> | **18.3**<br><sub>20.0 · 15.0 · 20.0</sub> | **36.7**<br><sub>40.0 · 30.0 · 40.0</sub> | **43.3**<br><sub>40.0 · 55.0 · 35.0</sub> | **40.0**<br><sub>40.0 · 40.0 · 40.0</sub> |
-| Barn | **10.0**<br><sub>10.0 · 15.0 · 5.0</sub> | **21.7**<br><sub>25.0 · 20.0 · 20.0</sub> | **16.7**<br><sub>30.0 · 5.0 · 15.0</sub> | **8.3**<br><sub>10.0 · 5.0 · 10.0</sub> | **13.3**<br><sub>10.0 · 10.0 · 20.0</sub> | **35.0**<br><sub>35.0 · 35.0 · 35.0</sub> | **30.0**<br><sub>35.0 · 40.0 · 15.0</sub> | **48.3**<br><sub>30.0 · 65.0 · 50.0</sub> |
-| Lantern | **26.7**<br><sub>25.0 · 35.0 · 20.0</sub> | **21.7**<br><sub>25.0 · 20.0 · 20.0</sub> | **13.3**<br><sub>5.0 · 20.0 · 15.0</sub> | **13.3**<br><sub>10.0 · 0.0 · 30.0</sub> | **13.3**<br><sub>10.0 · 20.0 · 10.0</sub> | **21.7**<br><sub>15.0 · 20.0 · 30.0</sub> | **13.3**<br><sub>10.0 · 15.0 · 15.0</sub> | **21.7**<br><sub>30.0 · 20.0 · 15.0</sub> |
-| **Seen (8 games)** | **21.5**<br><sub>21.9 · 23.1 · 19.4</sub> | **25.4**<br><sub>23.8 · 28.1 · 24.4</sub> | **11.1**<br><sub>11.3 · 10.6 · 11.3</sub> | **9.6**<br><sub>8.8 · 5.6 · 14.4</sub> | **14.0**<br><sub>13.8 · 13.1 · 15.0</sub> | **29.8**<br><sub>30.0 · 30.0 · 29.4</sub> | **28.1**<br><sub>28.8 · 27.5 · 28.1</sub> | **30.9**<br><sub>28.8 · 31.9 · 31.9</sub> |
-| Jigsaw | **5.0**<br><sub>10.0 · 0.0 · 5.0</sub> | **8.3**<br><sub>5.0 · 10.0 · 10.0</sub> | **6.7**<br><sub>5.0 · 0.0 · 15.0</sub> | **5.0**<br><sub>5.0 · 0.0 · 10.0</sub> | **6.7**<br><sub>5.0 · 5.0 · 10.0</sub> | **6.7**<br><sub>5.0 · 0.0 · 15.0</sub> | **10.0**<br><sub>10.0 · 15.0 · 5.0</sub> | **23.3**<br><sub>25.0 · 30.0 · 15.0</sub> |
-| Kaleidoscope | **15.0**<br><sub>20.0 · 5.0 · 20.0</sub> | **21.7**<br><sub>20.0 · 25.0 · 20.0</sub> | **20.0**<br><sub>10.0 · 15.0 · 35.0</sub> | **25.0**<br><sub>35.0 · 20.0 · 20.0</sub> | **25.0**<br><sub>30.0 · 25.0 · 20.0</sub> | **25.0**<br><sub>30.0 · 20.0 · 25.0</sub> | **25.0**<br><sub>15.0 · 30.0 · 30.0</sub> | **30.0**<br><sub>50.0 · 20.0 · 20.0</sub> |
-| Bird | **15.0**<br><sub>25.0 · 15.0 · 5.0</sub> | **8.3**<br><sub>15.0 · 5.0 · 5.0</sub> | **13.3**<br><sub>20.0 · 20.0 · 0.0</sub> | **10.0**<br><sub>10.0 · 5.0 · 15.0</sub> | **10.0**<br><sub>10.0 · 10.0 · 10.0</sub> | **16.7**<br><sub>15.0 · 25.0 · 10.0</sub> | **18.3**<br><sub>20.0 · 25.0 · 10.0</sub> | **8.3**<br><sub>15.0 · 10.0 · 0.0</sub> |
-| Recipe | **13.3**<br><sub>10.0 · 15.0 · 15.0</sub> | **25.0**<br><sub>20.0 · 25.0 · 30.0</sub> | **18.3**<br><sub>15.0 · 35.0 · 5.0</sub> | **15.0**<br><sub>20.0 · 10.0 · 15.0</sub> | **13.3**<br><sub>5.0 · 10.0 · 25.0</sub> | **26.7**<br><sub>25.0 · 30.0 · 25.0</sub> | **33.3**<br><sub>35.0 · 30.0 · 35.0</sub> | **35.0**<br><sub>25.0 · 30.0 · 50.0</sub> |
-| Bell | **30.0**<br><sub>30.0 · 30.0 · 30.0</sub> | **35.0**<br><sub>30.0 · 35.0 · 40.0</sub> | **16.7**<br><sub>20.0 · 10.0 · 20.0</sub> | **15.0**<br><sub>20.0 · 5.0 · 20.0</sub> | **25.0**<br><sub>20.0 · 25.0 · 30.0</sub> | **48.3**<br><sub>45.0 · 55.0 · 45.0</sub> | **50.0**<br><sub>50.0 · 60.0 · 40.0</sub> | **50.0**<br><sub>55.0 · 50.0 · 45.0</sub> |
-| Bee | **31.7**<br><sub>45.0 · 25.0 · 25.0</sub> | **31.7**<br><sub>40.0 · 20.0 · 35.0</sub> | **28.3**<br><sub>35.0 · 25.0 · 25.0</sub> | **16.7**<br><sub>15.0 · 25.0 · 10.0</sub> | **21.7**<br><sub>20.0 · 15.0 · 30.0</sub> | **48.3**<br><sub>50.0 · 45.0 · 50.0</sub> | **36.7**<br><sub>50.0 · 30.0 · 30.0</sub> | **46.7**<br><sub>45.0 · 40.0 · 55.0</sub> |
-| Candle | **21.7**<br><sub>20.0 · 25.0 · 20.0</sub> | **25.0**<br><sub>25.0 · 15.0 · 35.0</sub> | **11.7**<br><sub>10.0 · 5.0 · 20.0</sub> | **10.0**<br><sub>5.0 · 5.0 · 20.0</sub> | **13.3**<br><sub>10.0 · 10.0 · 20.0</sub> | **26.7**<br><sub>30.0 · 25.0 · 25.0</sub> | **23.3**<br><sub>25.0 · 25.0 · 20.0</sub> | **41.7**<br><sub>45.0 · 35.0 · 45.0</sub> |
-| **Unseen (7 games)** | **18.8**<br><sub>22.9 · 16.4 · 17.1</sub> | **22.1**<br><sub>22.1 · 19.3 · 25.0</sub> | **16.4**<br><sub>16.4 · 15.7 · 17.1</sub> | **13.8**<br><sub>15.7 · 10.0 · 15.7</sub> | **16.4**<br><sub>14.3 · 14.3 · 20.7</sub> | **28.4**<br><sub>28.6 · 28.6 · 27.9</sub> | **28.1**<br><sub>29.3 · 30.7 · 24.3</sub> | **33.6**<br><sub>37.1 · 30.7 · 32.9</sub> |
-| **Overall** | **20.2**<br><sub>22.3 · 20.0 · 18.3</sub> | **23.9**<br><sub>23.0 · 24.0 · 24.7</sub> | **13.6**<br><sub>13.7 · 13.0 · 14.0</sub> | **11.6**<br><sub>12.0 · 7.7 · 15.0</sub> | **15.1**<br><sub>14.0 · 13.7 · 17.7</sub> | **29.1**<br><sub>29.3 · 29.3 · 28.7</sub> | **28.1**<br><sub>29.0 · 29.0 · 26.3</sub> | **32.1**<br><sub>32.7 · 31.3 · 32.3</sub> |
-
-#### Qwen3-VL-4B-Thinking
-
-| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB (GRPO) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Face | **11.7**<br><sub>10.0 · 15.0 · 10.0</sub> | **20.0**<br><sub>20.0 · 20.0 · 20.0</sub> | **10.0**<br><sub>15.0 · 5.0 · 10.0</sub> | **10.0**<br><sub>5.0 · 10.0 · 15.0</sub> | **13.3**<br><sub>20.0 · 10.0 · 10.0</sub> | **13.3**<br><sub>15.0 · 10.0 · 15.0</sub> | **11.7**<br><sub>15.0 · 10.0 · 10.0</sub> | **16.7**<br><sub>15.0 · 10.0 · 25.0</sub> |
-| Fish | **3.3**<br><sub>0.0 · 5.0 · 5.0</sub> | **11.7**<br><sub>15.0 · 10.0 · 10.0</sub> | **5.0**<br><sub>0.0 · 0.0 · 15.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **8.3**<br><sub>10.0 · 5.0 · 10.0</sub> | **3.3**<br><sub>5.0 · 5.0 · 0.0</sub> | **16.7**<br><sub>25.0 · 20.0 · 5.0</sub> | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> |
-| Turtle | **21.7**<br><sub>20.0 · 25.0 · 20.0</sub> | **15.0**<br><sub>5.0 · 25.0 · 15.0</sub> | **31.7**<br><sub>30.0 · 30.0 · 35.0</sub> | **20.0**<br><sub>15.0 · 30.0 · 15.0</sub> | **18.3**<br><sub>10.0 · 15.0 · 30.0</sub> | **13.3**<br><sub>10.0 · 5.0 · 25.0</sub> | **33.3**<br><sub>35.0 · 35.0 · 30.0</sub> | **40.0**<br><sub>25.0 · 40.0 · 55.0</sub> |
-| Balloon | **21.7**<br><sub>25.0 · 20.0 · 20.0</sub> | **31.7**<br><sub>45.0 · 25.0 · 25.0</sub> | **36.7**<br><sub>40.0 · 35.0 · 35.0</sub> | **16.7**<br><sub>10.0 · 25.0 · 15.0</sub> | **21.7**<br><sub>20.0 · 15.0 · 30.0</sub> | **8.3**<br><sub>5.0 · 15.0 · 5.0</sub> | **38.3**<br><sub>35.0 · 45.0 · 35.0</sub> | **40.0**<br><sub>55.0 · 45.0 · 20.0</sub> |
-| Rocket | **28.3**<br><sub>35.0 · 25.0 · 25.0</sub> | **18.3**<br><sub>20.0 · 20.0 · 15.0</sub> | **21.7**<br><sub>25.0 · 25.0 · 15.0</sub> | **30.0**<br><sub>30.0 · 25.0 · 35.0</sub> | **26.7**<br><sub>30.0 · 30.0 · 20.0</sub> | **21.7**<br><sub>35.0 · 10.0 · 20.0</sub> | **35.0**<br><sub>35.0 · 30.0 · 40.0</sub> | **40.0**<br><sub>30.0 · 45.0 · 45.0</sub> |
-| Sailboat | **21.7**<br><sub>25.0 · 25.0 · 15.0</sub> | **21.7**<br><sub>25.0 · 25.0 · 15.0</sub> | **23.3**<br><sub>30.0 · 25.0 · 15.0</sub> | **13.3**<br><sub>10.0 · 15.0 · 15.0</sub> | **15.0**<br><sub>20.0 · 15.0 · 10.0</sub> | **18.3**<br><sub>20.0 · 20.0 · 15.0</sub> | **20.0**<br><sub>25.0 · 15.0 · 20.0</sub> | **26.7**<br><sub>30.0 · 25.0 · 25.0</sub> |
-| Barn | **16.7**<br><sub>20.0 · 15.0 · 15.0</sub> | **13.3**<br><sub>15.0 · 10.0 · 15.0</sub> | **21.7**<br><sub>25.0 · 20.0 · 20.0</sub> | **10.0**<br><sub>5.0 · 10.0 · 15.0</sub> | **8.3**<br><sub>5.0 · 20.0 · 0.0</sub> | **18.3**<br><sub>5.0 · 30.0 · 20.0</sub> | **23.3**<br><sub>25.0 · 20.0 · 25.0</sub> | **36.7**<br><sub>40.0 · 35.0 · 35.0</sub> |
-| Lantern | **13.3**<br><sub>20.0 · 10.0 · 10.0</sub> | **18.3**<br><sub>20.0 · 10.0 · 25.0</sub> | **13.3**<br><sub>15.0 · 15.0 · 10.0</sub> | **11.7**<br><sub>10.0 · 10.0 · 15.0</sub> | **15.0**<br><sub>20.0 · 10.0 · 15.0</sub> | **15.0**<br><sub>25.0 · 15.0 · 5.0</sub> | **16.7**<br><sub>10.0 · 15.0 · 25.0</sub> | **30.0**<br><sub>25.0 · 40.0 · 25.0</sub> |
-| **Seen (8 games)** | **17.3**<br><sub>19.4 · 17.5 · 15.0</sub> | **18.7**<br><sub>20.6 · 18.1 · 17.5</sub> | **20.4**<br><sub>22.5 · 19.4 · 19.4</sub> | **13.9**<br><sub>10.6 · 15.6 · 15.6</sub> | **15.8**<br><sub>16.9 · 15.0 · 15.6</sub> | **14.0**<br><sub>15.0 · 13.8 · 13.1</sub> | **24.4**<br><sub>25.6 · 23.8 · 23.8</sub> | **29.4**<br><sub>28.1 · 30.6 · 29.4</sub> |
-| Jigsaw | **6.7**<br><sub>5.0 · 5.0 · 10.0</sub> | **6.7**<br><sub>10.0 · 5.0 · 5.0</sub> | **13.3**<br><sub>10.0 · 15.0 · 15.0</sub> | **3.3**<br><sub>5.0 · 5.0 · 0.0</sub> | **6.7**<br><sub>5.0 · 10.0 · 5.0</sub> | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> | **8.3**<br><sub>10.0 · 5.0 · 10.0</sub> |
-| Kaleidoscope | **21.7**<br><sub>20.0 · 25.0 · 20.0</sub> | **15.0**<br><sub>5.0 · 10.0 · 30.0</sub> | **16.7**<br><sub>10.0 · 15.0 · 25.0</sub> | **20.0**<br><sub>15.0 · 25.0 · 20.0</sub> | **10.0**<br><sub>10.0 · 10.0 · 10.0</sub> | **20.0**<br><sub>25.0 · 15.0 · 20.0</sub> | **23.3**<br><sub>20.0 · 20.0 · 30.0</sub> | **18.3**<br><sub>15.0 · 15.0 · 25.0</sub> |
-| Bird | **20.0**<br><sub>20.0 · 15.0 · 25.0</sub> | **15.0**<br><sub>5.0 · 20.0 · 20.0</sub> | **20.0**<br><sub>15.0 · 15.0 · 30.0</sub> | **10.0**<br><sub>10.0 · 10.0 · 10.0</sub> | **18.3**<br><sub>10.0 · 25.0 · 20.0</sub> | **13.3**<br><sub>15.0 · 10.0 · 15.0</sub> | **13.3**<br><sub>10.0 · 10.0 · 20.0</sub> | **6.7**<br><sub>5.0 · 5.0 · 10.0</sub> |
-| Recipe | **8.3**<br><sub>5.0 · 15.0 · 5.0</sub> | **11.7**<br><sub>15.0 · 15.0 · 5.0</sub> | **5.0**<br><sub>10.0 · 0.0 · 5.0</sub> | **10.0**<br><sub>10.0 · 5.0 · 15.0</sub> | **18.3**<br><sub>20.0 · 20.0 · 15.0</sub> | **20.0**<br><sub>20.0 · 15.0 · 25.0</sub> | **15.0**<br><sub>15.0 · 10.0 · 20.0</sub> | **28.3**<br><sub>30.0 · 35.0 · 20.0</sub> |
-| Bell | **21.7**<br><sub>15.0 · 20.0 · 30.0</sub> | **25.0**<br><sub>25.0 · 35.0 · 15.0</sub> | **28.3**<br><sub>35.0 · 35.0 · 15.0</sub> | **25.0**<br><sub>35.0 · 25.0 · 15.0</sub> | **30.0**<br><sub>35.0 · 25.0 · 30.0</sub> | **25.0**<br><sub>25.0 · 20.0 · 30.0</sub> | **50.0**<br><sub>45.0 · 60.0 · 45.0</sub> | **68.3**<br><sub>70.0 · 65.0 · 70.0</sub> |
-| Bee | **23.3**<br><sub>30.0 · 15.0 · 25.0</sub> | **30.0**<br><sub>25.0 · 35.0 · 30.0</sub> | **16.7**<br><sub>15.0 · 15.0 · 20.0</sub> | **23.3**<br><sub>20.0 · 25.0 · 25.0</sub> | **10.0**<br><sub>15.0 · 10.0 · 5.0</sub> | **16.7**<br><sub>20.0 · 5.0 · 25.0</sub> | **16.7**<br><sub>15.0 · 20.0 · 15.0</sub> | **28.3**<br><sub>30.0 · 30.0 · 25.0</sub> |
-| Candle | **18.3**<br><sub>20.0 · 25.0 · 10.0</sub> | **20.0**<br><sub>15.0 · 30.0 · 15.0</sub> | **13.3**<br><sub>15.0 · 15.0 · 10.0</sub> | **13.3**<br><sub>20.0 · 10.0 · 10.0</sub> | **8.3**<br><sub>5.0 · 10.0 · 10.0</sub> | **15.0**<br><sub>20.0 · 10.0 · 15.0</sub> | **28.3**<br><sub>30.0 · 25.0 · 30.0</sub> | **36.7**<br><sub>25.0 · 50.0 · 35.0</sub> |
-| **Unseen (7 games)** | **17.1**<br><sub>16.4 · 17.1 · 17.9</sub> | **17.6**<br><sub>14.3 · 21.4 · 17.1</sub> | **16.2**<br><sub>15.7 · 15.7 · 17.1</sub> | **15.0**<br><sub>16.4 · 15.0 · 13.6</sub> | **14.5**<br><sub>14.3 · 15.7 · 13.6</sub> | **16.4**<br><sub>18.6 · 11.4 · 19.3</sub> | **21.7**<br><sub>20.0 · 21.4 · 23.6</sub> | **27.9**<br><sub>26.4 · 29.3 · 27.9</sub> |
-| **Overall** | **17.2**<br><sub>18.0 · 17.3 · 16.3</sub> | **18.2**<br><sub>17.7 · 19.7 · 17.3</sub> | **18.4**<br><sub>19.3 · 17.7 · 18.3</sub> | **14.4**<br><sub>13.3 · 15.3 · 14.7</sub> | **15.2**<br><sub>15.7 · 15.3 · 14.7</sub> | **15.1**<br><sub>16.7 · 12.7 · 16.0</sub> | **23.1**<br><sub>23.0 · 22.7 · 23.7</sub> | **28.7**<br><sub>27.3 · 30.0 · 28.7</sub> |
-
-#### Qwen3-VL-8B-Thinking
-
-| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB (GRPO) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Face | **18.3**<br><sub>20.0 · 15.0 · 20.0</sub> | **13.3**<br><sub>10.0 · 5.0 · 25.0</sub> | **15.0**<br><sub>25.0 · 15.0 · 5.0</sub> | **11.7**<br><sub>15.0 · 10.0 · 10.0</sub> | **18.3**<br><sub>20.0 · 15.0 · 20.0</sub> | **16.7**<br><sub>15.0 · 15.0 · 20.0</sub> | **28.3**<br><sub>40.0 · 25.0 · 20.0</sub> | **16.7**<br><sub>25.0 · 15.0 · 10.0</sub> |
-| Fish | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> | **11.7**<br><sub>15.0 · 10.0 · 10.0</sub> | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> | **1.7**<br><sub>0.0 · 0.0 · 5.0</sub> | **3.3**<br><sub>0.0 · 5.0 · 5.0</sub> | **13.3**<br><sub>10.0 · 10.0 · 20.0</sub> | **15.0**<br><sub>20.0 · 10.0 · 15.0</sub> | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> |
-| Turtle | **15.0**<br><sub>25.0 · 5.0 · 15.0</sub> | **38.3**<br><sub>55.0 · 30.0 · 30.0</sub> | **21.7**<br><sub>30.0 · 10.0 · 25.0</sub> | **20.0**<br><sub>20.0 · 25.0 · 15.0</sub> | **18.3**<br><sub>20.0 · 10.0 · 25.0</sub> | **25.0**<br><sub>20.0 · 30.0 · 25.0</sub> | **45.0**<br><sub>55.0 · 30.0 · 50.0</sub> | **45.0**<br><sub>50.0 · 60.0 · 25.0</sub> |
-| Balloon | **11.7**<br><sub>10.0 · 20.0 · 5.0</sub> | **26.7**<br><sub>30.0 · 25.0 · 25.0</sub> | **30.0**<br><sub>35.0 · 25.0 · 30.0</sub> | **18.3**<br><sub>25.0 · 15.0 · 15.0</sub> | **11.7**<br><sub>15.0 · 10.0 · 10.0</sub> | **21.7**<br><sub>20.0 · 25.0 · 20.0</sub> | **40.0**<br><sub>45.0 · 40.0 · 35.0</sub> | **38.3**<br><sub>35.0 · 45.0 · 35.0</sub> |
-| Rocket | **28.3**<br><sub>15.0 · 25.0 · 45.0</sub> | **28.3**<br><sub>15.0 · 30.0 · 40.0</sub> | **30.0**<br><sub>20.0 · 30.0 · 40.0</sub> | **15.0**<br><sub>5.0 · 20.0 · 20.0</sub> | **13.3**<br><sub>20.0 · 10.0 · 10.0</sub> | **31.7**<br><sub>45.0 · 25.0 · 25.0</sub> | **40.0**<br><sub>55.0 · 40.0 · 25.0</sub> | **38.3**<br><sub>45.0 · 35.0 · 35.0</sub> |
-| Sailboat | **8.3**<br><sub>0.0 · 15.0 · 10.0</sub> | **25.0**<br><sub>30.0 · 15.0 · 30.0</sub> | **15.0**<br><sub>15.0 · 15.0 · 15.0</sub> | **8.3**<br><sub>5.0 · 0.0 · 20.0</sub> | **13.3**<br><sub>10.0 · 10.0 · 20.0</sub> | **21.7**<br><sub>30.0 · 5.0 · 30.0</sub> | **38.3**<br><sub>35.0 · 50.0 · 30.0</sub> | **31.7**<br><sub>25.0 · 35.0 · 35.0</sub> |
-| Barn | **11.7**<br><sub>10.0 · 15.0 · 10.0</sub> | **13.3**<br><sub>15.0 · 15.0 · 10.0</sub> | **18.3**<br><sub>25.0 · 10.0 · 20.0</sub> | **13.3**<br><sub>10.0 · 15.0 · 15.0</sub> | **15.0**<br><sub>20.0 · 15.0 · 10.0</sub> | **15.0**<br><sub>20.0 · 15.0 · 10.0</sub> | **38.3**<br><sub>50.0 · 40.0 · 25.0</sub> | **36.7**<br><sub>40.0 · 25.0 · 45.0</sub> |
-| Lantern | **20.0**<br><sub>15.0 · 20.0 · 25.0</sub> | **18.3**<br><sub>10.0 · 30.0 · 15.0</sub> | **28.3**<br><sub>25.0 · 20.0 · 40.0</sub> | **10.0**<br><sub>10.0 · 10.0 · 10.0</sub> | **18.3**<br><sub>5.0 · 25.0 · 25.0</sub> | **16.7**<br><sub>5.0 · 25.0 · 20.0</sub> | **16.7**<br><sub>15.0 · 20.0 · 15.0</sub> | **31.7**<br><sub>10.0 · 45.0 · 40.0</sub> |
-| **Seen (8 games)** | **14.8**<br><sub>12.5 · 15.0 · 16.9</sub> | **21.9**<br><sub>22.5 · 20.0 · 23.1</sub> | **20.4**<br><sub>22.5 · 16.3 · 22.5</sub> | **12.3**<br><sub>11.3 · 11.9 · 13.8</sub> | **14.0**<br><sub>13.8 · 12.5 · 15.6</sub> | **20.2**<br><sub>20.6 · 18.8 · 21.3</sub> | **32.7**<br><sub>39.4 · 31.9 · 26.9</sub> | **30.4**<br><sub>29.4 · 33.1 · 28.8</sub> |
-| Jigsaw | **3.3**<br><sub>5.0 · 5.0 · 0.0</sub> | **3.3**<br><sub>0.0 · 5.0 · 5.0</sub> | **5.0**<br><sub>0.0 · 10.0 · 5.0</sub> | **1.7**<br><sub>0.0 · 5.0 · 0.0</sub> | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> | **6.7**<br><sub>10.0 · 0.0 · 10.0</sub> | **6.7**<br><sub>10.0 · 5.0 · 5.0</sub> | **26.7**<br><sub>15.0 · 40.0 · 25.0</sub> |
-| Kaleidoscope | **11.7**<br><sub>15.0 · 15.0 · 5.0</sub> | **15.0**<br><sub>20.0 · 15.0 · 10.0</sub> | **16.7**<br><sub>10.0 · 20.0 · 20.0</sub> | **21.7**<br><sub>30.0 · 20.0 · 15.0</sub> | **13.3**<br><sub>10.0 · 15.0 · 15.0</sub> | **18.3**<br><sub>20.0 · 25.0 · 10.0</sub> | **33.3**<br><sub>40.0 · 35.0 · 25.0</sub> | **26.7**<br><sub>25.0 · 30.0 · 25.0</sub> |
-| Bird | **11.7**<br><sub>10.0 · 10.0 · 15.0</sub> | **16.7**<br><sub>15.0 · 15.0 · 20.0</sub> | **15.0**<br><sub>5.0 · 25.0 · 15.0</sub> | **13.3**<br><sub>20.0 · 5.0 · 15.0</sub> | **16.7**<br><sub>30.0 · 15.0 · 5.0</sub> | **5.0**<br><sub>0.0 · 5.0 · 10.0</sub> | **8.3**<br><sub>5.0 · 15.0 · 5.0</sub> | **5.0**<br><sub>10.0 · 5.0 · 0.0</sub> |
-| Recipe | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> | **15.0**<br><sub>15.0 · 15.0 · 15.0</sub> | **11.7**<br><sub>10.0 · 20.0 · 5.0</sub> | **8.3**<br><sub>10.0 · 10.0 · 5.0</sub> | **8.3**<br><sub>10.0 · 5.0 · 10.0</sub> | **5.0**<br><sub>5.0 · 5.0 · 5.0</sub> | **25.0**<br><sub>20.0 · 20.0 · 35.0</sub> | **18.3**<br><sub>20.0 · 30.0 · 5.0</sub> |
-| Bell | **25.0**<br><sub>35.0 · 20.0 · 20.0</sub> | **31.7**<br><sub>35.0 · 30.0 · 30.0</sub> | **26.7**<br><sub>25.0 · 20.0 · 35.0</sub> | **16.7**<br><sub>15.0 · 20.0 · 15.0</sub> | **26.7**<br><sub>30.0 · 25.0 · 25.0</sub> | **26.7**<br><sub>35.0 · 35.0 · 10.0</sub> | **53.3**<br><sub>50.0 · 50.0 · 60.0</sub> | **50.0**<br><sub>40.0 · 40.0 · 70.0</sub> |
-| Bee | **21.7**<br><sub>15.0 · 35.0 · 15.0</sub> | **30.0**<br><sub>25.0 · 30.0 · 35.0</sub> | **21.7**<br><sub>15.0 · 25.0 · 25.0</sub> | **11.7**<br><sub>5.0 · 15.0 · 15.0</sub> | **18.3**<br><sub>25.0 · 20.0 · 10.0</sub> | **13.3**<br><sub>15.0 · 15.0 · 10.0</sub> | **43.3**<br><sub>50.0 · 30.0 · 50.0</sub> | **43.3**<br><sub>40.0 · 45.0 · 45.0</sub> |
-| Candle | **25.0**<br><sub>30.0 · 15.0 · 30.0</sub> | **20.0**<br><sub>25.0 · 25.0 · 10.0</sub> | **30.0**<br><sub>25.0 · 45.0 · 20.0</sub> | **16.7**<br><sub>20.0 · 15.0 · 15.0</sub> | **23.3**<br><sub>30.0 · 20.0 · 20.0</sub> | **16.7**<br><sub>25.0 · 15.0 · 10.0</sub> | **55.0**<br><sub>55.0 · 50.0 · 60.0</sub> | **35.0**<br><sub>35.0 · 30.0 · 40.0</sub> |
-| **Unseen (7 games)** | **14.8**<br><sub>16.4 · 15.0 · 12.9</sub> | **18.8**<br><sub>19.3 · 19.3 · 17.9</sub> | **18.1**<br><sub>12.9 · 23.6 · 17.9</sub> | **12.9**<br><sub>14.3 · 12.9 · 11.4</sub> | **16.0**<br><sub>20.0 · 15.0 · 12.9</sub> | **13.1**<br><sub>15.7 · 14.3 · 9.3</sub> | **32.2**<br><sub>32.9 · 29.3 · 34.3</sub> | **29.3**<br><sub>26.4 · 31.4 · 30.0</sub> |
-| **Overall** | **14.8**<br><sub>14.3 · 15.0 · 15.0</sub> | **20.5**<br><sub>21.0 · 19.7 · 20.7</sub> | **19.3**<br><sub>18.0 · 19.7 · 20.3</sub> | **12.6**<br><sub>12.7 · 12.3 · 12.7</sub> | **14.9**<br><sub>16.7 · 13.7 · 14.3</sub> | **16.9**<br><sub>18.3 · 16.7 · 15.7</sub> | **32.4**<br><sub>36.3 · 30.7 · 30.3</sub> | **29.9**<br><sub>28.0 · 32.3 · 29.3</sub> |
-
-### 3. HiddenGames (7 tasks; test split, 756 games)
-
-#### Qwen3.5-4B
-
-| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB (GRPO) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| minesweeper_easy | **1.3**<br><sub>3.0 · 1.0 · 0.0</sub> | **0.3**<br><sub>1.0 · 0.0 · 0.0</sub> | **0.3**<br><sub>1.0 · 0.0 · 0.0</sub> | **0.7**<br><sub>1.0 · 0.0 · 1.0</sub> | **0.7**<br><sub>0.0 · 2.0 · 0.0</sub> | **4.0**<br><sub>4.0 · 6.0 · 2.0</sub> | **2.7**<br><sub>1.0 · 3.0 · 4.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> |
-| minigrid_keycorridor | **30.0**<br><sub>28.0 · 32.0 · 30.0</sub> | **30.7**<br><sub>36.0 · 26.0 · 30.0</sub> | **29.7**<br><sub>27.0 · 30.0 · 32.0</sub> | **34.7**<br><sub>32.0 · 37.0 · 35.0</sub> | **32.7**<br><sub>30.0 · 28.0 · 40.0</sub> | **29.3**<br><sub>20.0 · 33.0 · 35.0</sub> | **28.7**<br><sub>24.0 · 29.0 · 33.0</sub> | **32.3**<br><sub>23.0 · 36.0 · 38.0</sub> |
-| frozenlake_hidden_goal | **41.1**<br><sub>43.0 · 40.6 · 39.8</sub> | **46.4**<br><sub>46.1 · 43.0 · 50.0</sub> | **31.0**<br><sub>31.3 · 31.3 · 30.5</sub> | **16.6**<br><sub>14.8 · 14.8 · 20.3</sub> | **28.1**<br><sub>30.5 · 24.2 · 29.7</sub> | **45.1**<br><sub>47.7 · 40.6 · 46.9</sub> | **50.0**<br><sub>50.0 · 49.2 · 50.8</sub> | **54.4**<br><sub>54.7 · 54.7 · 53.9</sub> |
-| sokoban_hidden_target | **27.1**<br><sub>31.3 · 27.3 · 22.7</sub> | **30.2**<br><sub>30.5 · 29.7 · 30.5</sub> | **23.7**<br><sub>22.7 · 24.2 · 24.2</sub> | **28.4**<br><sub>25.0 · 32.8 · 27.3</sub> | **24.0**<br><sub>25.0 · 22.7 · 24.2</sub> | **31.3**<br><sub>30.5 · 34.4 · 28.9</sub> | **30.0**<br><sub>28.9 · 31.3 · 29.7</sub> | **27.9**<br><sub>30.5 · 25.0 · 28.1</sub> |
-| tabletop_lamps | **20.0**<br><sub>17.0 · 23.0 · 20.0</sub> | **67.0**<br><sub>66.0 · 59.0 · 76.0</sub> | **31.7**<br><sub>34.0 · 35.0 · 26.0</sub> | **1.0**<br><sub>1.0 · 2.0 · 0.0</sub> | **53.3**<br><sub>60.0 · 52.0 · 48.0</sub> | **78.7**<br><sub>76.0 · 85.0 · 75.0</sub> | **86.7**<br><sub>91.0 · 85.0 · 84.0</sub> | **95.7**<br><sub>94.0 · 97.0 · 96.0</sub> |
-| tabletop_cups | **44.0**<br><sub>43.0 · 46.0 · 43.0</sub> | **51.3**<br><sub>44.0 · 54.0 · 56.0</sub> | **43.7**<br><sub>51.0 · 40.0 · 40.0</sub> | **49.3**<br><sub>43.0 · 48.0 · 57.0</sub> | **56.0**<br><sub>52.0 · 56.0 · 60.0</sub> | **63.0**<br><sub>67.0 · 55.0 · 67.0</sub> | **61.3**<br><sub>63.0 · 57.0 · 64.0</sub> | **77.7**<br><sub>81.0 · 73.0 · 79.0</sub> |
-| tabletop_blocks | **17.7**<br><sub>19.0 · 18.0 · 16.0</sub> | **40.7**<br><sub>36.0 · 49.0 · 37.0</sub> | **28.0**<br><sub>27.0 · 30.0 · 27.0</sub> | **30.0**<br><sub>23.0 · 35.0 · 32.0</sub> | **36.7**<br><sub>40.0 · 38.0 · 32.0</sub> | **34.0**<br><sub>35.0 · 35.0 · 32.0</sub> | **42.7**<br><sub>37.0 · 47.0 · 44.0</sub> | **55.3**<br><sub>54.0 · 54.0 · 58.0</sub> |
-| **Overall** | **26.5**<br><sub>27.1 · 27.4 · 25.0</sub> | **38.1**<br><sub>37.2 · 37.2 · 39.9</sub> | **26.9**<br><sub>27.6 · 27.2 · 25.8</sub> | **22.9**<br><sub>20.0 · 24.2 · 24.6</sub> | **32.5**<br><sub>33.5 · 31.2 · 32.9</sub> | **40.5**<br><sub>39.9 · 41.0 · 40.7</sub> | **42.9**<br><sub>41.9 · 42.9 · 43.9</sub> | **48.5**<br><sub>47.8 · 47.9 · 49.7</sub> |
-
-#### Qwen3-VL-4B-Thinking
-
-| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB (GRPO) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| minesweeper_easy | **1.3**<br><sub>2.0 · 1.0 · 1.0</sub> | **3.7**<br><sub>4.0 · 4.0 · 3.0</sub> | **2.3**<br><sub>3.0 · 4.0 · 0.0</sub> | **0.7**<br><sub>0.0 · 1.0 · 1.0</sub> | **0.7**<br><sub>0.0 · 0.0 · 2.0</sub> | **2.3**<br><sub>1.0 · 2.0 · 4.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> | **0.7**<br><sub>1.0 · 0.0 · 1.0</sub> |
-| minigrid_keycorridor | **33.7**<br><sub>35.0 · 30.0 · 36.0</sub> | **32.7**<br><sub>34.0 · 33.0 · 31.0</sub> | **30.3**<br><sub>29.0 · 29.0 · 33.0</sub> | **31.7**<br><sub>29.0 · 35.0 · 31.0</sub> | **33.7**<br><sub>35.0 · 41.0 · 25.0</sub> | **36.7**<br><sub>33.0 · 35.0 · 42.0</sub> | **31.7**<br><sub>38.0 · 25.0 · 32.0</sub> | **34.0**<br><sub>32.0 · 37.0 · 33.0</sub> |
-| frozenlake_hidden_goal | **41.4**<br><sub>41.4 · 41.4 · 41.4</sub> | **41.7**<br><sub>44.5 · 43.8 · 36.7</sub> | **45.3**<br><sub>45.3 · 46.1 · 44.5</sub> | **49.8**<br><sub>50.0 · 47.7 · 51.6</sub> | **42.7**<br><sub>43.8 · 44.5 · 39.8</sub> | **41.9**<br><sub>39.8 · 42.2 · 43.8</sub> | **40.4**<br><sub>39.1 · 41.4 · 40.6</sub> | **48.7**<br><sub>46.9 · 49.2 · 50.0</sub> |
-| sokoban_hidden_target | **24.0**<br><sub>24.2 · 25.8 · 21.9</sub> | **24.0**<br><sub>25.0 · 22.7 · 24.2</sub> | **27.6**<br><sub>28.1 · 25.8 · 28.9</sub> | **26.0**<br><sub>27.3 · 24.2 · 26.6</sub> | **26.5**<br><sub>28.9 · 23.4 · 27.3</sub> | **24.5**<br><sub>24.2 · 24.2 · 25.0</sub> | **25.0**<br><sub>29.7 · 21.9 · 23.4</sub> | **23.7**<br><sub>24.2 · 21.9 · 25.0</sub> |
-| tabletop_lamps | **1.0**<br><sub>0.0 · 1.0 · 2.0</sub> | **3.3**<br><sub>5.0 · 2.0 · 3.0</sub> | **24.3**<br><sub>22.0 · 25.0 · 26.0</sub> | **1.7**<br><sub>2.0 · 2.0 · 1.0</sub> | **2.3**<br><sub>3.0 · 2.0 · 2.0</sub> | **8.3**<br><sub>8.0 · 6.0 · 11.0</sub> | **26.0**<br><sub>29.0 · 21.0 · 28.0</sub> | **47.3**<br><sub>47.0 · 49.0 · 46.0</sub> |
-| tabletop_cups | **35.3**<br><sub>33.0 · 38.0 · 35.0</sub> | **29.7**<br><sub>30.0 · 30.0 · 29.0</sub> | **63.7**<br><sub>64.0 · 65.0 · 62.0</sub> | **45.0**<br><sub>46.0 · 42.0 · 47.0</sub> | **32.7**<br><sub>33.0 · 33.0 · 32.0</sub> | **30.3**<br><sub>38.0 · 27.0 · 26.0</sub> | **64.3**<br><sub>69.0 · 54.0 · 70.0</sub> | **70.3**<br><sub>72.0 · 72.0 · 67.0</sub> |
-| tabletop_blocks | **31.0**<br><sub>29.0 · 35.0 · 29.0</sub> | **32.0**<br><sub>32.0 · 35.0 · 29.0</sub> | **22.0**<br><sub>21.0 · 22.0 · 23.0</sub> | **24.0**<br><sub>23.0 · 25.0 · 24.0</sub> | **30.0**<br><sub>24.0 · 33.0 · 33.0</sub> | **33.0**<br><sub>41.0 · 29.0 · 29.0</sub> | **32.7**<br><sub>34.0 · 31.0 · 33.0</sub> | **29.0**<br><sub>33.0 · 24.0 · 30.0</sub> |
-| **Overall** | **24.6**<br><sub>24.2 · 25.3 · 24.3</sub> | **24.5**<br><sub>25.7 · 25.0 · 22.9</sub> | **31.2**<br><sub>30.8 · 31.3 · 31.5</sub> | **26.5**<br><sub>26.3 · 26.1 · 27.0</sub> | **24.9**<br><sub>24.9 · 25.9 · 23.8</sub> | **25.9**<br><sub>26.9 · 24.3 · 26.5</sub> | **31.5**<br><sub>34.1 · 28.0 · 32.4</sub> | **36.2**<br><sub>36.5 · 36.1 · 36.1</sub> |
-
-#### Qwen3-VL-8B-Thinking
-
-| Subtask | Base | Base (w/ belief) | SFT (action-only) | PPO (action-only) | GRPO (action-only) | PPO (belief + action) | RLVB (EM) | RLVB (GRPO) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| minesweeper_easy | **1.3**<br><sub>1.0 · 3.0 · 0.0</sub> | **1.0**<br><sub>2.0 · 0.0 · 1.0</sub> | **1.0**<br><sub>2.0 · 0.0 · 1.0</sub> | **1.0**<br><sub>2.0 · 1.0 · 0.0</sub> | **0.7**<br><sub>1.0 · 1.0 · 0.0</sub> | **2.0**<br><sub>1.0 · 4.0 · 1.0</sub> | **0.3**<br><sub>0.0 · 1.0 · 0.0</sub> | **0.0**<br><sub>0.0 · 0.0 · 0.0</sub> |
-| minigrid_keycorridor | **30.7**<br><sub>31.0 · 32.0 · 29.0</sub> | **31.3**<br><sub>29.0 · 31.0 · 34.0</sub> | **32.3**<br><sub>31.0 · 28.0 · 38.0</sub> | **32.3**<br><sub>29.0 · 30.0 · 38.0</sub> | **30.7**<br><sub>31.0 · 31.0 · 30.0</sub> | **34.3**<br><sub>34.0 · 31.0 · 38.0</sub> | **32.3**<br><sub>39.0 · 29.0 · 29.0</sub> | **32.7**<br><sub>32.0 · 29.0 · 37.0</sub> |
-| frozenlake_hidden_goal | **42.5**<br><sub>43.8 · 39.8 · 43.8</sub> | **41.1**<br><sub>45.3 · 42.2 · 35.9</sub> | **44.5**<br><sub>45.3 · 43.8 · 44.5</sub> | **39.6**<br><sub>37.5 · 46.9 · 34.4</sub> | **43.0**<br><sub>43.0 · 41.4 · 44.5</sub> | **37.8**<br><sub>38.3 · 39.1 · 35.9</sub> | **35.4**<br><sub>39.1 · 33.6 · 33.6</sub> | **40.9**<br><sub>41.4 · 38.3 · 43.0</sub> |
-| sokoban_hidden_target | **22.7**<br><sub>21.9 · 21.1 · 25.0</sub> | **24.0**<br><sub>24.2 · 26.6 · 21.1</sub> | **20.9**<br><sub>21.9 · 18.0 · 22.7</sub> | **22.9**<br><sub>23.4 · 20.3 · 25.0</sub> | **22.4**<br><sub>22.7 · 21.1 · 23.4</sub> | **21.4**<br><sub>21.9 · 25.0 · 17.2</sub> | **23.4**<br><sub>23.4 · 21.9 · 25.0</sub> | **24.2**<br><sub>22.7 · 26.6 · 23.4</sub> |
-| tabletop_lamps | **1.3**<br><sub>2.0 · 1.0 · 1.0</sub> | **1.7**<br><sub>0.0 · 2.0 · 3.0</sub> | **5.7**<br><sub>6.0 · 4.0 · 7.0</sub> | **1.0**<br><sub>0.0 · 1.0 · 2.0</sub> | **1.0**<br><sub>1.0 · 1.0 · 1.0</sub> | **1.3**<br><sub>2.0 · 1.0 · 1.0</sub> | **21.3**<br><sub>18.0 · 20.0 · 26.0</sub> | **32.3**<br><sub>32.0 · 28.0 · 37.0</sub> |
-| tabletop_cups | **25.7**<br><sub>34.0 · 21.0 · 22.0</sub> | **38.3**<br><sub>39.0 · 37.0 · 39.0</sub> | **51.7**<br><sub>56.0 · 51.0 · 48.0</sub> | **31.3**<br><sub>30.0 · 35.0 · 29.0</sub> | **26.3**<br><sub>25.0 · 29.0 · 25.0</sub> | **56.3**<br><sub>58.0 · 61.0 · 50.0</sub> | **64.3**<br><sub>67.0 · 57.0 · 69.0</sub> | **61.3**<br><sub>63.0 · 66.0 · 55.0</sub> |
-| tabletop_blocks | **31.0**<br><sub>34.0 · 31.0 · 28.0</sub> | **25.0**<br><sub>27.0 · 24.0 · 24.0</sub> | **29.7**<br><sub>30.0 · 31.0 · 28.0</sub> | **33.3**<br><sub>34.0 · 33.0 · 33.0</sub> | **32.3**<br><sub>34.0 · 34.0 · 29.0</sub> | **30.0**<br><sub>30.0 · 28.0 · 32.0</sub> | **25.7**<br><sub>19.0 · 33.0 · 25.0</sub> | **25.7**<br><sub>30.0 · 21.0 · 26.0</sub> |
-| **Overall** | **22.9**<br><sub>24.6 · 22.0 · 22.2</sub> | **23.9**<br><sub>24.6 · 24.1 · 23.0</sub> | **27.0**<br><sub>27.9 · 25.5 · 27.5</sub> | **23.7**<br><sub>22.9 · 24.6 · 23.5</sub> | **23.1**<br><sub>23.3 · 23.3 · 22.8</sub> | **26.4**<br><sub>26.7 · 27.4 · 25.1</sub> | **29.0**<br><sub>29.5 · 27.9 · 29.6</sub> | **31.1**<br><sub>31.6 · 30.0 · 31.7</sub> |

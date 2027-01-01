@@ -1,5 +1,5 @@
 """The score of a stated belief line by the act it implies (decision_score, --line_score decision) reads the game at the line's
-history, not at the game's end. The RLVB (EM) / RLVB (GRPO) trainer plays its episodes to the end and
+history, not at the game's end. The RLVB (EM) / RLVB trainer plays its episodes to the end and
 only then scores the own turns of each kept history (gen_update: run_episodes, then own_turns). On FrozenLake, Sokoban and MiniGrid
 the teacher's belief keeps the game object, and its lookahead reads the agent's place, the seen cells and the open doors from it,
 so before the fix the implied act was planned from the game's last position. Planner now stores Domain.freeze(B), a copy of the

@@ -1,0 +1,6 @@
+include: _write.yaml
+task: codearc_write_anon
+description: "codearc_write with CodeARC's anonymized functions (every function is called solution)."
+# data/codearc_write_anon.jsonl.gz: CodeARC's anonymous problems, built by prepare_write.py --type anonymous.
+env_args: {data: codearc_write_anon, per_turn: 10}        # 150 calls, 10 checks, 162 turns (PL_TEST_MOVES=0: 30, 2, 34; write_env.py)
+num_episodes: 1044                     # one episode per item

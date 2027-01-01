@@ -29,3 +29,11 @@ wandb/
 
 # experiment outputs
 runs/
+
+# Local benchmark downloads and generated evaluation data
+/plearn/tasks/agentclinic/data/*.jsonl
+/plearn/tasks/agentclinic/data/nejm_images/
+/plearn/tasks/codearc/data/problems.jsonl
+/plearn/tasks/codearc/data/invocations.jsonl
+/plearn/tasks/codearc/data/codearc_write*.jsonl*
+/plearn/tasks/codearc/data/codearc_write*.log

@@ -1,4 +1,4 @@
-# RLVB (GRPO) without the belief score and with a sharper scale for the choice among looks.
+# RLVB without the belief score and with a sharper scale for the choice among looks.
 # It is configs/train/abl_grpo_nobelief_qwen3vl_4b_thinking.yaml (the no-belief-score ablation: line_score none, line_wide off, line_target -1 and em_more_joint 0 (the turn score R is the
 # action's log pi* only; the belief line is still written and carried, but not scored)),
 # plus one line: tau_look 0.02. With the belief score off the action reward is the only signal, so the scale among looks decides
@@ -24,7 +24,7 @@ server:
   PL_ROUTE_SPILL_MIN: "96"
 method:
   tau_look: 0.02               # pi*'s temperature among the looks (--tau stays 0.1)
-  update: grpo                 # RLVB (GRPO)
+  update: grpo                 # RLVB
   grpo_clip: 20                # scores raised to at least the group's best - 20, advantages in [-20, 20] nats
   grpo_eps: 0.2                # PPO's clip rule against the phase prior
   grpo_norm: 1                 # every batch's weights get RLVB (EM)'s total absolute size (one factor per batch)
@@ -41,7 +41,7 @@ method:
   line_target: -1
   em_more_joint: 0
 wandb:
-  name: "Qwen3-VL-4B-Thinking · RLVB (GRPO) ablation: no belief score, tau_look 0.02"
+  name: "Qwen3-VL-4B-Thinking · RLVB ablation: no belief score, tau_look 0.02"
   project: ${WANDB_PROJECT:-}
   entity: ${WANDB_ENTITY:-}
   group: suite

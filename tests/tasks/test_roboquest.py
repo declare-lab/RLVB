@@ -1,10 +1,26 @@
-"""The RoboQuest test's picture memory (plearn/tasks/roboquest/bench_eval.py, Episode.content), as the benchmark keeps it
+"""The RoboQuest test's picture memory (plearn/tasks/roboquest/bench_eval.py, Episode.content), with full history or as the benchmark keeps it
 (roboquest/harness/agent.py): the images of the most recent two observations, the start view counted as the first; every
 earlier action keeps its text. Odd Parcel's reading aid (RQ_DIAL_ZOOM=1, README.md) in the registered test."""
 import importlib.util
 import os
 import unittest
 from unittest import mock
+
+
+class LauncherTests(unittest.TestCase):
+    def test_27b_full_history_only_with_roboquest_sim(self):
+        import shlex
+        import subprocess
+        from pathlib import Path
+        script = Path(__file__).resolve().parents[2] / "scripts/eval_qwen38_27b.sh"
+        for bench, version, full in [("roboquest", "sim", True), ("all", "sim", True),
+                                     ("roboquest", "text", False), ("proworlds", "sim", False)]:
+            with self.subTest(bench=bench, version=version):
+                env = dict(PATH=os.environ["PATH"], DRY="1", SEEDS="0", RQ_GPU="2", BENCH=bench, RQ_VERSION=version)
+                args = shlex.split(subprocess.check_output(["bash", str(script)], env=env, text=True))
+                self.assertIn("RQ_GPU=2", args)
+                self.assertEqual("RQ_SIM_FULL=1" in args, full)
+                self.assertIn("PL_MAX_IMAGES=604" if full else "PL_MAX_IMAGES=160", args)
 
 
 @unittest.skipUnless(importlib.util.find_spec("torch") and importlib.util.find_spec("transformers"), "needs torch and transformers")
@@ -26,6 +42,27 @@ class MemoryTests(unittest.TestCase):
         self.assertEqual(sum(p.get("type") == "image" for p in parts), len(images))
         return [im.getpixel((0, 0))[0] for im in images[::3]], "".join(p.get("text", "") for p in parts)
 
+    @mock.patch.dict(os.environ, {"RQ_SIM_FULL": "1"})
+    def test_full_history(self):
+        e = self.episode([True, False, True, True])
+        firsts, text = self.kept(e)
+        self.assertEqual(firsts, [255, 0, 2, 3])
+        self.assertIn("[1] act 1: not possible", text)
+        self.assertNotIn("images no longer shown", text)
+        self.assertEqual(e.content("text")[1], [])
+
+    @mock.patch.dict(os.environ, {"RQ_SIM_FULL": "1"})
+    def test_full_history_with_dial_zoom(self):
+        e = self.episode([True] * 150)
+        e.T = e.t = 150
+        for views in [e.start] + [x["images"] for x in e.log]:
+            views.append(views[0].copy())
+        parts, images = e.content("sim")
+        self.assertEqual(len(images), 604)
+        self.assertEqual(sum(p["type"] == "image" for p in parts), 604)
+        self.assertEqual(sum(p.get("text") == " zoom on the balance dial" for p in parts), 151)
+
+    @mock.patch.dict(os.environ, {"RQ_SIM_FULL": "0"})
     def test_the_two_newest_observations_keep_their_pictures(self):
         self.assertEqual(self.kept(self.episode([]))[0], [255])                      # the start view alone
         self.assertEqual(self.kept(self.episode([True]))[0], [255, 0])               # the start view and the first action
@@ -76,7 +113,7 @@ class ReadingAidTests(unittest.TestCase):
 
 
 class OneLineTests(unittest.TestCase):
-    """The action-only one-line turn (bench_env.py one_line; plearn/api/episode.py): no ANCHOR_HINT in the system text; after the
+    """The action-only one-line turn (bench_env.py one_line; plearn/api/episode.py): no belief instruction in the system text; after the
     thought one completion, the action line alone, the belief line empty. The default is the two-line turn of RLVB (EM)."""
     class Server:
         def __init__(self, replies): self.replies, self.prompts = list(replies), []
@@ -98,8 +135,15 @@ class OneLineTests(unittest.TestCase):
         from PIL import Image
         from plearn.tasks.roboquest import bench_env
         from plearn.tasks.roboquest.bench_eval import Episode
-        from plearn.tasks.roboquest.roboquest import SYSTEM, ANCHOR_HINT
-        for one, system in ((True, SYSTEM), (False, SYSTEM + ANCHOR_HINT)):
+        from plearn.tasks.roboquest.roboquest import SYSTEM, BELIEF_SYSTEM
+        self.assertIn("exactly one line", SYSTEM)
+        self.assertNotIn("Possible:", SYSTEM)
+        self.assertIn("exactly two lines", BELIEF_SYSTEM)
+        self.assertNotIn("exactly one line", BELIEF_SYSTEM)
+        self.assertIn("Line 1 starts with 'Possible:'", BELIEF_SYSTEM)
+        self.assertIn("Line 2: ACTION:", BELIEF_SYSTEM)
+        self.assertEqual(BELIEF_SYSTEM.split("Line 2: ")[1], SYSTEM.split("\n", 1)[1])
+        for one, system in ((True, SYSTEM), (False, BELIEF_SYSTEM)):
             e = Episode("stamps", "x", 0, None, 0, None)
             e.goal, e.intro, e.help, e.T, e.start, e.log = "goal", "intro", "help", 10, [Image.new("RGB", (8, 8))] * 3, []
             ep = object.__new__(bench_env.Episode); ep.task, ep.version, ep.note, ep.e, ep.one_line = "stamps", "sim", "", e, one

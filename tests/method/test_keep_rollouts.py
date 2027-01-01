@@ -1,5 +1,5 @@
 """Every RLVB run keeps its training rollouts.
-- The RLVB trainer (RLVB (EM) and RLVB (GRPO)): the learner MOVES the queue's batch_<u>.pkl to <out>/case-<tag>/batches after update u (before:
+- The RLVB trainer (RLVB and RLVB (EM)): the learner MOVES the queue's batch_<u>.pkl to <out>/case-<tag>/batches after update u (before:
   it deleted it); rank 0 only; PL_KEEP_ROLLOUTS=0 deletes as before. plearn/train.py sets --dump_em <out>/case-<tag>/em, the
   folder's sibling is the keep folder, so the runs' argv does not change (tests/method/test_run_files.py)."""
 import io, json, os, tempfile, unittest

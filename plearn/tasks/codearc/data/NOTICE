@@ -1,0 +1,9 @@
+The optional codearc_write_anon.jsonl.gz is derived from CodeARC (Anjiang Wei et al., "CodeARC: Benchmarking Reasoning Capabilities of LLM Agents for
+Inductive Program Synthesis", COLM 2025; https://github.com/Anjiang-Wei/CodeARC), from the Hugging Face datasets
+anjiangwei/CodeARC-Problems (revision d2ee0ad485724668eabb893a965c681a9ce78031) and anjiangwei/CodeARC-Invocations (revision
+119512573bf96148cbb95e99cf7cdd21c06153e4), which are licensed under the Apache License, Version 2.0
+(http://www.apache.org/licenses/LICENSE-2.0).
+
+The preparation script processes anonymous functions, derives additional inputs, screens
+unstable functions and builds separate examples, probes and held-out tests. The full
+dataset is downloaded and built locally. The small fixtures are hand-written examples.

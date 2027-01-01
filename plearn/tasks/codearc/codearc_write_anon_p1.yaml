@@ -1,0 +1,5 @@
+include: _write.yaml
+task: codearc_write_anon_p1
+description: "codearc_write_anon part 1 of 2 (items 0-521 of data/codearc_write_anon.jsonl.gz)."
+env_args: {data: codearc_write_anon_p1, per_turn: 10}
+num_episodes: 522

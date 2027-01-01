@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# RLVB (GRPO) ablation with Qwen3-VL-4B-Thinking: no belief score, tau_look 0.02.
-# The run file configs/train/looks_nobelief_qwen3vl_4b_thinking.yaml says what differs from the RLVB (GRPO) run file
+# RLVB ablation with Qwen3-VL-4B-Thinking: no belief score, tau_look 0.02.
+# The run file configs/train/looks_nobelief_qwen3vl_4b_thinking.yaml says what differs from the auxiliary belief-reward run file
 # configs/train/grpo_posterior_qwen3vl_4b_thinking.yaml; everything else is the same (train_suite, 50 updates, temperature 1.0, presence penalty
 # 1.5, thinking cap 8,192 tokens). Then the test of adapter_50 on test_suite at each test seed, two-line turn, cap 8,192 tokens,
 # temperature 1.0, as scripts/grpo_posterior_qwen3vl_4b_thinking.sh.

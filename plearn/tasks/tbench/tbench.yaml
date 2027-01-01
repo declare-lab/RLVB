@@ -1,0 +1,34 @@
+# Terminal-Bench 2.1 (tb_env.py; README.md beside this file): 65 tasks in the public subset in Linux containers, done with shell commands and checked
+# by each task's own tests (Harbor's verifier). The agent says when the task is done (ACTION: SUBMIT); an early answer is a
+# SUBMIT whose tests fail. 150 commands in 152 turns (PL_TEST_MOVES=0: 50), and the task's own agent time as command time. Text
+# only; test only. Needs Docker and the task repository at the pinned commit (python -m plearn.tasks.tbench.prepare).
+task: tbench
+dataset: tbench
+description: "Terminal-Bench 2.1: 65 tasks in the public subset in Linux containers done with shell commands, each checked by its own tests; the agent decides when the task is done."
+env: tb_env:Episode
+test_split: test
+num_episodes: 65                       # one episode per task of data/tasks.json, in its order
+env_args: {command_seconds: 600}       # a command block runs at most 600 s (then it is stopped and the shell starts again)
+generation_kwargs:
+  max_think: 8192
+  max_action: 1024                     # the action line: ACTION: RUN or ACTION: SUBMIT; in the one-line turn the model often writes a
+                                       # few sentences first, and the first line that starts with ACTION: is read (episode.py shell_action)
+  action_search: true                  # the two-line turn (Base (w/ belief), RLVB) reads its action reply with the rule of the
+                                       # one-line turn (episode.py shell_action)
+  max_code: 4096                       # the bash block after ACTION: RUN (plearn/api/episode.py code_block)
+  code_actions: [RUN]                  # only RUN takes a block; SUBMIT takes none
+  code_lang: bash
+metric_list:
+  - {metric: success, aggregation: mean, higher_is_better: true}           # the task's tests pass
+  - {metric: submitted, aggregation: mean}                                  # the agent submitted (not forced at the limit)
+  - {metric: premature, aggregation: mean, higher_is_better: false}         # its own submit, and the tests fail (of its own submits)
+  - {metric: forced, aggregation: mean}
+  - {metric: commands, aggregation: mean}
+  - {metric: turns, aggregation: mean}
+  - {metric: invalid_turns, aggregation: mean, higher_is_better: false}
+  - {metric: timeouts, aggregation: mean}
+  - {metric: command_minutes, aggregation: mean}
+  - {metric: thought_cut, aggregation: mean}
+  - {metric: code_cut, aggregation: mean, higher_is_better: false}
+metadata:
+  version: 2

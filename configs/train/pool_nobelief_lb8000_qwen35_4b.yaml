@@ -1,4 +1,4 @@
-# RLVB (GRPO), pooled, Qwen3.5-4B, with the length term only for thoughts that reach the cap, at the same training cap
+# RLVB, pooled, Qwen3.5-4B, with the length term only for thoughts that reach the cap, at the same training cap
 # as every baseline (8,192). It is configs/train/pool_nobelief_qwen35_4b.yaml plus one line:
 # length_budget 8000: only a thought that the cap of 8,192 tokens cuts, or that ends in the last 192 tokens before the cap,
 # pays the length term; a correct thought of at most 8,000 tokens gets no length term (length_reward in plearn/method/trainer.py).
@@ -26,7 +26,7 @@ method:
   phase_set: 1200              # the histories of a phase's sample set (the method: 300)
   set_keep: 800                # the histories with an accepted own turn that the 25 updates draw from (the method: 200)
   length_budget: 8000          # only a thought that is cut at 8,192 (or ends just before it) pays the length term
-  update: grpo                 # RLVB (GRPO)
+  update: grpo                 # RLVB
   grpo_clip: 20                # scores raised to at least the group's best - 20, advantages in [-20, 20] nats
   grpo_eps: 0.2                # PPO's clip rule against the phase prior
   grpo_norm: 1                 # every batch's weights get RLVB (EM)'s total absolute size (one factor per batch)
@@ -43,7 +43,7 @@ method:
   line_target: -1
   em_more_joint: 0
 wandb:
-  name: "Qwen3.5-4B · RLVB (GRPO) ablation: no belief score, phase_set 1200 / set_keep 800, length_budget 8000"
+  name: "Qwen3.5-4B · RLVB ablation: no belief score, phase_set 1200 / set_keep 800, length_budget 8000"
   project: ${WANDB_PROJECT:-}
   entity: ${WANDB_ENTITY:-}
   group: suite

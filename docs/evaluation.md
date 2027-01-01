@@ -1,68 +1,83 @@
 # Evaluation
 
-## The test protocol
+Run these commands from the repository root after [installation](install.md). The [results tables](results.md) give the episode counts and scores for each seed.
 
-Every model is tested on `test_suite` (1,556 games) at the test seeds 0, 1 and 2 (`PL_VLLM_SEED`). The settings:
+## Qwen3.8-27B
 
-| Setting | Value |
-|---|---|
-| Thinking cap | 8,192 tokens (`--max_think 8192`) |
-| Sampling | temperature 1.0 (`PL_TEST_T=1.0`), top-p 0.95, top-k 20, presence penalty 1.5 (`PL_PRESENCE_PENALTY=1.5`) |
-| Server | one GPU (tensor parallel 1), context 81,920 tokens, 192 requests at once, 16,384 batched tokens, GPU memory 0.85 |
-| Turn | `two_line` (belief line + action line) for RLVB (EM), RLVB (GRPO) and Base (w/ belief); `one_line` (action line only) for Base |
-
-## The test scripts
-
-One script for each base model: `scripts/eval_qwen3vl_8b_thinking.sh`, `scripts/eval_qwen3vl_4b_thinking.sh`,
-`scripts/eval_qwen35_4b.sh`. They run one `plearn eval` per seed.
-
-| Variable | Values |
-|---|---|
-| `MODEL_REPO` | a full model: a weights folder or a Hugging Face id (for example `richmondsin/pl-qwen3-vl-8b-thinking`). Not set: the base model |
-| `ADAPTER` | a LoRA adapter folder or a Hugging Face id of an adapter (`ADAPTER_SUBDIR` when the adapter is not at the top) |
-| `BENCH` | `all` (`test_suite`, the default), `roboquest`, `proworlds`, `hidden_games` |
-| `EXPANSION` | `normal` (default) or `long`: the Pro-Worlds board. `long` gives `test_suite_long`, or `test_suite/proworlds_long` |
-| `TURN` | `two_line` (default) or `one_line` |
-| `SEEDS` | the test seeds (default `0 1 2`) |
-| `EVAL_GPUS` | the GPU of the test server (default `0`) |
-| `TAG` | the output name. Output: `$PL_RUNS/eval/<TAG>[-<BENCH>][-long][-one_line]-seed<S>` |
-| `DRY=1` | print the commands, run nothing |
-
-```sh
-scripts/eval_qwen3vl_8b_thinking.sh                                            # Base (w/ belief): belief + action
-TURN=one_line scripts/eval_qwen3vl_8b_thinking.sh                              # Base: action only
-MODEL_REPO=richmondsin/pl-qwen3-vl-8b-thinking scripts/eval_qwen3vl_8b_thinking.sh               # RLVB (EM)
-MODEL_REPO=richmondsin/grpo-posterior-qwen3-vl-8b-thinking scripts/eval_qwen3vl_8b_thinking.sh   # RLVB (GRPO)
-ADAPTER=runs/suite_qwen3vl_8b_thinking/queue-suite_qwen3vl_8b_thinking/adapter_50 scripts/eval_qwen3vl_8b_thinking.sh
+```bash
+export QWEN38_27B_PATH="$PL_MODELS/Qwen3.8-27B"
+for method in base belief rlvb; do
+  DRY=1 METHOD="$method" BENCH=proworlds EVAL_GPUS=0 scripts/eval_qwen38_27b.sh
+done
 ```
 
-A new start with the same output folder plays only the missing episodes. Check that `errors` is 0 in each `results.json`.
+Remove `DRY=1` to run. `METHOD=base` uses the base weights and an action line. `METHOD=belief` uses the same weights and adds a belief line. `METHOD=rlvb` keeps the belief and action lines and loads `richmondsin/Qwen3.8-27B-RLVB`. Set `RLVB_27B_PATH` to a local merged model to avoid downloading it. The default without a method or weights is Base (w/ belief).
 
-## plearn eval
+| `BENCH` | Episodes per seed | Seeds | Requirements |
+| --- | ---: | --- | --- |
+| `all` | 1,556 | 0–2 | All three core benchmarks below |
+| `hidden_games` | 756 | 0–2 | Game packages and a Vulkan renderer |
+| `proworlds` | 300 | 0–2 | Node.js 22 or newer, standard board |
+| `roboquest` | 500 | 0–2 | [RoboQuest runtime](install.md#roboquest) with assets and a rendering GPU |
+| `agentclinic` | 335 | 0–2 | [Case files, NEJM images and side model](../plearn/tasks/agentclinic/README.md#run) |
+| `agentclinic_hard` | 335 | 0–2 | Same cases and server with [HARD prompts](../plearn/tasks/agentclinic/README.md#agentclinic-hard) |
+| `codearc` | 1,044 | 0–2 | [Anonymous functions and isolated execution](../plearn/tasks/codearc/README.md) |
+| `androidworld` | 116 | 0–4 | [Exploration variant](../benchmarks/androidworld_exploration/README.md), KVM phone, local full weights |
+| `tbench` | 65 | 0–4 | [Public Terminal-Bench 2.1 subset](../plearn/tasks/tbench/README.md) and a dedicated Docker host |
 
-The scripts call the plearn evaluator. You can call it directly:
+`BENCH=all` selects the core suite only. Each other setting runs independently. The Terminal-Bench results in the paper cover 89 tasks per seed. Compare runs only on the same task set.
 
-```sh
-python -m plearn tasks --groups                       # the registered groups and their task counts
-python -m plearn show test_suite                      # one group with its tasks expanded
-python -m plearn eval --model qwen3-vl-8b-thinking --tasks test_suite --max_think 8192 --gpus 0 \
-    [--adapter DIR] [--limit 8] [--split validation] [--task_args roboquest.one_line=1 proworlds.one_line=1] \
-    [--output_path DIR] [--wandb_project P]
+### RoboQuest
+
+27B uses the simulator with the full image history, up to four images per observation, two simulator bridges and a 604-image limit. For example, with GPU 0 serving the model and GPU 1 rendering the kitchen, run
+
+```bash
+source ~/roboquest-runtime/env.sh
+METHOD=rlvb BENCH=roboquest EVAL_GPUS=0 RQ_GPU=1 scripts/eval_qwen38_27b.sh
 ```
 
-`--task_args DATASET.KEY=VALUE` sets an `env_args` value for every task of a dataset. The one-line turn needs it for each
-dataset of the suite: `roboquest`, `proworlds`, `minesweeper`, `minigrid`, `frozenlake`, `sokoban`, `tabletop`
-(the test scripts set all of them).
+The 4B and 8B results use the text version. `RQ_VERSION=text` selects that mode on 27B for a separate experiment.
 
-The output folder has one `<task>.jsonl` per task (one row per episode) and `results.json` (the metrics of each task and of
-each group, pooled over its episodes).
+### AndroidWorld
 
-## Result cells
+Follow the [phone setup](../benchmarks/androidworld_exploration/README.md) first. The AndroidWorld launcher requires the corresponding local model directory in `QWEN38_27B_PATH` or `RLVB_27B_PATH`. It records the current screen pair and action history, uses temperature 0, a 65,536-token context and a fixed generation seed of 1. Seeds 0–4 vary the assignment and task state. The selected results use a 50–150 turn limit, depending on the task.
 
-`tools/results_cells.py` turns the test folders of seeds 0, 1 and 2 into the cells of a results table (the mean and the
-seed values):
-
-```sh
-python tools/results_cells.py runs/eval/<tag>-seed0 runs/eval/<tag>-seed1 runs/eval/<tag>-seed2
+```bash
+export RLVB_27B_PATH="$PL_MODELS/Qwen3.8-27B-RLVB"
+METHOD=rlvb BENCH=androidworld AW_SLOT=0 EVAL_GPUS=0 scripts/eval_qwen38_27b.sh
 ```
 
+## 4B and 8B models
+
+Use `scripts/eval_qwen35_4b.sh`, `scripts/eval_qwen3vl_4b_thinking.sh` or `scripts/eval_qwen3vl_8b_thinking.sh`. These scripts support the core suite and both AgentClinic settings. Choose the turn format and checkpoint directly.
+
+```bash
+eval_script=scripts/eval_qwen3vl_8b_thinking.sh
+TURN=one_line "$eval_script"                                              # Base
+TURN=two_line "$eval_script"                                              # Base (w/ belief)
+MODEL_REPO=richmondsin/Qwen3-VL-8B-Thinking-RLVB "$eval_script"           # RLVB
+MODEL_REPO=richmondsin/Qwen3-VL-8B-Thinking-RLVB-EM "$eval_script"        # RLVB (EM)
+PL_TEST_MOVES=0 MODEL_REPO=richmondsin/Qwen3.5-4B-RLVB-Standard-Move-Limits \
+  TAG=q35-standard scripts/eval_qwen35_4b.sh
+```
+
+The Qwen3.5-4B standard-limit checkpoint is update 25. The 150-move checkpoint is update 50. Use `TURN=vbppo` only with the PPO (belief + action) baseline.
+
+## Protocol and run folders
+
+- **Budget.** The core suite defaults to 150 moves. `PL_TEST_MOVES=0` restores the original limits, including 35 moves for the standard Pro-Worlds board. `PROWORLDS_BOARD=extended` changes the board itself. Keep the default board for the reported comparisons. Leave `PL_TEST_MOVES` unset for the transfer benchmarks.
+- **Generation.** The thinking limit is 8,192 tokens. Except for AndroidWorld, the scripts set temperature 1.0 and use the evaluation seed as `PL_VLLM_SEED`. The presence penalty is 0 for 27B and 1.5 for the smaller models. The default context is 163,840 tokens, or 81,920 for AgentClinic.
+- **Weights.** For a local adapter, set `ADAPTER` to its folder and use the matching base model. `MODEL_REPO` selects a full checkpoint by path or Hugging Face ID. Keep the two separate. AndroidWorld requires merged weights.
+- **Resources.** `EVAL_GPUS` selects the model devices, default `0`. `SEEDS="0 1 2"` selects a subset of seeds. `DRY=1` previews the assignment. `PL_SAVE_THOUGHTS=0` omits saved thought text in the general evaluator.
+- **Resume.** The general evaluator writes `results.json` and a JSONL file per task under `$PL_RUNS/eval/`. Restart with the same settings to resume. Use a new `TAG` for a new budget, model, prompt or checkpoint to avoid mixing rows. AndroidWorld uses `AW_OUT`.
+
+## Checks
+
+```bash
+python -m plearn tasks --groups
+python -m plearn show test_suite
+python -m plearn show agentclinic_hard
+python -m plearn eval --help
+```
+
+Check the number of unique grades and the error count before averaging. Missing verifier rewards are ungraded. An early answer has a benchmark-specific meaning, detailed in [Environments](environments.md). Pool episodes within each benchmark and seed, then take the mean across seeds. `tools/results_cells.py` formats three core seed folders. AndroidWorld and Terminal-Bench have their own offline scoring tools.

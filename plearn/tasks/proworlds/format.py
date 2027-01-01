@@ -102,6 +102,38 @@ def user_parts(task, obs, condition, refs, pics, moves_log, note, turns_used, li
     return parts, images
 
 
+POSSIBLE = re.compile(r"^\s*possible\s*:\s*(.*?)\s*\.?\s*$", re.I | re.S)
+EVERY = re.compile(r"(?:all|any|anything|all of them|all answers|any answer|every answer)", re.I)
+
+
+def read_line(text, keys, n):
+    """The answers that a belief line 'Possible: ...' allows, as a set of answer indices 0 .. n-1 (the belief gate of the test,
+    plearn/evaluator.py). 'all' or 'any': every answer; numbers ('2, 5', '2 or 5'), ranges ('2-5', '2 to 5') and labels, as
+    read_action reads an answer. None when the line is not of this form or a part of it names no answer of the game."""
+    m = POSSIBLE.match(str(text or "").strip())
+    if not m or not m.group(1).strip(): return None
+    body = m.group(1).strip()
+    if EVERY.fullmatch(body): return set(range(n))
+    whole = keys.get(norm(body).rstrip("."))
+    if whole is not None: return {whole}
+    out = set()
+    for part in re.split(r"\s*(?:,|;|/|\bor\b|\band\b)\s*", body, flags=re.I):
+        part = part.strip().rstrip(".")
+        if not part: continue
+        r = re.fullmatch(r"(\d+)\s*(?:-|–|to)\s*(\d+)", part, re.I)
+        if r:
+            a, b = int(r.group(1)), int(r.group(2))
+            if not 1 <= a <= b <= n: return None
+            out.update(range(a - 1, b)); continue
+        k = keys.get(norm(part))
+        if k is None:                                                # 'answer 3', '3 = Bee', '3 (Bee)'
+            q = re.fullmatch(r"(?:answers?\s+)?(\d+)\s*(?:[=(:].*)?", part, re.I)
+            if q and 1 <= int(q.group(1)) <= n: k = int(q.group(1)) - 1
+        if k is None: return None
+        out.add(k)
+    return out or None
+
+
 def read_action(action, keys, condition):
     """('move', a) with the environment's action a, ('answer', k) with the answer index k, or ('unreadable', None). A move in the
     full-world condition, or an answer that no number or label names, is unreadable."""

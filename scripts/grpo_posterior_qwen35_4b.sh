@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# RLVB (GRPO) with Qwen3.5-4B: RLVB (EM)'s rewards with a group-relative update rule (configs/train/grpo_posterior_qwen35_4b.yaml = the RLVB (EM) run
+# RLVB ablation with an auxiliary belief score on Qwen3.5-4B: RLVB (EM)'s rewards with a group-relative update rule (configs/train/grpo_posterior_qwen35_4b.yaml = the RLVB (EM) run
 # file configs/train/suite_qwen35_4b_presence_8k.yaml with --update grpo: group-relative advantages over each history's own turns, a PPO clip
-# against the phase prior; plearn/method/README.md 'RLVB (GRPO)'). The training on train_suite (the 8 HiddenGames; 50 updates,
+# against the phase prior; plearn/method/README.md 'RLVB'). The training on train_suite (the 8 HiddenGames; 50 updates,
 # temperature 1.0, top-p 0.95, top-k 20, presence penalty 1.5, thinking cap 8,192 tokens), then the test of adapter_50 on
 # test_suite (RoboQuest text, Pro-Worlds normal board, HiddenGames) at each test seed, two-line turn, cap 8,192 tokens,
 # temperature 1.0, as scripts/pl_qwen35_4b.sh.

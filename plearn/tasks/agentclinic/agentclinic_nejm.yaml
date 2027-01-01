@@ -1,0 +1,5 @@
+include: _ac.yaml
+task: agentclinic_nejm
+description: "AgentClinic-NEJM (extended): 120 image cases; the 5 options shown, the answer is a letter; the picture after REQUEST IMAGES."
+num_episodes: 120
+env_args: {cases: nejm}

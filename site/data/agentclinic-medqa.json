@@ -1,0 +1,1 @@
+{"task": "agentclinic-medqa", "bench": "AgentClinic", "model": "Qwen3.8-27B", "seed": 0, "runs": {"base": {"ok": true, "steps": [{"k": "ask"}, {"k": "submit"}]}, "base_b": {"ok": true, "steps": [{"k": "ask"}, {"k": "submit"}]}, "rlvb_grpo": {"ok": true, "steps": [{"k": "ask"}, {"k": "submit"}]}}}

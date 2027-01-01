@@ -1,6 +1,6 @@
 include: _vllm.yaml
 model: qwen3-vl-8b-thinking
-description: Qwen3-VL-8B-Thinking; a base model of RLVB (EM) and RLVB (GRPO).
+description: Qwen3-VL-8B-Thinking; a base model of RLVB (EM) and RLVB.
 pretrained: Qwen/Qwen3-VL-8B-Thinking
 revision: main
 local_dir: Qwen3-VL-8B-Thinking

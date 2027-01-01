@@ -12,7 +12,7 @@ for all of them.
 | `tasks/domain.py` | any trainer domain as an episode (the HiddenGames tasks use it: one definition for training and evaluation) |
 | `tasks/mixture.py` | the training domain of a run: the teachers of the training tasks |
 | `tasks/suites/` | `train_suite`, `test_suite`, `test_suite_long` and the parts `test_suite/<part>` ([README](tasks/suites/README.md)) |
-| `method/` | RLVB (EM) and RLVB (GRPO): `trainer.py`, `estimator.py`, `teacher.py` (the domain contract) ([README](method/README.md)) |
+| `method/` | RLVB (EM) and RLVB: `trainer.py`, `estimator.py`, `teacher.py` (the domain contract) ([README](method/README.md)) |
 | `models/` | the model registry's resolver, the picture server (`mm_server.py`), the samplers (`sampler.py`), `serve_vllm.py` |
 | `evaluator.py`, `train.py`, `cli.py`, `loggers.py` | the evaluator, the training launcher, `python -m plearn`, W&B |
 | `../configs/` | `models/*.yaml` (`local_dir` under `$PL_MODELS`, or `path`), `train/*.yaml` (model, `train_tasks`, `eval_tasks`, GPUs, settings, W&B) |
@@ -21,20 +21,25 @@ for all of them.
 
 | Dataset | Tasks | Groups |
 |---|---|---|
-| `roboquest` | `roboquest_text_<task>`: the ten RoboQuest tasks, 50 eval50 instances each, text version | `roboquest_text` |
+| `roboquest` | `roboquest_text_<task>`: the ten RoboQuest tasks, 50 eval50 instances each, text for 4B and 8B or simulator images for 27B | `roboquest_text` |
 | `proworlds` | `proworlds_expansion_<game>` (normal board) and `proworlds_expansion_long_<game>` (long board): the 15 Pro-Worlds games, 20 plays each | `proworlds_expansion`, `proworlds_expansion_long` |
 | `minesweeper` | `minesweeper_easy` (in the suites), `minesweeper_medium`, `minesweeper_hard` | `minesweeper` |
 | `minigrid` | `minigrid_keycorridor` | |
 | `frozenlake` | `frozenlake_hidden_goal` | |
 | `sokoban` | `sokoban_hidden_target` | |
 | `tabletop` | `tabletop_lamps`, `tabletop_cups`, `tabletop_blocks` | `tabletop` |
-| `suites` | across datasets | `train_suite`, `test_suite`, `test_suite_long`, `test_suite/roboquest`, `test_suite/proworlds`, `test_suite/proworlds_long`, `test_suite/hidden_games` |
+| `agentclinic` | MedQA and NEJM, standard and HARD | `agentclinic`, `agentclinic_hard` |
+| `codearc` | `codearc_write_anon_p1` and `codearc_write_anon_p2` | 522 anonymous items per part |
+| `tbench` | `tbench` | Terminal-Bench 2.1 public subset, 65 tasks |
+| `suites` | across datasets | `train_suite`, `test_suite`, `test_suite_extended`, `test_suite/roboquest`, `test_suite/proworlds`, `test_suite/proworlds_extended`, `test_suite/hidden_games` |
 
 `train_suite` has 8 training tasks: the 7 HiddenGames test tasks and 1 training-only task (see
 `plearn/tasks/suites/train_suite.yaml`). The training-only task has its own dataset folder in `tasks/`.
 
 `python -m plearn tasks [--groups]` lists them; `python -m plearn show NAME` prints one with its templates and environment
 variables resolved.
+
+[AndroidWorld](../benchmarks/androidworld_exploration/README.md) uses its own phone worker and scorer. The [launcher guide](../scripts/README.md) links all four model entry points.
 
 ## Run
 
@@ -45,7 +50,7 @@ python -m plearn eval --model qwen3-vl-8b-thinking --tasks test_suite --max_thin
 
 # train: the run file names the model, the training tasks and the tasks evaluated after every phase
 python -m plearn train --config suite_qwen3vl_8b_thinking [--dry_run] [--resume_step 25]          # RLVB (EM)
-python -m plearn train --config grpo_posterior_qwen3vl_8b_thinking [--dry_run] [--resume_step 25]  # RLVB (GRPO)
+python -m plearn train --config rlvb_qwen38_27b [--dry_run] [--resume_step 25]  # RLVB
 ```
 
 An evaluation saves every finished episode at once; a new start with the same output folder plays only the missing ones. An

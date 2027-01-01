@@ -20,8 +20,8 @@ The rules of a cell:
 The tool prints the rows `| task | cell |` and the Overall row for the column, then the checks of each seed (games, errors).
 
 With --readme it also writes the cells into a results table of that file (a Markdown file with such tables):
-    python tools/results_cells.py <folders> --readme <file>.md --section "3." \
-        --model "Qwen3-VL-8B-Thinking" --column "RLVB (GRPO), belief + action"
+    python tools/results_cells.py <folders> --readme <file>.md --section "HiddenGames" \
+        --model "Qwen3-VL-8B-Thinking" --column "RLVB"
 The table is the first one under the heading `#### <model>` in the section whose heading starts with `### <section>`. The column
 is the one with that header text; when the table does not have it, it is added at the right, with "–" in the rows this call
 does not give. Only that table changes. Then: the note line under the table, `git pull --rebase origin results` and the push are yours
@@ -115,9 +115,9 @@ def main(argv=None):
     ap.add_argument("--tasks", default="", help="the rows as a comma list of tasks (in place of --group)")
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--readme", default="", help="write the cells into this results README (with --section, --model, --column)")
-    ap.add_argument("--section", default="", help="the section heading's start, after '### ', for example '3.'")
+    ap.add_argument("--section", default="", help="the section heading's start, after '### ', for example 'HiddenGames'")
     ap.add_argument("--model", default="", help="the table heading after '#### ', for example 'Qwen3-VL-8B-Thinking'")
-    ap.add_argument("--column", default="", help="the column header, for example 'RLVB (GRPO), belief + action'")
+    ap.add_argument("--column", default="", help="the column header, for example 'RLVB'")
     a = ap.parse_args(argv)
     if a.readme and not (a.section and a.model and a.column): raise SystemExit("--readme needs --section, --model and --column")
     by = {}
