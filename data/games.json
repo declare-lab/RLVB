@@ -81,10 +81,26 @@
    "count": "335 cases",
    "blurb": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
    "games": [
-    "agentclinic-medqa",
-    "agentclinic-nejm"
+    "agentclinic-medqa-0",
+    "agentclinic-medqa-27",
+    "agentclinic-medqa-81",
+    "agentclinic-medqa-134",
+    "agentclinic-medqa-188",
+    "agentclinic-nejm",
+    "agentclinic-nejm-12",
+    "agentclinic-nejm-36",
+    "agentclinic-nejm-60",
+    "agentclinic-nejm-84",
+    "agentclinic-nejm-108"
    ],
-   "trace": true
+   "trace": true,
+   "full": "data/full/agentclinic.json",
+   "common": {
+    "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+    "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
+    "act": "Ask questions, request tests or images, then submit a diagnosis.",
+    "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices."
+   }
   },
   {
    "id": "agentclinic_hard",
@@ -92,10 +108,25 @@
    "count": "335 cases",
    "blurb": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
    "games": [
-    "agentclinic_hard-medqa",
-    "agentclinic_hard-nejm"
+    "agentclinic_hard-medqa-26",
+    "agentclinic_hard-medqa-80",
+    "agentclinic_hard-medqa-133",
+    "agentclinic_hard-medqa-187",
+    "agentclinic_hard-medqa-204",
+    "agentclinic_hard-nejm-0",
+    "agentclinic_hard-nejm-15",
+    "agentclinic_hard-nejm-45",
+    "agentclinic_hard-nejm-75",
+    "agentclinic_hard-nejm-105"
    ],
-   "trace": true
+   "trace": true,
+   "full": "data/full/agentclinic_hard.json",
+   "common": {
+    "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+    "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
+    "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
+    "answer": "Each visit allows 30 turns. The moderator grades both sets of answers."
+   }
   },
   {
    "id": "codearc",
@@ -106,9 +137,22 @@
     "codearc-0",
     "codearc-1",
     "codearc-2",
-    "codearc-3"
+    "codearc-3",
+    "codearc-90",
+    "codearc-264",
+    "codearc-437",
+    "codearc-610",
+    "codearc-784",
+    "codearc-957"
    ],
-   "trace": true
+   "trace": true,
+   "full": "data/full/codearc.json",
+   "common": {
+    "short": "Reconstruct a function by probing its inputs and outputs.",
+    "goal": "The agent probes an anonymous function, tests candidate code and submits an implementation that must match the hidden function.",
+    "act": "Query the function, check candidate code or submit a Python function.",
+    "answer": "The submitted function must match the reference on every test input. A query turn can include several calls."
+   }
   },
   {
    "id": "androidworld",
@@ -117,9 +161,24 @@
    "blurb": "In the exploration variant, the agent follows clues in Desk to find a work order, then carries it out on an Android phone.",
    "games": [
     "AudioRecorderRecordAudio",
-    "ClockStopWatchRunning"
+    "ClockStopWatchRunning",
+    "ClockTimerEntry",
+    "MarkorAddNoteHeader",
+    "NotesIsTodo",
+    "RecipeDeleteDuplicateRecipes2",
+    "SimpleCalendarAddOneEventTomorrow",
+    "SimpleDrawProCreateDrawing",
+    "SystemBluetoothTurnOffVerify",
+    "TasksDueOnDate"
    ],
-   "trace": true
+   "trace": true,
+   "full": "data/full/androidworld.json",
+   "common": {
+    "short": "Find the assignment in Desk, then carry it out on the phone.",
+    "goal": "In the exploration variant, the agent follows clues in Desk to find a work order, then carries it out on an Android phone.",
+    "act": "Navigate Desk, open Android apps and interact with the phone.",
+    "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task."
+   }
   },
   {
    "id": "terminal_bench",
@@ -127,10 +186,24 @@
    "count": "89 tasks",
    "blurb": "The agent works in a terminal and checks its progress with command output. A separate verifier tests the result.",
    "games": [
+    "build-pov-ray",
+    "chess-best-move",
+    "custom-memory-heap-crash",
+    "fix-code-vulnerability",
+    "large-scale-text-editing",
     "log-summary-date-ranges",
-    "chess-best-move"
+    "mteb-leaderboard",
+    "portfolio-optimization",
+    "regex-log",
+    "train-fasttext"
    ],
-   "trace": true
+   "trace": true,
+   "full": "data/full/terminal_bench.json",
+   "common": {
+    "goal": "The agent works in a terminal and checks its progress with command output. A separate verifier tests the result.",
+    "act": "Run commands, inspect their output and signal completion.",
+    "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome."
+   }
   }
  ],
  "games": {
@@ -1802,113 +1875,470 @@
     }
    }
   },
-  "agentclinic-medqa": {
-   "bench": "agentclinic",
-   "title": "MedQA visit",
-   "short": "Interview a simulated patient and identify the diagnosis.",
-   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis.",
-   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
-   "trace": true
-  },
   "agentclinic-nejm": {
    "bench": "agentclinic",
-   "title": "NEJM image",
+   "title": "NEJM (seed 1)",
    "short": "Request the clinical image and choose a diagnosis.",
    "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
    "act": "Ask questions, request tests or images, then submit a diagnosis.",
    "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
+   "trace": true,
+   "file": true
+  },
+  "agentclinic-medqa-0": {
+   "bench": "agentclinic",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis.",
+   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
+   "title": "MedQA 1",
    "trace": true
   },
-  "agentclinic_hard-medqa": {
+  "agentclinic-medqa-27": {
+   "bench": "agentclinic",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis.",
+   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
+   "title": "MedQA 28",
+   "trace": true
+  },
+  "agentclinic-medqa-81": {
+   "bench": "agentclinic",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis.",
+   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
+   "title": "MedQA 82",
+   "trace": true
+  },
+  "agentclinic-medqa-134": {
+   "bench": "agentclinic",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis.",
+   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
+   "title": "MedQA 135",
+   "trace": true
+  },
+  "agentclinic-medqa-188": {
+   "bench": "agentclinic",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis.",
+   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
+   "title": "MedQA 189",
+   "trace": true
+  },
+  "agentclinic-nejm-12": {
+   "bench": "agentclinic",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis.",
+   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
+   "title": "NEJM 13",
+   "trace": true
+  },
+  "agentclinic-nejm-36": {
+   "bench": "agentclinic",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis.",
+   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
+   "title": "NEJM 37",
+   "trace": true
+  },
+  "agentclinic-nejm-60": {
+   "bench": "agentclinic",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis.",
+   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
+   "title": "NEJM 61",
+   "trace": true
+  },
+  "agentclinic-nejm-84": {
+   "bench": "agentclinic",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis.",
+   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
+   "title": "NEJM 85",
+   "trace": true
+  },
+  "agentclinic-nejm-108": {
+   "bench": "agentclinic",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis.",
+   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
+   "title": "NEJM 109",
+   "trace": true
+  },
+  "agentclinic_hard-medqa-26": {
    "bench": "agentclinic_hard",
-   "title": "MedQA visit · HARD",
-   "short": "Use short replies and individual test results to reach a diagnosis.",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
    "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
    "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
    "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
+   "title": "MedQA 27",
    "trace": true
   },
-  "agentclinic_hard-nejm": {
+  "agentclinic_hard-medqa-80": {
    "bench": "agentclinic_hard",
-   "title": "NEJM image · HARD",
-   "short": "Identify the diagnosis without seeing answer choices.",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
    "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
    "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
    "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
+   "title": "MedQA 81",
+   "trace": true
+  },
+  "agentclinic_hard-medqa-133": {
+   "bench": "agentclinic_hard",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
+   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
+   "title": "MedQA 134",
+   "trace": true
+  },
+  "agentclinic_hard-medqa-187": {
+   "bench": "agentclinic_hard",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
+   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
+   "title": "MedQA 188",
+   "trace": true
+  },
+  "agentclinic_hard-medqa-204": {
+   "bench": "agentclinic_hard",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
+   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
+   "title": "MedQA 205",
+   "trace": true
+  },
+  "agentclinic_hard-nejm-0": {
+   "bench": "agentclinic_hard",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
+   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
+   "title": "NEJM 1",
+   "trace": true
+  },
+  "agentclinic_hard-nejm-15": {
+   "bench": "agentclinic_hard",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
+   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
+   "title": "NEJM 16",
+   "trace": true
+  },
+  "agentclinic_hard-nejm-45": {
+   "bench": "agentclinic_hard",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
+   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
+   "title": "NEJM 46",
+   "trace": true
+  },
+  "agentclinic_hard-nejm-75": {
+   "bench": "agentclinic_hard",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
+   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
+   "title": "NEJM 76",
+   "trace": true
+  },
+  "agentclinic_hard-nejm-105": {
+   "bench": "agentclinic_hard",
+   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
+   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
+   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
+   "title": "NEJM 106",
    "trace": true
   },
   "codearc-0": {
    "bench": "codearc",
-   "title": "Function 1",
    "short": "Reconstruct a function by probing its inputs and outputs.",
    "goal": "The agent probes an anonymous function, tests candidate code and submits an implementation that must match the hidden function.",
    "act": "Query the function, check candidate code or submit a Python function.",
    "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
+   "title": "Function 1",
    "trace": true
   },
   "codearc-1": {
    "bench": "codearc",
-   "title": "Function 2",
    "short": "Reconstruct a function by probing its inputs and outputs.",
    "goal": "The agent probes an anonymous function, tests candidate code and submits an implementation that must match the hidden function.",
    "act": "Query the function, check candidate code or submit a Python function.",
    "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
+   "title": "Function 2",
    "trace": true
   },
   "codearc-2": {
    "bench": "codearc",
-   "title": "Function 3",
    "short": "Reconstruct a function by probing its inputs and outputs.",
    "goal": "The agent probes an anonymous function, tests candidate code and submits an implementation that must match the hidden function.",
    "act": "Query the function, check candidate code or submit a Python function.",
    "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
+   "title": "Function 3",
    "trace": true
   },
   "codearc-3": {
    "bench": "codearc",
-   "title": "Function 4",
    "short": "Reconstruct a function by probing its inputs and outputs.",
    "goal": "The agent probes an anonymous function, tests candidate code and submits an implementation that must match the hidden function.",
    "act": "Query the function, check candidate code or submit a Python function.",
    "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
+   "title": "Function 4",
+   "trace": true
+  },
+  "codearc-90": {
+   "bench": "codearc",
+   "short": "Reconstruct a function by probing its inputs and outputs.",
+   "goal": "The agent probes an anonymous function, tests candidate code and submits an implementation that must match the hidden function.",
+   "act": "Query the function, check candidate code or submit a Python function.",
+   "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
+   "title": "Function 91",
+   "trace": true
+  },
+  "codearc-264": {
+   "bench": "codearc",
+   "short": "Reconstruct a function by probing its inputs and outputs.",
+   "goal": "The agent probes an anonymous function, tests candidate code and submits an implementation that must match the hidden function.",
+   "act": "Query the function, check candidate code or submit a Python function.",
+   "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
+   "title": "Function 265",
+   "trace": true
+  },
+  "codearc-437": {
+   "bench": "codearc",
+   "short": "Reconstruct a function by probing its inputs and outputs.",
+   "goal": "The agent probes an anonymous function, tests candidate code and submits an implementation that must match the hidden function.",
+   "act": "Query the function, check candidate code or submit a Python function.",
+   "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
+   "title": "Function 438",
+   "trace": true
+  },
+  "codearc-610": {
+   "bench": "codearc",
+   "short": "Reconstruct a function by probing its inputs and outputs.",
+   "goal": "The agent probes an anonymous function, tests candidate code and submits an implementation that must match the hidden function.",
+   "act": "Query the function, check candidate code or submit a Python function.",
+   "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
+   "title": "Function 611",
+   "trace": true
+  },
+  "codearc-784": {
+   "bench": "codearc",
+   "short": "Reconstruct a function by probing its inputs and outputs.",
+   "goal": "The agent probes an anonymous function, tests candidate code and submits an implementation that must match the hidden function.",
+   "act": "Query the function, check candidate code or submit a Python function.",
+   "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
+   "title": "Function 785",
+   "trace": true
+  },
+  "codearc-957": {
+   "bench": "codearc",
+   "short": "Reconstruct a function by probing its inputs and outputs.",
+   "goal": "The agent probes an anonymous function, tests candidate code and submits an implementation that must match the hidden function.",
+   "act": "Query the function, check candidate code or submit a Python function.",
+   "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
+   "title": "Function 958",
    "trace": true
   },
   "AudioRecorderRecordAudio": {
    "bench": "androidworld",
-   "title": "Record audio",
-   "short": "Find the instructions in Desk, then record audio.",
+   "short": "Find the assignment in Desk, then carry it out on the phone.",
    "goal": "In the exploration variant, the agent follows clues in Desk to find a work order, then carries it out on an Android phone.",
    "act": "Navigate Desk, open Android apps and interact with the phone.",
    "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
+   "title": "Audio recorder record audio",
    "trace": true
   },
   "ClockStopWatchRunning": {
    "bench": "androidworld",
-   "title": "Start a stopwatch",
-   "short": "Find the instructions in Desk, then leave a stopwatch running.",
+   "short": "Find the assignment in Desk, then carry it out on the phone.",
    "goal": "In the exploration variant, the agent follows clues in Desk to find a work order, then carries it out on an Android phone.",
    "act": "Navigate Desk, open Android apps and interact with the phone.",
    "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
+   "title": "Clock stop watch running",
    "trace": true
   },
-  "log-summary-date-ranges": {
+  "ClockTimerEntry": {
+   "bench": "androidworld",
+   "short": "Find the assignment in Desk, then carry it out on the phone.",
+   "goal": "In the exploration variant, the agent follows clues in Desk to find a work order, then carries it out on an Android phone.",
+   "act": "Navigate Desk, open Android apps and interact with the phone.",
+   "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
+   "title": "Clock timer entry",
+   "trace": true
+  },
+  "MarkorAddNoteHeader": {
+   "bench": "androidworld",
+   "short": "Find the assignment in Desk, then carry it out on the phone.",
+   "goal": "In the exploration variant, the agent follows clues in Desk to find a work order, then carries it out on an Android phone.",
+   "act": "Navigate Desk, open Android apps and interact with the phone.",
+   "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
+   "title": "Markor add note header",
+   "trace": true
+  },
+  "NotesIsTodo": {
+   "bench": "androidworld",
+   "short": "Find the assignment in Desk, then carry it out on the phone.",
+   "goal": "In the exploration variant, the agent follows clues in Desk to find a work order, then carries it out on an Android phone.",
+   "act": "Navigate Desk, open Android apps and interact with the phone.",
+   "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
+   "title": "Notes is todo",
+   "trace": true
+  },
+  "RecipeDeleteDuplicateRecipes2": {
+   "bench": "androidworld",
+   "short": "Find the assignment in Desk, then carry it out on the phone.",
+   "goal": "In the exploration variant, the agent follows clues in Desk to find a work order, then carries it out on an Android phone.",
+   "act": "Navigate Desk, open Android apps and interact with the phone.",
+   "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
+   "title": "Recipe delete duplicate recipes2",
+   "trace": true
+  },
+  "SimpleCalendarAddOneEventTomorrow": {
+   "bench": "androidworld",
+   "short": "Find the assignment in Desk, then carry it out on the phone.",
+   "goal": "In the exploration variant, the agent follows clues in Desk to find a work order, then carries it out on an Android phone.",
+   "act": "Navigate Desk, open Android apps and interact with the phone.",
+   "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
+   "title": "Simple calendar add one event tomorrow",
+   "trace": true
+  },
+  "SimpleDrawProCreateDrawing": {
+   "bench": "androidworld",
+   "short": "Find the assignment in Desk, then carry it out on the phone.",
+   "goal": "In the exploration variant, the agent follows clues in Desk to find a work order, then carries it out on an Android phone.",
+   "act": "Navigate Desk, open Android apps and interact with the phone.",
+   "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
+   "title": "Simple draw pro create drawing",
+   "trace": true
+  },
+  "SystemBluetoothTurnOffVerify": {
+   "bench": "androidworld",
+   "short": "Find the assignment in Desk, then carry it out on the phone.",
+   "goal": "In the exploration variant, the agent follows clues in Desk to find a work order, then carries it out on an Android phone.",
+   "act": "Navigate Desk, open Android apps and interact with the phone.",
+   "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
+   "title": "System bluetooth turn off verify",
+   "trace": true
+  },
+  "TasksDueOnDate": {
+   "bench": "androidworld",
+   "short": "Find the assignment in Desk, then carry it out on the phone.",
+   "goal": "In the exploration variant, the agent follows clues in Desk to find a work order, then carries it out on an Android phone.",
+   "act": "Navigate Desk, open Android apps and interact with the phone.",
+   "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
+   "title": "Tasks due on date",
+   "trace": true
+  },
+  "build-pov-ray": {
    "bench": "terminal_bench",
-   "title": "Summarize logs",
-   "short": "Summarize log entries for the requested date ranges.",
    "goal": "The agent works in a terminal and checks its progress with command output. A separate verifier tests the result.",
    "act": "Run commands, inspect their output and signal completion.",
    "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
+   "title": "build-pov-ray",
+   "short": "Software engineering task, rated medium.",
    "trace": true
   },
   "chess-best-move": {
    "bench": "terminal_bench",
-   "title": "Find a chess move",
-   "short": "Determine the best move from the given chess position.",
    "goal": "The agent works in a terminal and checks its progress with command output. A separate verifier tests the result.",
    "act": "Run commands, inspect their output and signal completion.",
    "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
+   "title": "chess-best-move",
+   "short": "Games task, rated medium.",
+   "trace": true
+  },
+  "custom-memory-heap-crash": {
+   "bench": "terminal_bench",
+   "goal": "The agent works in a terminal and checks its progress with command output. A separate verifier tests the result.",
+   "act": "Run commands, inspect their output and signal completion.",
+   "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
+   "title": "custom-memory-heap-crash",
+   "short": "Debugging task, rated medium.",
+   "trace": true
+  },
+  "fix-code-vulnerability": {
+   "bench": "terminal_bench",
+   "goal": "The agent works in a terminal and checks its progress with command output. A separate verifier tests the result.",
+   "act": "Run commands, inspect their output and signal completion.",
+   "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
+   "title": "fix-code-vulnerability",
+   "short": "Security task, rated hard.",
+   "trace": true
+  },
+  "large-scale-text-editing": {
+   "bench": "terminal_bench",
+   "goal": "The agent works in a terminal and checks its progress with command output. A separate verifier tests the result.",
+   "act": "Run commands, inspect their output and signal completion.",
+   "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
+   "title": "large-scale-text-editing",
+   "short": "File operations task, rated medium.",
+   "trace": true
+  },
+  "log-summary-date-ranges": {
+   "bench": "terminal_bench",
+   "goal": "The agent works in a terminal and checks its progress with command output. A separate verifier tests the result.",
+   "act": "Run commands, inspect their output and signal completion.",
+   "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
+   "title": "log-summary-date-ranges",
+   "short": "Data processing task, rated medium.",
+   "trace": true
+  },
+  "mteb-leaderboard": {
+   "bench": "terminal_bench",
+   "goal": "The agent works in a terminal and checks its progress with command output. A separate verifier tests the result.",
+   "act": "Run commands, inspect their output and signal completion.",
+   "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
+   "title": "mteb-leaderboard",
+   "short": "Data science task, rated medium.",
+   "trace": true
+  },
+  "portfolio-optimization": {
+   "bench": "terminal_bench",
+   "goal": "The agent works in a terminal and checks its progress with command output. A separate verifier tests the result.",
+   "act": "Run commands, inspect their output and signal completion.",
+   "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
+   "title": "portfolio-optimization",
+   "short": "Optimization task, rated medium.",
+   "trace": true
+  },
+  "regex-log": {
+   "bench": "terminal_bench",
+   "goal": "The agent works in a terminal and checks its progress with command output. A separate verifier tests the result.",
+   "act": "Run commands, inspect their output and signal completion.",
+   "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
+   "title": "regex-log",
+   "short": "Data processing task, rated medium.",
+   "trace": true
+  },
+  "train-fasttext": {
+   "bench": "terminal_bench",
+   "goal": "The agent works in a terminal and checks its progress with command output. A separate verifier tests the result.",
+   "act": "Run commands, inspect their output and signal completion.",
+   "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
+   "title": "train-fasttext",
+   "short": "Model training task, rated hard.",
    "trace": true
   }
+ },
+ "alias": {
+  "agentclinic-medqa": "agentclinic-medqa-0",
+  "agentclinic_hard-medqa": "agentclinic_hard-medqa-204",
+  "agentclinic_hard-nejm": "agentclinic_hard-nejm-0"
  }
 }
