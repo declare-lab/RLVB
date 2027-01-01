@@ -1,11 +1,13 @@
 import gzip
 import json
+import hashlib
+from unittest.mock import patch
 import tempfile
 import unittest
 from pathlib import Path
 
 from plearn.tasks.tbench.prepare import load_index
-from plearn.tasks.tbench.score import summarize
+from plearn.tasks.tbench.score import PUBLISHED, summarize
 
 
 class OfflineScoring(unittest.TestCase):
@@ -59,3 +61,28 @@ class OfflineScoring(unittest.TestCase):
                 self.write(change)
                 with self.assertRaises(ValueError):
                     summarize(self.files)
+
+    def test_published_grades_are_bound_to_exact_files_and_order(self):
+        self.files = [p.with_name(f"{i}.jsonl.gz") for i, p in enumerate(self.files)]
+        self.write()
+        old = self.files[0]
+        with gzip.open(old, "rt") as f:
+            rows = [json.loads(line) for line in f]
+        del rows[0]["verifier_status"]
+        with gzip.open(old, "wt") as f:
+            for row in rows:
+                print(json.dumps(row), file=f)
+        with self.assertRaisesRegex(ValueError, "Unverified"):
+            summarize(self.files)
+        with self.assertRaisesRegex(ValueError, "checksum"):
+            summarize(self.files, published="base")
+        hashes = [(hashlib.sha256(p.read_bytes()).hexdigest(), int(i == 0)) for i, p in enumerate(self.files)]
+        with patch.dict(PUBLISHED, {"fixture": hashes}):
+            report = summarize(self.files, published="fixture")
+            self.assertEqual(report["rows_without_status"], 1)
+            self.assertEqual(report["solved_by_seed"], [0, 1, 2, 3, 4])
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                summarize(self.files[::-1], published="fixture")
+            old.write_bytes(old.read_bytes() + b"x")
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                summarize(self.files, published="fixture")

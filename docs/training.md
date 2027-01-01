@@ -11,7 +11,8 @@ The reported policy writes a belief before each action. Only the teacher's actio
 | Qwen3.8-27B | [train_rlvb_qwen38_27b.sh](../scripts/train_rlvb_qwen38_27b.sh) | 50 |
 | Qwen3-VL-8B-Thinking | [pool_nobelief_qwen3vl_8b_thinking.sh](../scripts/ablation_scripts/pool_nobelief_qwen3vl_8b_thinking.sh) | 50 |
 | Qwen3-VL-4B-Thinking | [pool_nobelief_qwen3vl_4b_thinking.sh](../scripts/ablation_scripts/pool_nobelief_qwen3vl_4b_thinking.sh) | 50 |
-| Qwen3.5-4B | [phase5_nobelief_nolen_qwen35_4b.sh](../scripts/ablation_scripts/phase5_nobelief_nolen_qwen35_4b.sh) | 25 at standard limits, 50 at 150 moves |
+| Qwen3.5-4B, standard limits | [phase5_nobelief_nolen_qwen35_4b.sh](../scripts/ablation_scripts/phase5_nobelief_nolen_qwen35_4b.sh) | 25 |
+| Qwen3.5-4B, 150 moves | [phase5_nobelief_trow_stall_qwen35_4b.sh](../scripts/ablation_scripts/phase5_nobelief_trow_stall_qwen35_4b.sh) | 50 |
 
 The older filenames use `nobelief` for removal of the belief **score**. The distinct `nobeliefline` ablation removes the belief **line**. The `grpo_posterior_*` scripts retain the auxiliary belief reward for experiments. See the [ablation index](../scripts/ablation_scripts/README.md).
 
@@ -34,6 +35,8 @@ The first two commands after the exports print the planned runs and the resolved
 ```bash
 PL_GPUS=0,1,2,3 scripts/ablation_scripts/pool_nobelief_qwen3vl_8b_thinking.sh
 PL_GPUS=0,1,2,3 SKIP_TESTS=1 scripts/ablation_scripts/phase5_nobelief_nolen_qwen35_4b.sh
+# Separate Qwen3.5-4B recipe for 150 moves, update 50
+PL_GPUS=0,1,2,3 scripts/ablation_scripts/phase5_nobelief_trow_stall_qwen35_4b.sh
 ```
 
 The smaller-model launchers evaluate update 50 by default. Set `SKIP_TESTS=1` to train only. Use `PL_TEST_MOVES=0` and the appropriate checkpoint for [standard-limit evaluation](evaluation.md).

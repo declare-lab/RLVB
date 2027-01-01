@@ -75,6 +75,8 @@ HiddenGames, Pro-Worlds and RoboQuest allow 150 moves. RoboQuest uses the simula
 
 On Terminal-Bench 2.1, RLVB solved **312 of 445** task attempts, compared with 288 for Base with belief and 276 for Base. The [evaluation script](plearn/tasks/tbench/README.md) runs the full suite of 89 tasks.
 
+Base also accepts commands embedded in a tool call or shell block after explanatory text. The belief-line methods use the stricter action format.
+
 ### 4B and 8B models
 
 At standard move limits, RLVB improves on Base in all nine model and benchmark combinations. The mean gain over Base is **17.1 percentage points** for RLVB and **11.0 points** for RLVB (EM). Each table shows mean success rates (%) over seeds 0–2. Bold marks the highest score for each model and benchmark, including ties.
@@ -243,6 +245,8 @@ PL_GPUS=0,1,2,3 scripts/ablation_scripts/pool_nobelief_qwen3vl_4b_thinking.sh
 # Qwen3.5-4B standard limits, phase 5 (phase_set 240, set_keep 160), no length term, update 25
 PL_GPUS=0,1,2,3 SKIP_TESTS=1 scripts/ablation_scripts/phase5_nobelief_nolen_qwen35_4b.sh
 PL_TEST_MOVES=0 ADAPTER=runs/phase5_nobelief_nolen_qwen35_4b/queue-phase5_nobelief_nolen_qwen35_4b/adapter_25 scripts/eval_qwen35_4b.sh
+# Separate Qwen3.5-4B recipe for 150 moves, update 50
+PL_GPUS=0,1,2,3 scripts/ablation_scripts/phase5_nobelief_trow_stall_qwen35_4b.sh
 ```
 
 ### Test a model
@@ -294,7 +298,7 @@ Each seed’s success rate is the share of episodes solved. We pool all episodes
 
 For the core suite, `errors` counts infrastructure failures. A complete seed has zero errors. Where the task supports it, `premature` counts answers given before the evidence identifies a solution.
 
-`python tools/results_cells.py <seed 0 folder> <seed 1 folder> <seed 2 folder>` formats the core suite scores.
+`python tools/results_cells.py --group test_suite/hidden_games runs/eval/example-seed{0,1,2}` formats the HiddenGames scores. See [the evaluation guide](docs/evaluation.md#result-cells) for other tables.
 
 ## 📁 Repository layout
 

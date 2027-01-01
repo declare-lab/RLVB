@@ -24,7 +24,7 @@ DRY=1 SEEDS=0 BENCH=agentclinic_hard MODEL_REPO=richmondsin/Qwen3.5-4B-RLVB scri
 
 ## Training
 
-- **RLVB** uses [train_rlvb_qwen38_27b.sh](train_rlvb_qwen38_27b.sh) for 27B, `ablation_scripts/pool_nobelief_qwen3vl_*` for the two VL sizes and `ablation_scripts/phase5_nobelief_nolen_qwen35_4b.sh` for Qwen3.5-4B.
+- **RLVB** uses [train_rlvb_qwen38_27b.sh](train_rlvb_qwen38_27b.sh) for 27B, `ablation_scripts/pool_nobelief_qwen3vl_*` for the two VL sizes and two Qwen3.5-4B recipes. Use [update 25](ablation_scripts/phase5_nobelief_nolen_qwen35_4b.sh) for standard limits and [update 50](ablation_scripts/phase5_nobelief_trow_stall_qwen35_4b.sh) for 150 moves.
 - **RLVB (EM)** uses the `pl_*` launchers for 4B and 8B.
 - The `grpo_posterior_*` experiments add a belief score. See the [training recipes](../docs/training.md) and [ablation index](ablation_scripts/README.md).
 

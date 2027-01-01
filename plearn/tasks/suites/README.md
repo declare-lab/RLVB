@@ -1,6 +1,6 @@
 # The suites
 
-The core groups below cover three benchmarks. The [evaluation guide](../../../docs/evaluation.md) also covers AgentClinic, CodeARC, AndroidWorld and Terminal-Bench 2.1.
+The groups below cover HiddenGames, Pro-Worlds and RoboQuest. The [evaluation guide](../../../docs/evaluation.md) also covers AgentClinic, CodeARC, AndroidWorld and Terminal-Bench 2.1.
 
 Each file is one group. A group lists tasks or other groups; `python -m plearn show <group>` prints its tasks.
 

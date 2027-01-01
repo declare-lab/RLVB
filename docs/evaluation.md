@@ -81,3 +81,9 @@ python -m plearn eval --help
 ```
 
 Check the number of unique grades and the error count before averaging. Missing verifier rewards are ungraded. An early answer has a benchmark-specific meaning, detailed in [Environments](environments.md). Pool episodes within each benchmark and seed, then take the mean across seeds. `tools/results_cells.py` formats three core seed folders. AndroidWorld and Terminal-Bench have their own offline scoring tools.
+
+## Result cells
+
+`tools/results_cells.py` builds Markdown columns from `results.json` files. Use `--tasks` for a list of task keys and `--group` for a registered suite.
+
+Use `--section` with the benchmark name, `--model` with the model name, and `--column` with the table header. With `--readme`, the updater checks the seed and episode counts before editing a release table. Add `--standard` to target the standard-budget table. Keep standard and HARD AgentClinic results in separate folders. Use the scoring guides for benchmarks with dedicated verifiers.

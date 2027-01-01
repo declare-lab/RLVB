@@ -147,5 +147,82 @@ class Cells(unittest.TestCase):
         self.assertEqual(rc, 0); self.assertEqual(sum(l.startswith("| ") for l in out.splitlines()), 8)
 
 
+
+    def test_benchmark_and_model_boundaries(self):
+        md = """### AgentClinic HARD
+
+#### Qwen3.8-27B
+
+| Subtask | RLVB |
+| --- | ---: |
+| NEJM HARD (120) | keep |
+
+### AgentClinic
+
+#### Qwen3-VL-4B-Thinking
+
+#### Qwen3.8-27B · [logs](logs.md)
+
+| Subtask | RLVB |
+| --- | ---: |
+| NEJM (120) | old |
+"""
+        changed, added, _ = RC.put_column(md, "AgentClinic", "Qwen3.8-27B", "RLVB", {"agentclinic_nejm": "new"})
+        self.assertFalse(added)
+        self.assertEqual(changed, md.replace("| old |", "| new |"))
+        with self.assertRaises(SystemExit):
+            RC.put_column(md, "AgentClinic", "Qwen3-VL-4B-Thinking", "RLVB", {"agentclinic_nejm": "new"})
+        with self.assertRaises(SystemExit):
+            RC.put_column(md.split("\n### AgentClinic\n")[0], "AgentClinic", "Qwen3.8-27B", "RLVB", {"NEJM HARD": "new"})
+
+    def test_standard_budget_and_rounding(self):
+        md = """## Standard budgets
+
+<details>
+<summary>Pro-Worlds · standard board</summary>
+
+### Qwen3.5-4B
+
+| Subtask | Base |
+| --- | ---: |
+| Kaleidoscope | old |
+</details>
+"""
+        value = RC.cell([9 / 16] * 3)
+        self.assertEqual(value, "**56.3**<br><sub>56.3 · 56.3 · 56.3</sub>")
+        changed, _, _ = RC.put_column(md, "Pro-Worlds", "Qwen3.5-4B", "Base", {"proworlds_kaleido": value}, standard=True)
+        self.assertEqual(changed, md.replace("old", value))
+
+    def test_release_requires_the_full_five_seed_grid(self):
+        md = """## Benchmarks
+
+### AndroidWorld
+
+#### Qwen3.8-27B · [logs](logs.md)
+
+| Subtask | RLVB |
+| --- | ---: |
+| **Overall** (116) | old |
+"""
+        tmp = Path(self.tmp.name, "README.md")
+        tmp.write_text(md)
+        options = ("--tasks", "androidworld_exploration", "--readme", str(tmp), "--section", "AndroidWorld",
+                   "--model", "Qwen3.8-27B", "--column", "RLVB")
+        ds = [folder(self.tmp.name, f"run-seed{i}", {"androidworld_exploration": (116, 0, 0.5)}) for i in range(6)]
+        for paths in (ds[:3], ds[:4], ds):
+            with self.assertRaises(SystemExit):
+                self.run_tool(*paths, *options)
+            self.assertEqual(tmp.read_text(), md)
+        self.assertEqual(self.run_tool(*ds[:5], *options)[0], 0)
+        self.assertEqual(tmp.read_text(), md.replace("old", "**50.0**<br><sub>50.0 · 50.0 · 50.0 · 50.0 · 50.0</sub>"))
+
+    def test_reject_empty_or_invalid_seed(self):
+        d = folder(self.tmp.name, "empty-seed0", {"x": (0, 0, 0)})
+        self.assertEqual(self.run_tool("--tasks", "x", d)[0], 1)
+        bad = folder(self.tmp.name, "bad-seed0", {"x": (20, 0, 1.1)})
+        with self.assertRaises(SystemExit):
+            self.run_tool("--tasks", "x", bad)
+
+
 if __name__ == "__main__":
     unittest.main()

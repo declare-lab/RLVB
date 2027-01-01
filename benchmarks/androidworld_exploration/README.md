@@ -53,7 +53,7 @@ AW_UNIT=0 EVAL_GPUS=0 bash scripts/eval_androidworld_exploration.sh
 
 ## Verify
 
-Run with Python assertions enabled. The scorer requires all 1,740 grades. It verifies the complete task grid, matched inputs, action parsing and recorded outcomes. For exported logs it reconstructs the visible prompt history and checks its hashes. No GPU is required.
+Run with Python assertions enabled. The scorer requires all 1,740 grades. It verifies the complete task grid, matched inputs, action parsing and recorded outcomes. For exported logs it reconstructs the visible prompt history and checks its hashes. No GPU is required. The protocol scorer also provides a sign-flip analysis by task family. The paper reports the paired t-test on per-task accuracy averaged over seeds.
 
 ```bash
 d=benchmarks/androidworld_exploration

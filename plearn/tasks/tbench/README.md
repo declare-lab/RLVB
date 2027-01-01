@@ -31,10 +31,12 @@ For Base, a reply that calls a command as a tool call or in a shell block after 
 
 ## Offline scoring
 
-The scorer reads verifier grades only. It never executes commands from the logs and requires neither Docker nor a GPU. Supply five distinct files for one method, in order from seed 0 through seed 4.
+Supply the five verifier grade files for one method in seed order (0–4). The scorer checks task coverage against [the 89-task index](data/tasks.json), rejects duplicate or inconsistent grades, and checks seed and method tags when present. It needs no GPU, Docker or API key.
 
 ```bash
 python -m plearn.tasks.tbench.score seed{0,1,2,3,4}.jsonl.gz
 ```
 
-Each JSONL or gzip-compressed JSONL row needs `task`, `release`, `verifier_status`, `reward`, `correct` and `success`. The scorer checks that every seed has exactly the 89 tasks of [data/tasks.json](data/tasks.json). It rejects duplicate tasks, missing or conflicting grades, timeouts and rows awaiting review. It checks method and seed tags when recorded. With untagged files, the caller is responsible for the method and seed order.
+For new JSONL or gzip-compressed JSONL files, every row must have `task`, `release`, `verifier_status` set to `ok`, and matching binary `reward`, `correct` and `success`. For untagged files, the caller supplies the method grouping and seed order.
+
+For the original published gzip files only, add `--published base`, `--published belief` or `--published rlvb`. This verifies each file against its [SHA-256 checksum](published.py) before reading grades. The 257 Base (w/ belief) rows and one RLVB row without a recorded verifier status have matching binary grades. The scorer reports their count. Any explicit error, timeout, review flag or conflicting grade still fails validation.

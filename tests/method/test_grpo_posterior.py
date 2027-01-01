@@ -324,7 +324,9 @@ class CommandLineTests(unittest.TestCase):
                           (["--grpo_norm", "2"], "argument --grpo_norm: invalid choice: '2' (choose from 0, 1)"),
                           (["--grpo_baseline", "teacher"], "unrecognized arguments: --grpo_baseline teacher")):
             out = self.run_trainer(*argv)
-            self.assertEqual(out.returncode, 2, out.stderr[-1000:]); self.assertIn(msg, out.stderr)
+            self.assertEqual(out.returncode, 2, out.stderr[-1000:])
+            # argparse quotes individual choices in some supported Python releases.
+            self.assertIn(msg.replace("'", ""), out.stderr.replace("'", ""))
 
     def test_the_rule_of_the_update(self):
         rule = "--update grpo: the critic objective with --m_step blocks, --credit own, no --neg_answer / --neg_thought"

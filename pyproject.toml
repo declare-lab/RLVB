@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "plearn"
 version = "0.3.0"
 description = "RLVB for evidence-seeking agents: registered tasks, evaluation and training"
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{name = "Richmond Sin Jing Xuan"}, {name = "Peilin Feng"}, {name = "Wenbin Wang"}, {name = "Soujanya Poria"}]
 requires-python = ">=3.11,<3.14"
 dependencies = ["numpy==2.2.6", "Pillow==11.1.0", "PyYAML>=6"]
@@ -32,4 +33,6 @@ plearn = "plearn.cli:main"
 include = ["plearn*"]
 
 [tool.setuptools.package-data]
-"plearn" = ["tasks/**/*.yaml", "tasks/**/*.mjs", "method/README.md"]
+"plearn" = ["tasks/**/*.yaml", "tasks/**/*.mjs", "method/README.md",
+            "tasks/agentclinic/data/LICENSE.AgentClinic.txt", "tasks/codearc/data/NOTICE",
+            "tasks/codearc/data/fixture_write.jsonl", "tasks/codearc/fixture/*.jsonl", "tasks/tbench/data/tasks.json"]

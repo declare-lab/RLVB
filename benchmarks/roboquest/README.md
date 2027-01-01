@@ -314,9 +314,9 @@ its 200 decisions. The models fail in different ways: GPT-6 Astra and GPT-6.1 So
 often before the task is done; Claude Opus 5.5 gives up in about half of its episodes; and Gemini 3.8 Flash often
 runs out of decisions.
 
-The numbers behind these charts are in [results/eval50/](results/eval50/): `summary.md` and `summary.csv` per task
-and model, and [episodes.csv](results/eval50/episodes.csv) with one row per episode (success, progress, how it
-ended, decisions, time and tokens). Costs use the providers' list prices. The
+RoboQuest publishes the [per-task summaries](https://github.com/declare-lab/RoboQuest/tree/main/results/eval50)
+and [per-episode results](https://github.com/declare-lab/RoboQuest/blob/main/results/eval50/episodes.csv)
+for these five frontier models. Costs use the providers' list prices. The
 [project page](https://declare-lab.github.io/RoboQuest/) has interactive versions of these charts.
 
 ## 💽 Demonstration Dataset
@@ -350,7 +350,6 @@ roboquest/scoring/        progress and the per-cell grading of printed stamp dot
 suite/v1/<task>/registry/ frozen instances (development and evaluation rows) with their gate reports
 suite/v1/<task>/demos/    the scenes of the demonstration dataset (500 per task)
 suite/v1/eval50/          the 50 evaluation instance ids per task
-results/eval50/           results per episode (episodes.csv) and per task and model (summary.csv, summary.md)
 docs/progress.md          the scoring: success and progress, task by task
 scripts/                  episode and benchmark launchers, replay verifier, setup scripts
 scripts/dataset/          re-rendering recorded demonstrations and the LeRobot v2.1 conversion
