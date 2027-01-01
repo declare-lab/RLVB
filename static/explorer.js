@@ -35,7 +35,7 @@ function actionName(st, bench) {
 }
 
 async function init() {
-  const res = await fetch("data/games.json?v=120");
+  const res = await fetch("data/games.json?v=121");
   if (!res.ok) throw new Error("Could not load the episode index.");
   S.games = await res.json();
   REPLAY.initControls();
@@ -43,7 +43,6 @@ async function init() {
   const q = new URLSearchParams(location.search);
   let task = q.get("case");
   if (Object.hasOwn(S.games.alias, task)) task = S.games.alias[task];                    // links to the earlier examples
-  if (task && !Object.hasOwn(S.games.games, task)) await Promise.allSettled(S.games.benches.filter(b => b.full).map(loadFull));
   if (Object.hasOwn(S.games.games, task)) { if (Object.hasOwn(NAME, q.get("m"))) S.method = q.get("m"); await pickGame(task, +q.get("s") || 0); }
   else await pickGame("tabletop_cups", 0);
   if (/^#[\w-]+$/.test(location.hash)) { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }   // a link to a section
@@ -55,22 +54,17 @@ async function pickBench(bench, task, step) {
   await pickGame(task && b.games.includes(task) ? task : (b.defaultGame || b.games[0]), step || 0);
 }
 
-// Every seed 0 task of a 27B benchmark sits in one file. Steps are stored once and referenced by number.
-const FULL = {};
-function loadFull(bench) {
-  return FULL[bench.id] ||= (async () => {
-    const res = await fetch(`${bench.full}?v=120`);
+// The ten tasks of a 27B benchmark sit in one file. Steps are stored once and referenced by number.
+const FILES = {};
+function loadFile(bench) {
+  return FILES[bench.id] ||= (async () => {
+    const res = await fetch(`${bench.file}?v=121`);
     if (!res.ok) throw new Error("Episodes unavailable");
-    const d = await res.json(), byId = new Map();
-    for (const { id, runs, ...own } of d.tasks) {
-      byId.set(id, runs);
-      S.games.games[id] = { bench: bench.id, ...bench.common, ...own, trace: true };
-    }
-    return { model: d.model, seed: d.seed, steps: d.steps, byId };
-  })().catch(e => { delete FULL[bench.id]; throw e; });
+    return res.json();
+  })().catch(e => { delete FILES[bench.id]; throw e; });
 }
 function episode(d, task) {
-  const runs = Object.entries(d.byId.get(task)).map(([m, [ok, seq]]) => [m, { ok: !!ok, steps: seq.map(i => ({ ...d.steps[i] })) }]);
+  const runs = Object.entries(d.tasks.find(t => t.id === task).runs).map(([m, [ok, seq]]) => [m, { ok: !!ok, steps: seq.map(i => ({ ...d.steps[i] })) }]);
   return { model: d.model, seed: d.seed, runs: Object.fromEntries(runs) };
 }
 
@@ -82,7 +76,7 @@ async function pickGame(task, step) {
   REPLAY.renderControls(bench, task);
   if (!S.cache[task]) {
     try {
-      if (bench.full && !g.file) S.cache[task] = episode(await loadFull(bench), task);
+      if (bench.file && !g.own) S.cache[task] = episode(await loadFile(bench), task);
       else {
         const res = await fetch(`data/${task}.json?v=111`);
         if (!res.ok) throw new Error("Episode unavailable");

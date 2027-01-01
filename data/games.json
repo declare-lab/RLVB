@@ -87,20 +87,13 @@
     "agentclinic-medqa-134",
     "agentclinic-medqa-188",
     "agentclinic-nejm",
-    "agentclinic-nejm-12",
-    "agentclinic-nejm-36",
-    "agentclinic-nejm-60",
-    "agentclinic-nejm-84",
-    "agentclinic-nejm-108"
+    "agentclinic-nejm-14",
+    "agentclinic-nejm-44",
+    "agentclinic-nejm-74",
+    "agentclinic-nejm-104"
    ],
    "trace": true,
-   "full": "data/full/agentclinic.json",
-   "common": {
-    "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-    "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
-    "act": "Ask questions, request tests or images, then submit a diagnosis.",
-    "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices."
-   }
+   "file": "data/episodes/agentclinic.json"
   },
   {
    "id": "agentclinic_hard",
@@ -120,13 +113,7 @@
     "agentclinic_hard-nejm-105"
    ],
    "trace": true,
-   "full": "data/full/agentclinic_hard.json",
-   "common": {
-    "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-    "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
-    "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
-    "answer": "Each visit allows 30 turns. The moderator grades both sets of answers."
-   }
+   "file": "data/episodes/agentclinic_hard.json"
   },
   {
    "id": "codearc",
@@ -146,13 +133,7 @@
     "codearc-957"
    ],
    "trace": true,
-   "full": "data/full/codearc.json",
-   "common": {
-    "short": "Reconstruct a function by probing its inputs and outputs.",
-    "goal": "The agent probes an anonymous function, tests candidate code and submits an implementation that must match the hidden function.",
-    "act": "Query the function, check candidate code or submit a Python function.",
-    "answer": "The submitted function must match the reference on every test input. A query turn can include several calls."
-   }
+   "file": "data/episodes/codearc.json"
   },
   {
    "id": "androidworld",
@@ -172,13 +153,7 @@
     "TasksDueOnDate"
    ],
    "trace": true,
-   "full": "data/full/androidworld.json",
-   "common": {
-    "short": "Find the assignment in Desk, then carry it out on the phone.",
-    "goal": "In the exploration variant, the agent follows clues in Desk to find a work order, then carries it out on an Android phone.",
-    "act": "Navigate Desk, open Android apps and interact with the phone.",
-    "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task."
-   }
+   "file": "data/episodes/androidworld.json"
   },
   {
    "id": "terminal_bench",
@@ -198,12 +173,7 @@
     "train-fasttext"
    ],
    "trace": true,
-   "full": "data/full/terminal_bench.json",
-   "common": {
-    "goal": "The agent works in a terminal and checks its progress with command output. A separate verifier tests the result.",
-    "act": "Run commands, inspect their output and signal completion.",
-    "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome."
-   }
+   "file": "data/episodes/terminal_bench.json"
   }
  ],
  "games": {
@@ -1883,7 +1853,7 @@
    "act": "Ask questions, request tests or images, then submit a diagnosis.",
    "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
    "trace": true,
-   "file": true
+   "own": true
   },
   "agentclinic-medqa-0": {
    "bench": "agentclinic",
@@ -1930,49 +1900,40 @@
    "title": "MedQA 189",
    "trace": true
   },
-  "agentclinic-nejm-12": {
+  "agentclinic-nejm-14": {
    "bench": "agentclinic",
    "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
    "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
    "act": "Ask questions, request tests or images, then submit a diagnosis.",
    "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
-   "title": "NEJM 13",
+   "title": "NEJM 15",
    "trace": true
   },
-  "agentclinic-nejm-36": {
+  "agentclinic-nejm-44": {
    "bench": "agentclinic",
    "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
    "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
    "act": "Ask questions, request tests or images, then submit a diagnosis.",
    "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
-   "title": "NEJM 37",
+   "title": "NEJM 45",
    "trace": true
   },
-  "agentclinic-nejm-60": {
+  "agentclinic-nejm-74": {
    "bench": "agentclinic",
    "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
    "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
    "act": "Ask questions, request tests or images, then submit a diagnosis.",
    "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
-   "title": "NEJM 61",
+   "title": "NEJM 75",
    "trace": true
   },
-  "agentclinic-nejm-84": {
+  "agentclinic-nejm-104": {
    "bench": "agentclinic",
    "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
    "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
    "act": "Ask questions, request tests or images, then submit a diagnosis.",
    "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
-   "title": "NEJM 85",
-   "trace": true
-  },
-  "agentclinic-nejm-108": {
-   "bench": "agentclinic",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis.",
-   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
-   "title": "NEJM 109",
+   "title": "NEJM 105",
    "trace": true
   },
   "agentclinic_hard-medqa-26": {

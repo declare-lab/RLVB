@@ -596,7 +596,7 @@
   // ---------- benchmark cards
   async function benches() {
     let g;
-    try { g = await (await fetch("data/games.json?v=120")).json(); } catch (e) { return; }
+    try { g = await (await fetch("data/games.json?v=121")).json(); } catch (e) { return; }
     const episodes = { hidden: 756, proworlds: 300, roboquest: 500 };
     const wrap = b => {
       const examples = b.games.map(t => {
