@@ -30,7 +30,7 @@ function actionName(st, bench) {
 }
 
 async function init() {
-  const res = await fetch("data/games.json?v=110");
+  const res = await fetch("data/games.json?v=111");
   if (!res.ok) throw new Error("Could not load the episode index.");
   S.games = await res.json();
   REPLAY.initControls();
@@ -44,7 +44,7 @@ async function init() {
 // the benchmark cards of the page open a game through this
 async function pickBench(bench, task, step) {
   const b = S.games.benches.find(x => x.id === bench);
-  await pickGame(task && b.games.includes(task) ? task : b.games[0], step || 0);
+  await pickGame(task && b.games.includes(task) ? task : (b.defaultGame || b.games[0]), step || 0);
 }
 
 let requestId = 0;
@@ -55,7 +55,7 @@ async function pickGame(task, step) {
   REPLAY.renderControls(bench, task);
   if (!S.cache[task]) {
     try {
-      const res = await fetch(`data/${task}.json?v=110`);
+      const res = await fetch(`data/${task}.json?v=111`);
       if (!res.ok) throw new Error("Episode unavailable");
       S.cache[task] = await res.json();
     } catch (e) {
