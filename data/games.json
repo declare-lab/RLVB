@@ -2046,7 +2046,8 @@
    "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
    "title": "build-pov-ray",
    "short": "Software engineering task, rated medium.",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "chess-best-move": {
    "bench": "terminal_bench",
@@ -2055,7 +2056,8 @@
    "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
    "title": "chess-best-move",
    "short": "Games task, rated medium.",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "custom-memory-heap-crash": {
    "bench": "terminal_bench",
@@ -2064,7 +2066,8 @@
    "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
    "title": "custom-memory-heap-crash",
    "short": "Debugging task, rated medium.",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "fix-code-vulnerability": {
    "bench": "terminal_bench",
@@ -2073,7 +2076,8 @@
    "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
    "title": "fix-code-vulnerability",
    "short": "Security task, rated hard.",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "large-scale-text-editing": {
    "bench": "terminal_bench",
@@ -2082,7 +2086,8 @@
    "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
    "title": "large-scale-text-editing",
    "short": "File operations task, rated medium.",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "log-summary-date-ranges": {
    "bench": "terminal_bench",
@@ -2091,7 +2096,8 @@
    "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
    "title": "log-summary-date-ranges",
    "short": "Data processing task, rated medium.",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "mteb-leaderboard": {
    "bench": "terminal_bench",
@@ -2100,7 +2106,8 @@
    "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
    "title": "mteb-leaderboard",
    "short": "Data science task, rated medium.",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "portfolio-optimization": {
    "bench": "terminal_bench",
@@ -2109,7 +2116,8 @@
    "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
    "title": "portfolio-optimization",
    "short": "Optimization task, rated medium.",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "regex-log": {
    "bench": "terminal_bench",
@@ -2118,7 +2126,8 @@
    "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
    "title": "regex-log",
    "short": "Data processing task, rated medium.",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "train-fasttext": {
    "bench": "terminal_bench",
@@ -2127,7 +2136,8 @@
    "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
    "title": "train-fasttext",
    "short": "Model training task, rated hard.",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "agentclinic-medqa": {
    "bench": "agentclinic",
