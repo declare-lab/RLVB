@@ -37,20 +37,17 @@ const REPLAY = (() => {
         const active = b.dataset.level === bench.id;
         b.setAttribute("aria-pressed", active);
         b.classList.toggle("on", active);
-        b.onclick = async () => {
+        b.onclick = () => {
           if (active) return;
           const target = S.games.benches.find(v => v.id === b.dataset.level);
-          try { await loadFull(target); } catch (e) { return; }
-          const other = task.replace(bench.id, target.id);                      // the same case number in the other setting
-          pickGame(S.games.alias[other] || other, 0);
+          pickGame(target.games[bench.games.indexOf(task)],0);
         };
       });
     } else mode.replaceChildren();
     const el = $("game-select");
-    const shown = bench.games.includes(task) ? bench.games : [task, ...bench.games];
-    if (el.dataset.bench !== bench.id || el.dataset.extra !== shown[0]) {
-      el.dataset.bench = bench.id; el.dataset.extra = shown[0];
-      el.innerHTML = shown.map(t => {
+    if (el.dataset.bench !== bench.id) {
+      el.dataset.bench = bench.id;
+      el.innerHTML = bench.games.map(t => {
         const item = S.games.games[t];
         const pic = item.thumb ? `<img src="${esc(item.thumb)}" alt="">` : taskIcon(t, bench.id);
         return `<button type="button" data-task="${t}">${pic}<span>${esc(flatName(item.title))}</span></button>`;
@@ -63,56 +60,10 @@ const REPLAY = (() => {
         if (a.left < c.left || a.right > c.right) el.scrollLeft += a.left - c.left - (c.width - a.width) / 2;
       }
     }
-    renderAll(bench, task);
     if (typeof window.reflectClinic === "function" && g === "agentclinic") window.reflectClinic(bench.id);
   }
 
-  // the searchable list of every task, with the outcome of each method
-  const fold = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
-  function renderAll(bench, task) {
-    const more = $("task-more"), box = $("task-all");
-    more.hidden = !bench.full;
-    if (!bench.full) { box.hidden = true; more.setAttribute("aria-expanded", "false"); return; }
-    more.textContent = `All ${bench.count}`;
-    if (box.dataset.bench !== bench.id) { box.dataset.bench = bench.id; $("task-search").value = ""; if (!box.hidden) fillAll(bench); }
-    $("task-list").querySelectorAll("[data-task]").forEach(b => b.setAttribute("aria-pressed", b.dataset.task === task));
-  }
-  async function fillAll(bench) {
-    const list = $("task-list");
-    list.dataset.bench = bench.id; list.innerHTML = "";
-    $("task-hits").textContent = "Loading…";
-    let d;
-    try { d = await loadFull(bench); } catch (e) { if (list.dataset.bench === bench.id) $("task-hits").textContent = "Could not load the list. Please try again."; return; }
-    if (list.dataset.bench !== bench.id) return;
-    const names = [["base","Base"],["base_b","Base (w/ belief)"],["rlvb_grpo","RLVB"]];
-    list.innerHTML = [...d.byId].map(([id, runs]) => {
-      const title = flatName(S.games.games[id].title), res = names.map(([m,n]) => `${n} ${runs[m][0] ? "passed" : "failed"}`);
-      return `<button type="button" data-task="${esc(id)}" data-find="${esc(fold(title))}" aria-pressed="${id === S.task}" aria-label="${esc(title)}. ${esc(res.join(", "))}">
-        <span>${esc(title)}</span>${names.map(([m],i) => `<i class="${runs[m][0] ? "ok" : "bad"}" title="${esc(res[i])}"></i>`).join("")}</button>`;
-    }).join("");
-    filterAll();
-  }
-  function filterAll() {
-    const q = fold($("task-search").value), rows = [...$("task-list").children];
-    let n = 0;
-    for (const b of rows) { const hit = b.dataset.find.includes(q); b.hidden = !hit; n += hit; }
-    $("task-hits").textContent = `${n.toLocaleString("en-US")} of ${rows.length.toLocaleString("en-US")} tasks`;
-  }
-
   function initControls() {
-    $("task-more").onclick = () => {
-      const box = $("task-all"), bench = S.games.benches.find(b => b.id === box.dataset.bench);
-      box.hidden = !box.hidden;
-      $("task-more").setAttribute("aria-expanded", String(!box.hidden));
-      if (box.hidden) return;
-      if ($("task-list").dataset.bench !== bench.id || !$("task-list").children.length) fillAll(bench);
-      if (matchMedia("(pointer:fine)").matches) $("task-search").focus({ preventScroll: true });
-    };
-    $("task-search").oninput = filterAll;
-    $("task-list").onclick = e => {
-      const t = e.target.closest("button");
-      if (t && t.dataset.task !== S.task) pickGame(t.dataset.task, 0);
-    };
     $("bench-select").innerHTML = S.games.benches.filter(b => group(b.id) === b.id).map(b =>
       `<button type="button" data-key="${b.id}">${icon(b.id)}<span>${esc(b.name)}</span></button>`).join("");
     $("bench-select").onclick = e => {
