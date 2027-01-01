@@ -27,7 +27,7 @@ fail: it said the task was done when it was not), forced_success / forced_fail (
 the agent's own submits that are early (None when the submit was forced).
 
 env_args: moves, command_seconds (600), one_line, box ('docker', or 'local' for this repository's tests), tasks (a list of task
-names, default the public subset in data/tasks.json in order), tbench_dir (default PL_TBENCH_DIR or ~/.cache/plearn/terminal-bench-2-1; the tasks are in its folder tasks/).
+names, default all 89 of data/tasks.json in order), tbench_dir (default PL_TBENCH_DIR or ~/.cache/plearn/terminal-bench-2-1; the tasks are in its folder tasks/).
 Episode i is task i.
 """
 from __future__ import annotations

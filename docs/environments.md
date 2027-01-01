@@ -11,7 +11,7 @@
 | AgentClinic HARD | 335 | `agentclinic_hard` | Same cases with shorter patient replies and hidden NEJM choices |
 | CodeARC | 1,044 | `codearc` | Anonymous Python function writing |
 | AndroidWorld | 116 | `androidworld` | Exploration variant with a Desk assignment and native phone task |
-| Terminal-Bench 2.1 | 89 in the results, 65 in the launcher | `tbench` | Task-specific verification in Docker |
+| Terminal-Bench 2.1 | 89 | `tbench` | Task-specific verification in Docker |
 
 The [evaluation guide](evaluation.md) lists model coverage, seeds and settings. In the core suite the default turn includes `Possible: …` followed by `ACTION: …`. Base omits the belief line.
 
@@ -83,4 +83,4 @@ Each assignment begins in Desk. The agent compares clues, reads the active work 
 
 ## Terminal-Bench 2.1
 
-Each task runs in its own container. A voluntary submission is premature if the verifier returns zero. Missing, unreadable and timed-out verifier results are ungraded. See [Terminal-Bench 2.1](../plearn/tasks/tbench/README.md) for the scope of the public subset and offline scoring.
+Each task runs in its own container. A voluntary submission is premature if the verifier returns zero. Missing, unreadable and timed-out verifier results are ungraded. See [Terminal-Bench 2.1](../plearn/tasks/tbench/README.md) for the setup and offline scoring.

@@ -50,9 +50,9 @@ class Base(unittest.TestCase):
 
 class IndexTests(unittest.TestCase):
     def test_task_list(self):
-        """data/tasks.json: the 65 public tasks of Terminal-Bench 2.1 at the pinned commit, each with a prebuilt image and its times."""
+        """data/tasks.json: the 89 tasks of Terminal-Bench 2.1 at the pinned commit, each with a prebuilt image and its times."""
         d = json.loads(P.INDEX.read_text())
-        self.assertEqual(d["commit"], P.COMMIT); self.assertEqual(len(d["tasks"]), 65)
+        self.assertEqual(d["commit"], P.COMMIT); self.assertEqual(len(d["tasks"]), 89)
         self.assertEqual(d["release"], "2.1"); self.assertTrue(d["repo"].endswith("/terminal-bench-2-1.git"))
         caffe = {t["name"]: t for t in d["tasks"]}["caffe-cifar-10"]                  # one of the tasks 2.1 changed
         self.assertEqual((caffe["image"], caffe["cpus"], caffe["memory_mb"], caffe["agent_seconds"]),
@@ -67,7 +67,7 @@ class IndexTests(unittest.TestCase):
 
     def test_registry(self):
         t = Task.load("tbench")
-        self.assertEqual(t.num_episodes, 65); self.assertEqual(t.generation_kwargs["code_actions"], ["RUN"])
+        self.assertEqual(t.num_episodes, 89); self.assertEqual(t.generation_kwargs["code_actions"], ["RUN"])
         self.assertEqual(t.generation_kwargs["code_lang"], "bash")
         self.assertGreaterEqual(t.generation_kwargs["max_action"], 512)               # room for sentences before the ACTION line
 

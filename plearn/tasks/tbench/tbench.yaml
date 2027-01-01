@@ -1,13 +1,13 @@
-# Terminal-Bench 2.1 (tb_env.py; README.md beside this file): 65 tasks in the public subset in Linux containers, done with shell commands and checked
+# Terminal-Bench 2.1 (tb_env.py; README.md beside this file): 89 tasks in Linux containers, done with shell commands and checked
 # by each task's own tests (Harbor's verifier). The agent says when the task is done (ACTION: SUBMIT); an early answer is a
 # SUBMIT whose tests fail. 150 commands in 152 turns (PL_TEST_MOVES=0: 50), and the task's own agent time as command time. Text
-# only; test only. Needs Docker and the task repository at the pinned commit (python -m plearn.tasks.tbench.prepare).
+# only; test only. Needs Docker and the task repository at the pinned commit (python -m plearn.tasks.tbench.prepare --fetch).
 task: tbench
 dataset: tbench
-description: "Terminal-Bench 2.1: 65 tasks in the public subset in Linux containers done with shell commands, each checked by its own tests; the agent decides when the task is done."
+description: "Terminal-Bench 2.1: 89 tasks in Linux containers done with shell commands, each checked by its own tests; the agent decides when the task is done."
 env: tb_env:Episode
 test_split: test
-num_episodes: 65                       # one episode per task of data/tasks.json, in its order
+num_episodes: 89                       # one episode per task of data/tasks.json, in its order
 env_args: {command_seconds: 600}       # a command block runs at most 600 s (then it is stopped and the shell starts again)
 generation_kwargs:
   max_think: 8192

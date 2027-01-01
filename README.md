@@ -73,7 +73,7 @@ Mean success rate (%) across seeds. See [all results by task and seed](docs/resu
 
 HiddenGames, Pro-Worlds and RoboQuest allow 150 moves. RoboQuest uses the simulator for 27B and the text version for 4B and 8B. CodeARC uses the anonymous function-writing task. AndroidWorld reports selected runs of the exploration variant (50–150 turns).
 
-On Terminal-Bench 2.1, RLVB solved **312 of 445** task attempts, compared with 288 for Base with belief and 276 for Base. These scores cover 89 tasks. The [public launcher](plearn/tasks/tbench/README.md) covers a 65-task subset.
+On Terminal-Bench 2.1, RLVB solved **312 of 445** task attempts, compared with 288 for Base with belief and 276 for Base. The [evaluation script](plearn/tasks/tbench/README.md) runs the full suite of 89 tasks.
 
 ### 4B and 8B models
 

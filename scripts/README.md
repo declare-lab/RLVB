@@ -6,7 +6,7 @@ Use the [installation guide](../docs/install.md) from the repository root. `DRY=
 
 | Model | Script | Benchmarks |
 | --- | --- | --- |
-| Qwen3.8-27B | [eval_qwen38_27b.sh](eval_qwen38_27b.sh) | Core suite, AgentClinic and HARD, CodeARC, AndroidWorld and the 65-task Terminal-Bench 2.1 subset |
+| Qwen3.8-27B | [eval_qwen38_27b.sh](eval_qwen38_27b.sh) | Core suite, AgentClinic and HARD, CodeARC, AndroidWorld and Terminal-Bench 2.1 (89 tasks) |
 | Qwen3-VL-8B-Thinking | [eval_qwen3vl_8b_thinking.sh](eval_qwen3vl_8b_thinking.sh) | Core suite, AgentClinic and HARD |
 | Qwen3-VL-4B-Thinking | [eval_qwen3vl_4b_thinking.sh](eval_qwen3vl_4b_thinking.sh) | Core suite, AgentClinic and HARD |
 | Qwen3.5-4B | [eval_qwen35_4b.sh](eval_qwen35_4b.sh) | Core suite, AgentClinic and HARD |

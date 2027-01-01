@@ -30,7 +30,7 @@ for all of them.
 | `tabletop` | `tabletop_lamps`, `tabletop_cups`, `tabletop_blocks` | `tabletop` |
 | `agentclinic` | MedQA and NEJM, standard and HARD | `agentclinic`, `agentclinic_hard` |
 | `codearc` | `codearc_write_anon_p1` and `codearc_write_anon_p2` | 522 anonymous items per part |
-| `tbench` | `tbench` | Terminal-Bench 2.1 public subset, 65 tasks |
+| `tbench` | `tbench` | Terminal-Bench 2.1, 89 tasks |
 | `suites` | across datasets | `train_suite`, `test_suite`, `test_suite_extended`, `test_suite/roboquest`, `test_suite/proworlds`, `test_suite/proworlds_extended`, `test_suite/hidden_games` |
 
 `train_suite` has 8 training tasks: the 7 HiddenGames test tasks and 1 training-only task (see

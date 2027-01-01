@@ -63,7 +63,7 @@ Install only the resources for the benchmark you plan to use.
 | [AgentClinic](../plearn/tasks/agentclinic/README.md#run) | Download and verify the two case files, fetch NEJM images and start the local side model. Both difficulties share these resources. |
 | [CodeARC](../plearn/tasks/codearc/README.md) | Prepare the anonymous writing tasks in isolation. The data builder and the evaluation execute code. |
 | [AndroidWorld](../benchmarks/androidworld_exploration/README.md) | Prepare a Linux KVM host for the test phones and local full model directories on the GPU host. |
-| [Terminal-Bench 2.1](../plearn/tasks/tbench/README.md) | Use a dedicated Linux Docker host with a local task checkout for the 65-task subset. Offline scoring needs only Python and saved grades. |
+| [Terminal-Bench 2.1](../plearn/tasks/tbench/README.md) | Use a dedicated Linux Docker host. `python -m plearn.tasks.tbench.prepare --fetch` downloads the 89 tasks at the pinned release. Offline scoring needs only Python and saved grades. |
 
 ## Models and folders
 

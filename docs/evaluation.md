@@ -23,9 +23,9 @@ Remove `DRY=1` to run. `METHOD=base` uses the base weights and an action line. `
 | `agentclinic_hard` | 335 | 0–2 | Same cases and server with [HARD prompts](../plearn/tasks/agentclinic/README.md#agentclinic-hard) |
 | `codearc` | 1,044 | 0–2 | [Anonymous functions and isolated execution](../plearn/tasks/codearc/README.md) |
 | `androidworld` | 116 | 0–4 | [Exploration variant](../benchmarks/androidworld_exploration/README.md), KVM phone, local full weights |
-| `tbench` | 65 | 0–4 | [Public Terminal-Bench 2.1 subset](../plearn/tasks/tbench/README.md) and a dedicated Docker host |
+| `tbench` | 89 | 0–4 | [Terminal-Bench 2.1](../plearn/tasks/tbench/README.md) and a dedicated Docker host |
 
-`BENCH=all` selects the core suite only. Each other setting runs independently. The Terminal-Bench results in the paper cover 89 tasks per seed. Compare runs only on the same task set.
+`BENCH=all` selects the core suite only. Each other setting runs independently.
 
 ### RoboQuest
 

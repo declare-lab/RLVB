@@ -98,7 +98,7 @@ These are selected runs of the [exploration variant](../benchmarks/androidworld_
 
 ### Terminal-Bench 2.1
 
-These results cover the full 89 tasks. The [public launcher](../plearn/tasks/tbench/README.md) runs 65 of them. Its scores have a different denominator.
+These results cover the full 89 tasks. The [evaluation script](../plearn/tasks/tbench/README.md) runs the same suite.
 
 #### Qwen3.8-27B
 

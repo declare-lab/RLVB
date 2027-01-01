@@ -6,7 +6,7 @@ through tb_env.py's box, shell and verifier; with --noop the tests run on the un
     python -m plearn.tasks.tbench.check --noop                # every task, nothing done: expect reward 0
     python -m plearn.tasks.tbench.check --tasks chess-best-move fix-git --containers 4 --out check.jsonl
 
-It needs Docker, the task repository (prepare.py) and network access (the images, and the tests install pytest with
+It needs Docker, the task repository (prepare.py --fetch) and network access (the images, and the tests install pytest with
 uv). The solution runs with the task's whole agent time as its time limit.
 """
 from __future__ import annotations

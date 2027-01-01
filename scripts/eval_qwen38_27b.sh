@@ -2,7 +2,7 @@
 # Qwen3.8-27B with 8,192 thinking tokens. See docs/evaluation.md for the evaluation protocols.
 # METHOD=base | belief | rlvb. BENCH=all runs HiddenGames, Pro-Worlds and RoboQuest.
 # Other choices: hidden_games, proworlds, roboquest, tabletop, agentclinic, agentclinic_hard,
-# codearc, androidworld and tbench. The public Terminal-Bench 2.1 launcher runs 65 tasks.
+# codearc, androidworld and tbench. Terminal-Bench 2.1 runs all 89 tasks.
 # Seeds default to 0–2, or 0–4 on AndroidWorld and Terminal-Bench. Set DRY=1 to preview.
 # The RoboQuest simulator needs a rendering GPU (RQ_GPU) and its own runtime.
 set -euo pipefail
@@ -69,7 +69,7 @@ case "$BENCH" in
   agentclinic_hard) TASKS=agentclinic_medqa_hard2,agentclinic_nejm_hard; SUF="-agentclinic_hard" ;;
   tabletop) TASKS=tabletop; SUF="-tabletop" ;;
   codearc_write_anon) TASKS=codearc_write_anon_p1,codearc_write_anon_p2; SUF="-codearc" ;;
-  tbench) TASKS=tbench; SUF="-tbench21-subset65" ;;
+  tbench) TASKS=tbench; SUF="-tbench21" ;;
   *) echo "BENCH: all, agentclinic, agentclinic_hard, roboquest, proworlds, hidden_games, tabletop, codearc, androidworld or tbench" >&2; exit 2 ;;
 esac
 case "$BENCH" in agentclinic|agentclinic_hard|roboquest|hidden_games|games|tabletop|codearc_write_anon|tbench) ;; *) [ -n "$EXT" ] && SUF="$SUF-extended" ;; esac

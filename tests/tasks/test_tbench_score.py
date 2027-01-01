@@ -13,7 +13,7 @@ class OfflineScoring(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.files = [Path(tmp.name) / f"{i}.jsonl{'.gz' if i % 2 else ''}" for i in range(5)]
-        self.tasks = [f"example-{i}" for i in range(89)]
+        self.tasks = [t["name"] for t in load_index()]
 
     def write(self, change=None):
         for seed, path in enumerate(self.files):
@@ -36,21 +36,21 @@ class OfflineScoring(unittest.TestCase):
             summarize([self.files[0]] * 5)
         with self.assertRaises(ValueError):
             summarize(self.files[:-1])
-        with self.assertRaises(ValueError):
-            summarize(self.files, subset=True)
 
-    def test_subset(self):
-        self.tasks = [t["name"] for t in load_index()]
+    def test_full_suite(self):
+        self.assertEqual(len(set(self.tasks)), 89)
         self.write()
-        self.assertEqual(summarize(self.files, subset=True)["attempts"], 325)
+        self.assertEqual(summarize(self.files)["attempts"], 445)
+        self.write({"task": "other"})
         with self.assertRaises(ValueError):
             summarize(self.files)
-        self.write({"task": "other"})
+        self.tasks[5] = "other"
+        self.write()
         with self.assertRaisesRegex(ValueError, "names differ"):
-            summarize(self.files, subset=True)
+            summarize(self.files)
 
     def test_bad_row_rejects_entire_grid(self):
-        for change in [dict(task="example-0"), dict(task="new"), dict(correct=False),
+        for change in [dict(task=self.tasks[0]), dict(task="new"), dict(correct=False),
                        dict(reward=0.5), dict(reward=None), dict(success=None), dict(seed=2),
                        dict(release="2.0"), dict(method="belief"), dict(verifier_status="missing"),
                        dict(needs_review=True), dict(verifier_error="missing"), dict(verifier_timeout=True),

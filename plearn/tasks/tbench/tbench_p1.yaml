@@ -1,5 +1,5 @@
 include: tbench.yaml
 task: tbench_p1
-description: "Terminal-Bench 2.1 part 1 of 2: the even task indices of data/tasks.json (33 of 65); specs keep the global index, so the rows pool with the full task."
-num_episodes: 33
+description: "Terminal-Bench 2.1 part 1 of 2: the even task indices of data/tasks.json (45 of 89); specs keep the global index, so the rows pool with the full task."
+num_episodes: 45
 env_args: {command_seconds: 600, half: 0}

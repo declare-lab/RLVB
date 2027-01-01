@@ -24,6 +24,16 @@
    "verifier_seconds": 3600.0
   },
   {
+   "name": "break-filter-js-from-html",
+   "image": "alexgshaw/break-filter-js-from-html:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "medium",
+   "category": "security",
+   "agent_seconds": 1200.0,
+   "verifier_seconds": 1200.0
+  },
+  {
    "name": "build-cython-ext",
    "image": "alexgshaw/build-cython-ext:20251031",
    "cpus": 1,
@@ -124,6 +134,16 @@
    "verifier_seconds": 2400.0
   },
   {
+   "name": "configure-git-webserver",
+   "image": "alexgshaw/configure-git-webserver:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "hard",
+   "category": "system-administration",
+   "agent_seconds": 900.0,
+   "verifier_seconds": 900.0
+  },
+  {
    "name": "constraints-scheduling",
    "image": "alexgshaw/constraints-scheduling:20251031",
    "cpus": 1,
@@ -142,6 +162,26 @@
    "category": "model-training",
    "agent_seconds": 900.0,
    "verifier_seconds": 900.0
+  },
+  {
+   "name": "crack-7z-hash",
+   "image": "alexgshaw/crack-7z-hash:20251031",
+   "cpus": 1,
+   "memory_mb": 4096,
+   "difficulty": "medium",
+   "category": "security",
+   "agent_seconds": 1800.0,
+   "verifier_seconds": 900.0
+  },
+  {
+   "name": "custom-memory-heap-crash",
+   "image": "alexgshaw/custom-memory-heap-crash:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "medium",
+   "category": "debugging",
+   "agent_seconds": 1800.0,
+   "verifier_seconds": 1800.0
   },
   {
    "name": "db-wal-recovery",
@@ -164,12 +204,72 @@
    "verifier_seconds": 3600.0
   },
   {
+   "name": "dna-assembly",
+   "image": "alexgshaw/dna-assembly:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "hard",
+   "category": "scientific-computing",
+   "agent_seconds": 1800.0,
+   "verifier_seconds": 1800.0
+  },
+  {
+   "name": "dna-insert",
+   "image": "alexgshaw/dna-insert:20251031",
+   "cpus": 1,
+   "memory_mb": 4096,
+   "difficulty": "medium",
+   "category": "scientific-computing",
+   "agent_seconds": 1800.0,
+   "verifier_seconds": 1800.0
+  },
+  {
+   "name": "extract-elf",
+   "image": "alexgshaw/extract-elf:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "medium",
+   "category": "file-operations",
+   "agent_seconds": 900.0,
+   "verifier_seconds": 900.0
+  },
+  {
    "name": "extract-moves-from-video",
    "image": "alexgshaw/extract-moves-from-video:20260403",
    "cpus": 1,
    "memory_mb": 2048,
    "difficulty": "hard",
    "category": "file-operations",
+   "agent_seconds": 1800.0,
+   "verifier_seconds": 1800.0
+  },
+  {
+   "name": "feal-differential-cryptanalysis",
+   "image": "alexgshaw/feal-differential-cryptanalysis:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "hard",
+   "category": "mathematics",
+   "agent_seconds": 1800.0,
+   "verifier_seconds": 1800.0
+  },
+  {
+   "name": "feal-linear-cryptanalysis",
+   "image": "alexgshaw/feal-linear-cryptanalysis:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "hard",
+   "category": "mathematics",
+   "agent_seconds": 1800.0,
+   "verifier_seconds": 1800.0
+  },
+  {
+   "name": "filter-js-from-html",
+   "image": "alexgshaw/filter-js-from-html:20251031",
+   "cpus": 1,
+   "memory_mb": 8192,
+   "difficulty": "medium",
+   "category": "security",
    "agent_seconds": 1800.0,
    "verifier_seconds": 1800.0
   },
@@ -182,6 +282,16 @@
    "category": "data-processing",
    "agent_seconds": 1200.0,
    "verifier_seconds": 1200.0
+  },
+  {
+   "name": "fix-code-vulnerability",
+   "image": "alexgshaw/fix-code-vulnerability:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "hard",
+   "category": "security",
+   "agent_seconds": 900.0,
+   "verifier_seconds": 900.0
   },
   {
    "name": "fix-git",
@@ -210,6 +320,16 @@
    "memory_mb": 2048,
    "difficulty": "medium",
    "category": "file-operations",
+   "agent_seconds": 900.0,
+   "verifier_seconds": 900.0
+  },
+  {
+   "name": "git-leak-recovery",
+   "image": "alexgshaw/git-leak-recovery:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "medium",
+   "category": "software-engineering",
    "agent_seconds": 900.0,
    "verifier_seconds": 900.0
   },
@@ -314,6 +434,16 @@
    "verifier_seconds": 900.0
   },
   {
+   "name": "mailman",
+   "image": "alexgshaw/mailman:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "medium",
+   "category": "system-administration",
+   "agent_seconds": 1800.0,
+   "verifier_seconds": 1800.0
+  },
+  {
    "name": "make-doom-for-mips",
    "image": "alexgshaw/make-doom-for-mips:20251031",
    "cpus": 1,
@@ -350,6 +480,16 @@
    "memory_mb": 4096,
    "difficulty": "medium",
    "category": "debugging",
+   "agent_seconds": 900.0,
+   "verifier_seconds": 900.0
+  },
+  {
+   "name": "model-extraction-relu-logits",
+   "image": "alexgshaw/model-extraction-relu-logits:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "hard",
+   "category": "mathematics",
    "agent_seconds": 900.0,
    "verifier_seconds": 900.0
   },
@@ -394,6 +534,26 @@
    "verifier_seconds": 900.0
   },
   {
+   "name": "nginx-request-logging",
+   "image": "alexgshaw/nginx-request-logging:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "medium",
+   "category": "system-administration",
+   "agent_seconds": 900.0,
+   "verifier_seconds": 900.0
+  },
+  {
+   "name": "openssl-selfsigned-cert",
+   "image": "alexgshaw/openssl-selfsigned-cert:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "medium",
+   "category": "security",
+   "agent_seconds": 900.0,
+   "verifier_seconds": 900.0
+  },
+  {
    "name": "overfull-hbox",
    "image": "alexgshaw/overfull-hbox:20260403",
    "cpus": 2,
@@ -402,6 +562,16 @@
    "category": "debugging",
    "agent_seconds": 750.0,
    "verifier_seconds": 360.0
+  },
+  {
+   "name": "password-recovery",
+   "image": "alexgshaw/password-recovery:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "hard",
+   "category": "security",
+   "agent_seconds": 900.0,
+   "verifier_seconds": 900.0
   },
   {
    "name": "path-tracing",
@@ -454,11 +624,31 @@
    "verifier_seconds": 3600.0
   },
   {
+   "name": "protein-assembly",
+   "image": "alexgshaw/protein-assembly:20260403",
+   "cpus": 1,
+   "memory_mb": 4096,
+   "difficulty": "hard",
+   "category": "scientific-computing",
+   "agent_seconds": 1800.0,
+   "verifier_seconds": 1800.0
+  },
+  {
    "name": "prove-plus-comm",
    "image": "alexgshaw/prove-plus-comm:20251031",
    "cpus": 1,
    "memory_mb": 2048,
    "difficulty": "easy",
+   "category": "software-engineering",
+   "agent_seconds": 900.0,
+   "verifier_seconds": 900.0
+  },
+  {
+   "name": "pypi-server",
+   "image": "alexgshaw/pypi-server:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "medium",
    "category": "software-engineering",
    "agent_seconds": 900.0,
    "verifier_seconds": 900.0
@@ -480,6 +670,26 @@
    "memory_mb": 2048,
    "difficulty": "medium",
    "category": "model-training",
+   "agent_seconds": 900.0,
+   "verifier_seconds": 900.0
+  },
+  {
+   "name": "qemu-alpine-ssh",
+   "image": "alexgshaw/qemu-alpine-ssh:20251031",
+   "cpus": 1,
+   "memory_mb": 4096,
+   "difficulty": "medium",
+   "category": "system-administration",
+   "agent_seconds": 900.0,
+   "verifier_seconds": 900.0
+  },
+  {
+   "name": "qemu-startup",
+   "image": "alexgshaw/qemu-startup:20251031",
+   "cpus": 1,
+   "memory_mb": 4096,
+   "difficulty": "medium",
+   "category": "system-administration",
    "agent_seconds": 900.0,
    "verifier_seconds": 900.0
   },
@@ -552,6 +762,16 @@
    "category": "data-science",
    "agent_seconds": 7200.0,
    "verifier_seconds": 7200.0
+  },
+  {
+   "name": "sanitize-git-repo",
+   "image": "alexgshaw/sanitize-git-repo:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "medium",
+   "category": "security",
+   "agent_seconds": 900.0,
+   "verifier_seconds": 900.0
   },
   {
    "name": "schemelike-metacircular-eval",
@@ -640,6 +860,26 @@
    "memory_mb": 2048,
    "difficulty": "hard",
    "category": "video-processing",
+   "agent_seconds": 3600.0,
+   "verifier_seconds": 3600.0
+  },
+  {
+   "name": "vulnerable-secret",
+   "image": "alexgshaw/vulnerable-secret:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "medium",
+   "category": "security",
+   "agent_seconds": 900.0,
+   "verifier_seconds": 900.0
+  },
+  {
+   "name": "winning-avg-corewars",
+   "image": "alexgshaw/winning-avg-corewars:20251031",
+   "cpus": 1,
+   "memory_mb": 2048,
+   "difficulty": "medium",
+   "category": "software-engineering",
    "agent_seconds": 3600.0,
    "verifier_seconds": 3600.0
   },
