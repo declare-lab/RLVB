@@ -596,13 +596,13 @@
   // ---------- benchmark cards
   async function benches() {
     let g;
-    try { g = await (await fetch("data/games.json?v=121")).json(); } catch (e) { return; }
+    try { g = await (await fetch("data/games.json?v=130")).json(); } catch (e) { return; }
     const episodes = { hidden: 756, proworlds: 300, roboquest: 500 };
     const wrap = b => {
       const examples = b.games.map(t => {
         const x = g.games[t];
         const label = `Open ${h(b.name)} · ${h(x.title)}`;
-        if (b.trace) return `<button class="breplay" data-b="${b.id}" data-t="${t}" aria-label="${label}">${REPLAY.taskIcon(t, b.id)}<span>${h(REPLAY.flatName(x.title))}</span><span aria-hidden="true">↗</span></button>`;
+        if (b.trace) return `<button class="breplay" data-b="${b.id}" data-t="${t}" aria-label="${label}">${x.thumb ? `<img src="${x.thumb}" alt="">` : REPLAY.taskIcon(t, b.id)}<span>${h(REPLAY.flatName(x.title))}</span><span aria-hidden="true">↗</span></button>`;
         return `<button class="bthumb ${x.pixel ? "pixel" : ""}" data-b="${b.id}" data-t="${t}" title="${label}" aria-label="${label}"><img src="${x.thumb}" alt="" loading="lazy"><span>${h(x.title)}</span></button>`;
       }).join("");
       return `<p>${h(b.blurb)}</p><div class="${b.trace ? 'breplays' : 'bthumbs'}">${examples}</div>`;

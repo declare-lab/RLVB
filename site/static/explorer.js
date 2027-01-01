@@ -23,26 +23,26 @@ const actions = {
 };
 function actionName(st, bench) {
   if (bench === "androidworld") {
-    const target = st.controls[st.tap];
-    if (st.k === "click" && target) return `Tap ${target}`;
-    if (st.k === "long_press" && target) return `Press and hold ${target}`;
+    if (st.k === "click" && st.t) return `Tap “${st.t}”`;
+    if (st.k === "long_press" && st.t) return `Press and hold “${st.t}”`;
+    if (st.k === "input_text") return `Type “${st.text}”`;
+    if (st.k === "scroll") return `Scroll ${st.text}`;
     if (st.k === "open_app") return `Open ${st.app}`;
     if (st.k === "status") return st.done ? "Declare completion" : "Report that the task is not possible";
-    if (st.k === "answer") return "Answer the question";
+    if (st.k === "answer") return `Answer “${st.text}”`;
   }
   if (st.k === "answer") return bench === "codearc" ? "Submit code" : "Submit the result";
   return actions[st.k] || st.k;
 }
 
 async function init() {
-  const res = await fetch("data/games.json?v=121");
+  const res = await fetch("data/games.json?v=130");
   if (!res.ok) throw new Error("Could not load the episode index.");
   S.games = await res.json();
   REPLAY.initControls();
   controls();
   const q = new URLSearchParams(location.search);
-  let task = q.get("case");
-  if (Object.hasOwn(S.games.alias, task)) task = S.games.alias[task];                    // links to the earlier examples
+  const task = q.get("case");
   if (Object.hasOwn(S.games.games, task)) { if (Object.hasOwn(NAME, q.get("m"))) S.method = q.get("m"); await pickGame(task, +q.get("s") || 0); }
   else await pickGame("tabletop_cups", 0);
   if (/^#[\w-]+$/.test(location.hash)) { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }   // a link to a section
@@ -58,14 +58,15 @@ async function pickBench(bench, task, step) {
 const FILES = {};
 function loadFile(bench) {
   return FILES[bench.id] ||= (async () => {
-    const res = await fetch(`${bench.file}?v=121`);
+    const res = await fetch(`${bench.file}?v=130`);
     if (!res.ok) throw new Error("Episodes unavailable");
     return res.json();
   })().catch(e => { delete FILES[bench.id]; throw e; });
 }
 function episode(d, task) {
-  const runs = Object.entries(d.tasks.find(t => t.id === task).runs).map(([m, [ok, seq]]) => [m, { ok: !!ok, steps: seq.map(i => ({ ...d.steps[i] })) }]);
-  return { model: d.model, seed: d.seed, runs: Object.fromEntries(runs) };
+  const { id, runs: rs, seed, ...own } = d.tasks.find(t => t.id === task);
+  const runs = Object.entries(rs).map(([m, [ok, seq]]) => [m, { ok: !!ok, steps: seq.map(i => ({ ...d.steps[i] })) }]);
+  return { ...own, model: d.model, seed: seed ?? d.seed, runs: Object.fromEntries(runs) };
 }
 
 let requestId = 0;
@@ -76,7 +77,7 @@ async function pickGame(task, step) {
   REPLAY.renderControls(bench, task);
   if (!S.cache[task]) {
     try {
-      if (bench.file && !g.own) S.cache[task] = episode(await loadFile(bench), task);
+      if (bench.file) S.cache[task] = episode(await loadFile(bench), task);
       else {
         const res = await fetch(`data/${task}.json?v=111`);
         if (!res.ok) throw new Error("Episode unavailable");
@@ -103,13 +104,13 @@ async function pickGame(task, step) {
   $("explorer").classList.toggle("phone", g.bench === "androidworld");
   $("ep-source").textContent = g.trace ? `${d.model} · Seed ${d.seed}` : "Qwen3-VL-4B-Thinking · Seed 0";
   $("replay-note").textContent = g.bench === "androidworld"
-    ? "Phone layouts are reconstructed from the recorded controls. The blue marker shows the selected control. Record IDs, file names and most task content are hidden, and long screens are shortened."
+    ? "The screens are rebuilt from the recorded text. The blue marker shows the selected control."
     : g.bench === "terminal_bench"
     ? "Each row represents a recorded turn. The terminal shows the program name when available, the exit status and the final grade. Arguments and command output are omitted."
     : g.bench === "codearc"
-    ? "The diagram tracks calls to a hidden function and checks of the proposed code. A check tests a candidate. The final grade uses the full test suite."
+    ? "The agent sees only inputs and outputs. A check compares its code with the hidden function."
     : g.trace
-    ? "The icons show each step in a recorded visit. Questions, patient responses and the diagnosis are omitted."
+    ? "The picture is an illustration, not the image of the case."
     : "In these 4B examples, RLVB uses the additional belief reward. The main results use the action reward alone.";
   const rb = $("reveal-board"); rb.classList.remove("on"); rb.textContent = "Show the whole board";
   if (!S.cache[task].runs[S.method]) S.method = "rlvb_grpo";
@@ -135,6 +136,8 @@ function about() {
   let prompt = d.text || "";
   if (d.intro) prompt += "\n\n" + d.intro;
   if (d.help) prompt += "\n\nActions:\n" + d.help;
+  $("hidden-code").hidden = !g.code;
+  $("hidden-code").innerHTML = g.code ? `<h3>The hidden function</h3><pre>${esc(g.code)}</pre>` : "";
   $("howto").open = false;
   if (g.trace) {
     $("howto").innerHTML = `<summary>How this task works</summary><dl>${items}</dl>`;
@@ -211,7 +214,7 @@ function setStep(i) {
   box.classList.toggle("final-bad", last && !r.ok);
   box.classList.toggle("has-board", !!board); box.parentElement.classList.toggle("has-board", !!board);   // the inset sits under the board, beside the controls
   $("action-view").hidden = !g.trace;
-  if (g.bench === "androidworld") showPhone(r);
+  if (g.bench === "androidworld") { showPhone(r); REPLAY.explain(st, r, last); }
   else if (g.trace) REPLAY.visualize(g, r, S.step);
   else if (board) showBoard(board, r, st.f, url);
   else showFrame(url, `${NAME[S.method]}, step ${S.step + 1}`);
@@ -225,24 +228,23 @@ function setStep(i) {
   history.replaceState(null, "", `?${new URLSearchParams({ case: S.task, m: S.method, s: S.step })}${location.hash}`);
 }
 
-// AndroidWorld preserves the accessible controls and the selected index with each action.
+// AndroidWorld: the recorded text of each screen, with the selected control marked.
 function showPhone(r) {
   const step = r.steps[S.step], open = r.steps.findIndex(st => st.k === "open_app");
-  const controls = step.controls.map((text, i) => {
-    const tapped = step.tap === i;
-    return `<span class="screen-row${tapped ? ' tapped' : ''}">${esc(text)}${tapped ? '<i aria-hidden="true"></i>' : ''}</span>`;
-  }).join("");
+  const controls = step.ui.map(([text, kind]) => kind
+    ? `<span class="screen-row${kind === 2 ? ' tapped' : ''}">${esc(text)}${kind === 2 ? '<i aria-hidden="true"></i>' : ''}</span>`
+    : `<p class="screen-text">${esc(text)}</p>`).join("");
   const native = !!step.o, last = S.step === r.steps.length - 1, started = open >= 0 && S.step >= open;
   $("action-view").innerHTML = `<div class="phone-body">
     <div class="phone-ui">
-      <div class="phone-title"><small>${native ? 'Android' : 'Desk'}</small>${esc(step.screen === "Desk" ? "Page" : step.screen)}</div>
-      ${REPLAY.phoneGraphic(step.screen, step.controls)}
-      <div class="phone-controls${step.controls.length > 9 ? ' compact' : ''}">${controls}</div>
+      <div class="phone-title"><small>${native ? 'Android' : 'Desk'}</small>${esc(step.screen)}</div>
+      <div class="phone-controls">${controls}</div>
     </div>
     <div class="phone-footer">${esc(step.a)}</div>
   </div>
   <div class="phone-context"><span class="tag">UI reconstruction</span>
     <div class="phone-phases">
+      <p class="phone-goal">${esc(S.cache[S.task].goal)}</p>
       <button data-seek="0" class="${!started && !last ? 'active' : ''}">Find the order</button>
       ${open < 0 ? "" : `<button data-seek="${open}" class="${started && !last ? 'active' : ''}">Open ${esc(r.steps[open].app)}</button>`}
       <button data-seek="${r.steps.length - 1}" class="${last ? 'active' : ''}">See outcome</button>
@@ -252,9 +254,6 @@ function showPhone(r) {
     stop(); setStep(+b.dataset.seek);
     $("action-view").querySelector(".phone-phases .active")?.focus({ preventScroll: true });
   });
-  const line = (label, value) => `<div class="trow"><span class="tk">${label}</span><span class="tv">${esc(value)}</span></div>`;
-  $("step-panel").innerHTML = (S.step ? line("Previous action", r.steps[S.step - 1].a) : "") +
-    line("Action", step.a) + (step.end ? line("Ended by", "Turn limit") : "") + (last ? line("Task check", r.ok ? "Passed" : "Failed") : "");
 }
 
 // Transfer tasks use the recorded action sequence. No prompts or synthetic screenshots.
@@ -315,7 +314,8 @@ function play() {
   if (S.timer) return stop();
   if (S.step >= run().steps.length - 1) setStep(0);
   setPlay(true);
-  S.timer = setInterval(() => { if (S.step >= run().steps.length - 1) stop(); else setStep(S.step + 1); }, S.ms);
+  const ms = S.games.games[S.task].rich ? 3500 : S.ms;                                   // time to read the recorded text
+  S.timer = setInterval(() => { if (S.step >= run().steps.length - 1) stop(); else setStep(S.step + 1); }, ms);
 }
 function controls() {
   $("btn-prev").onclick = () => { stop(); setStep(S.step - 1); };
