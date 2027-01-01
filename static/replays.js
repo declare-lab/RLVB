@@ -18,12 +18,32 @@ const REPLAY = (() => {
     camera: '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>',
     chess: '<path d="M5 20h15m-14-3c0-6 7-4 7-10l-4 4-5-1 5-7 4-1v2c7 2 6 9 5 13z"/>',
     logs: '<path d="M5 2v20h14V7l-5-5zM14 2v5h5M8 11h8m-8 4h8m-8 3h5"/>',
+    timer: '<path d="M6 2h12M6 22h12M7 2v4c0 3 5 4 5 6s-5 3-5 6v4M17 2v4c0 3-5 4-5 6s5 3 5 6v4"/>',
+    note: '<path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7"/><path d="m18.5 2.5 3 3L12 15l-4 1 1-4z"/>',
+    todo: '<path d="m3 6 1.5 1.5L7.5 4M3 13l1.5 1.5 3-3.5M3 20l1.5 1.5 3-3.5M11 6h10M11 13h10M11 20h10"/>',
+    recipe: '<path d="M5 2v6a3 3 0 0 0 6 0V2M8 2v20M19 22V2c-3 1-4 5-4 11h4"/>',
+    calendar: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4m8-4v4m-4 6v6m-3-3h6"/>',
+    draw: '<path d="M12 2a10 10 0 1 0 0 20c2 0 2.5-1.5 1.7-2.8-1-1.7.3-3.2 2.3-3.2h2.5a3.5 3.5 0 0 0 3.5-3.5C22 6.5 17.5 2 12 2z"/><circle cx="7.5" cy="12" r="1" fill="currentColor"/><circle cx="10" cy="7.5" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/>',
+    bluetooth: '<path d="m6 7 12 10-6 5V2l6 5L6 17"/>',
+    due: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4m8-4v4m-7.5 9 2.5 2.5 4.5-5"/>',
+    cube: '<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/>',
+    chip: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/>',
+    shield: '<path d="M12 2 4 5v6c0 5.5 3.5 9 8 11 4.5-2 8-5.5 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+    text: '<path d="M4 7V4h16v3M12 4v16m-4 0h8"/>',
+    trophy: '<path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3v1a4 4 0 0 0 4 4m10-5h4v1a4 4 0 0 1-4 4m-5 4v4m-4 3h8m-6-3h4"/>',
+    trend: '<path d="M3 3v18h18M7 15l4-5 3 3 6-7m-4.5 0H20v4.5"/>',
+    regex: '<path d="M15 4v10m-4.3-7.5 8.6 5m0-5-8.6 5"/><circle cx="6" cy="18" r="1.8" fill="currentColor"/>',
+    network: '<circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="m7.3 7 9.4 4m-9.4 6 9.4-4M5 8.5v7"/>',
     arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>'
   };
   const icon = name => `<svg class="pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.agentclinic}</svg>`;
   const group = id => id === "agentclinic_hard" ? "agentclinic" : id;
   const taskIcon = (t, bench) => icon(t.includes("-medqa") ? "ask" : t.includes("-nejm") ? "images" :
-    ({AudioRecorderRecordAudio:"record", ClockStopWatchRunning:"watch", "log-summary-date-ranges":"logs", "chess-best-move":"chess"})[t] || bench);
+    ({AudioRecorderRecordAudio:"record", ClockStopWatchRunning:"watch", "log-summary-date-ranges":"logs", "chess-best-move":"chess",
+      ClockTimerEntry:"timer", MarkorAddNoteHeader:"note", NotesIsTodo:"todo", RecipeDeleteDuplicateRecipes2:"recipe",
+      SimpleCalendarAddOneEventTomorrow:"calendar", SimpleDrawProCreateDrawing:"draw", SystemBluetoothTurnOffVerify:"bluetooth", TasksDueOnDate:"due",
+      "build-pov-ray":"cube", "custom-memory-heap-crash":"chip", "fix-code-vulnerability":"shield", "large-scale-text-editing":"text",
+      "mteb-leaderboard":"trophy", "portfolio-optimization":"trend", "regex-log":"regex", "train-fasttext":"network"})[t] || bench);
   const toggles = (hard, label) => `<div class="seg clinic-level" role="group" aria-label="${label}">${["Standard", "Hard"].map((name,i) =>
     `<button type="button" data-level="${i ? 'agentclinic_hard' : 'agentclinic'}" aria-pressed="${!!i === hard}" class="${!!i === hard ? 'on' : ''}">${name}</button>`
   ).join("")}</div>`;
@@ -86,39 +106,45 @@ const REPLAY = (() => {
     }
   }
 
+  // AgentClinic: the visit as a conversation, up to the current step
   function clinic(r, g, i) {
-    const st = r.steps[i], hard = g.bench.endsWith("_hard"), done = st.k === "submit";
-    const source = S.task.includes("-nejm") ? "NEJM" : "MedQA";
-    const target = {ask:"Patient", images:"Image", test:"Test", submit:"Diagnosis", invalid:"Rejected"}[st.k];
+    const source = S.task.includes("-nejm") ? "NEJM" : "MedQA", hard = g.bench.endsWith("_hard"), truth = S.cache[S.task].expected;
+    const said = (who, text, cls) => `<div class="say ${cls}"><small>${who}</small>${esc(text)}</div>`;
+    const turns = r.steps.slice(0, i + 1).map((s, k) => {
+      const ask = s.k === "ask" ? said("Agent", s.q, "me") : s.k === "test" ? said("Agent requests a test", s.q, "me")
+        : s.k === "images" ? said("Agent", "Requests the image of the case", "me") : s.k === "submit" ? said("Diagnosis", s.q, r.ok ? "right" : "wrong") : said("Invalid action", s.q || "", "me");
+      const reply = s.k === "submit" ? (r.ok ? "" : said("Correct diagnosis", truth, "right")) : s.k === "images" ? said("Case", "The image is now visible to the agent", "them") : s.r ? said(s.k === "test" ? "Result" : "Patient", s.r, "them") : "";
+      return `<div class="talk${k === i ? " now" : ""}">${ask}${reply}</div>`;
+    }).join("");
     return `<div class="clinic-visual">
-      <div class="vis-label">${source} · ${hard ? "Hard" : "Standard"}</div>
-      <div class="visit">
-        <div class="person">${icon("agentclinic")}<span>Clinician</span></div>
-        <div class="exchange">${icon("arrow")}<div>${icon(st.k)}</div>${icon("arrow")}</div>
-        <div class="person">${icon(st.k === "ask" ? "patient" : st.k)}<span>${target}</span></div>
-      </div>
-      <div class="vis-title">${esc(st.a)}</div>
-      <div class="visit-progress">${r.steps.map((s,k) =>
-        `<button data-pos="${k}" class="${k===i ? 'current' : k<i ? 'past' : ''}" aria-label="Step ${k+1}, ${esc(s.a)}" title="${esc(s.a)}">${icon(s.k)}</button>`).join("")}</div>
-      <p class="vis-caption">${done ? "Diagnosis submitted" : "Visit in progress"} · Step ${i+1} of ${r.steps.length}</p>
-    </div>`;
+      <div class="clinic-head"><img src="${esc(g.thumb)}" alt=""><div><div class="vis-label">${source} · ${hard ? "Hard" : "Standard"}</div><div class="visit-progress">${r.steps.map((s,k) =>
+        `<button data-pos="${k}" class="${k===i ? 'current' : k<i ? 'past' : ''}" aria-label="Step ${k+1}, ${esc(s.a)}" title="${esc(s.a)}">${icon(s.k)}</button>`).join("")}</div></div></div>
+      <div class="talks">${turns}</div></div>`;
   }
 
+  // CodeARC: the inputs and outputs, the code the agent checks and the code it submits
   function code(r, g, i) {
     const st = r.steps[i], before = r.steps.slice(0,i+1);
-    const calls = before.reduce((n,s) => n+(s.calls||0),0), checks=before.filter(s=>s.k==="check").length;
-    const terms = {
-      call: [`${st.calls} input${st.calls===1?'':'s'}`, "f(x)", "Results"],
-      check: ["Candidate", "≟", st.match ? "Matched" : "Mismatch"],
-      invalid: ["Action", "×", "Rejected"],
-      answer: ["Function", "→", r.ok ? "Passed" : "Failed"],
-      limit: ["Function", "→", r.ok ? "Passed" : "Failed"]
-    }[st.k];
+    const calls = before.reduce((n,s) => n+(s.calls||0),0), checks = before.filter(s=>s.k==="check").length;
     const stat = (label,n,max) => `<div><div class="meter-top">${label}<b>${n} / ${max}</b></div><div class="meter-line"><span style="width:${100*n/max}%"></span></div></div>`;
+    const table = (rows, heads) => `<table class="io"><thead><tr>${heads.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    const body = st.k === "call" ? table(st.io, ["Input", "Output"])
+      : st.k === "check" ? `<pre>${esc(st.code)}</pre>` + (st.diff ? table([st.diff], ["Input", "Hidden function", "Agent’s code"]) : "")
+      : st.k === "invalid" ? `<pre>${esc(String(st.q).replace(/^ACTION:\s*/, ""))}</pre>`
+      : `<pre>${esc(st.code)}</pre>`;
     return `<div class="code-visual ${st.k}"><div class="vis-label">CodeARC · ${esc(g.title)}</div>
-      <div class="graph"><span>${terms[0]}</span>${icon("arrow")}<b>${terms[1]}</b>${icon("arrow")}<span>${terms[2]}</span></div>
-      <div class="vis-title">${esc(st.a)}</div>
+      <div class="vis-title">${esc(st.a)}</div><div class="code-body">${body}</div>
       <div class="meters">${stat("Function calls",calls,150)}${stat("Checks",checks,10)}</div></div>`;
+  }
+
+  // Under the replay: what the agent believed, what it did and what came back
+  function explain(st, r, last) {
+    const line = (label, value, cls = "") => `<div class="trow ${cls}"><span class="tk">${label}</span><span class="tv">${esc(value)}</span></div>`;
+    const did = {ask: st.q, test: `Request a test: ${st.q}`, submit: `Submit the diagnosis: ${st.q}`}[st.k] || st.a;
+    const back = {call: `${st.calls} output${st.calls === 1 ? "" : "s"}`, check: st.match ? "No difference found" : "A difference was found", invalid: st.r || "The action was rejected"}[st.k];
+    const none = S.method === "base" ? "This method writes only an action." : "No belief was written at this step.";
+    $("step-panel").innerHTML = `<div class="trow belief"><span class="tk">Agent’s belief</span><span class="tv${st.b ? "" : " none"}">${esc(st.b || none)}</span></div>` +
+      line("Action", did, "action") + (last ? (st.end ? line("Ended by", "Turn limit") : "") + line("Task check", r.ok ? "Passed" : "Failed") : back ? line("Reply", back) : "");
   }
 
   function shell(r, g, i) {
@@ -137,12 +163,6 @@ const REPLAY = (() => {
     </div>`;
   }
 
-  function phoneGraphic(screen, controls) {
-    const name = {Clock:"watch", Camera:"camera", "Audio Recorder":"record"}[screen];
-    if (!name || controls.length > 8) return "";
-    return `<div class="app-symbol ${name}">${icon(name)}</div>`;
-  }
-
   function visualize(g,r,i) {
     const scene = g.bench.startsWith("agentclinic") ? clinic : g.bench === "codearc" ? code : shell;
     const el = $("action-view");
@@ -151,12 +171,12 @@ const REPLAY = (() => {
       stop(); setStep(+b.dataset.pos);
       el.querySelector(".current")?.focus({ preventScroll: true });
     });
-    const st = r.steps[i];
-    const tip = {call:`${st.calls} input${st.calls === 1 ? "" : "s"} queried this turn`, check:st.match ? "No difference on the probes" : "A probe found a difference",
-      invalid:"The environment rejected this action", ask:"Patient reply", test:"Test result", images:"Case image",
-      run:st.timeout ? "Timed out" : Number.isInteger(st.rc) ? `Exit code ${st.rc}` : "No exit code recorded"}[st.k];
+    const st = r.steps[i], talks = el.querySelector(".talks");
+    if (talks) talks.scrollTop = talks.scrollHeight;
+    if (g.rich) return explain(st, r, i === r.steps.length - 1);
+    const tip = {invalid:"The environment rejected this action", run:st.timeout ? "Timed out" : Number.isInteger(st.rc) ? `Exit code ${st.rc}` : "No exit code recorded"}[st.k];
     const line = (label, value) => `<div class="trow"><span class="tk">${label}</span><span class="tv">${esc(value)}</span></div>`;
     $("step-panel").innerHTML = line("Action",st.a) + (i === r.steps.length-1 ? line("Task check",r.ok ? "Passed" : "Failed") : tip ? line("Feedback",tip) : "");
   }
-  return { icon, group, taskIcon, flatName, toggles, initControls, renderControls, visualize, phoneGraphic };
+  return { icon, group, taskIcon, flatName, toggles, initControls, renderControls, visualize, explain };
 })();

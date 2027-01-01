@@ -81,16 +81,8 @@
    "count": "335 cases",
    "blurb": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
    "games": [
-    "agentclinic-medqa-0",
-    "agentclinic-medqa-27",
-    "agentclinic-medqa-81",
-    "agentclinic-medqa-134",
-    "agentclinic-medqa-188",
-    "agentclinic-nejm",
-    "agentclinic-nejm-14",
-    "agentclinic-nejm-44",
-    "agentclinic-nejm-74",
-    "agentclinic-nejm-104"
+    "agentclinic-medqa",
+    "agentclinic-nejm"
    ],
    "trace": true,
    "file": "data/episodes/agentclinic.json"
@@ -101,16 +93,8 @@
    "count": "335 cases",
    "blurb": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
    "games": [
-    "agentclinic_hard-medqa-26",
-    "agentclinic_hard-medqa-80",
-    "agentclinic_hard-medqa-133",
-    "agentclinic_hard-medqa-187",
-    "agentclinic_hard-medqa-204",
-    "agentclinic_hard-nejm-0",
-    "agentclinic_hard-nejm-15",
-    "agentclinic_hard-nejm-45",
-    "agentclinic_hard-nejm-75",
-    "agentclinic_hard-nejm-105"
+    "agentclinic_hard-medqa",
+    "agentclinic_hard-nejm"
    ],
    "trace": true,
    "file": "data/episodes/agentclinic_hard.json"
@@ -1845,187 +1829,6 @@
     }
    }
   },
-  "agentclinic-nejm": {
-   "bench": "agentclinic",
-   "title": "NEJM (seed 1)",
-   "short": "Request the clinical image and choose a diagnosis.",
-   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis.",
-   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
-   "trace": true,
-   "own": true
-  },
-  "agentclinic-medqa-0": {
-   "bench": "agentclinic",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis.",
-   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
-   "title": "MedQA 1",
-   "trace": true
-  },
-  "agentclinic-medqa-27": {
-   "bench": "agentclinic",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis.",
-   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
-   "title": "MedQA 28",
-   "trace": true
-  },
-  "agentclinic-medqa-81": {
-   "bench": "agentclinic",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis.",
-   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
-   "title": "MedQA 82",
-   "trace": true
-  },
-  "agentclinic-medqa-134": {
-   "bench": "agentclinic",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis.",
-   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
-   "title": "MedQA 135",
-   "trace": true
-  },
-  "agentclinic-medqa-188": {
-   "bench": "agentclinic",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis.",
-   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
-   "title": "MedQA 189",
-   "trace": true
-  },
-  "agentclinic-nejm-14": {
-   "bench": "agentclinic",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis.",
-   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
-   "title": "NEJM 15",
-   "trace": true
-  },
-  "agentclinic-nejm-44": {
-   "bench": "agentclinic",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis.",
-   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
-   "title": "NEJM 45",
-   "trace": true
-  },
-  "agentclinic-nejm-74": {
-   "bench": "agentclinic",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis.",
-   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
-   "title": "NEJM 75",
-   "trace": true
-  },
-  "agentclinic-nejm-104": {
-   "bench": "agentclinic",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis.",
-   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
-   "title": "NEJM 105",
-   "trace": true
-  },
-  "agentclinic_hard-medqa-26": {
-   "bench": "agentclinic_hard",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
-   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
-   "title": "MedQA 27",
-   "trace": true
-  },
-  "agentclinic_hard-medqa-80": {
-   "bench": "agentclinic_hard",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
-   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
-   "title": "MedQA 81",
-   "trace": true
-  },
-  "agentclinic_hard-medqa-133": {
-   "bench": "agentclinic_hard",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
-   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
-   "title": "MedQA 134",
-   "trace": true
-  },
-  "agentclinic_hard-medqa-187": {
-   "bench": "agentclinic_hard",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
-   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
-   "title": "MedQA 188",
-   "trace": true
-  },
-  "agentclinic_hard-medqa-204": {
-   "bench": "agentclinic_hard",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
-   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
-   "title": "MedQA 205",
-   "trace": true
-  },
-  "agentclinic_hard-nejm-0": {
-   "bench": "agentclinic_hard",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
-   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
-   "title": "NEJM 1",
-   "trace": true
-  },
-  "agentclinic_hard-nejm-15": {
-   "bench": "agentclinic_hard",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
-   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
-   "title": "NEJM 16",
-   "trace": true
-  },
-  "agentclinic_hard-nejm-45": {
-   "bench": "agentclinic_hard",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
-   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
-   "title": "NEJM 46",
-   "trace": true
-  },
-  "agentclinic_hard-nejm-75": {
-   "bench": "agentclinic_hard",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
-   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
-   "title": "NEJM 76",
-   "trace": true
-  },
-  "agentclinic_hard-nejm-105": {
-   "bench": "agentclinic_hard",
-   "short": "Examine the patient by asking questions and requesting tests or images, then give a diagnosis.",
-   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
-   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
-   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
-   "title": "NEJM 106",
-   "trace": true
-  },
   "codearc-0": {
    "bench": "codearc",
    "short": "Reconstruct a function by probing its inputs and outputs.",
@@ -2033,7 +1836,9 @@
    "act": "Query the function, check candidate code or submit a Python function.",
    "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
    "title": "Function 1",
-   "trace": true
+   "trace": true,
+   "code": "def solution(number: float) -> float:\n    return number - int(number)",
+   "rich": true
   },
   "codearc-1": {
    "bench": "codearc",
@@ -2042,7 +1847,9 @@
    "act": "Query the function, check candidate code or submit a Python function.",
    "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
    "title": "Function 2",
-   "trace": true
+   "trace": true,
+   "code": "from typing import List\n\ndef solution(operations: List[int]) -> bool:\n    account = 0\n    for operation in operations:\n        account += operation\n        if account < 0:\n            return True\n    return False",
+   "rich": true
   },
   "codearc-2": {
    "bench": "codearc",
@@ -2051,7 +1858,9 @@
    "act": "Query the function, check candidate code or submit a Python function.",
    "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
    "title": "Function 3",
-   "trace": true
+   "trace": true,
+   "code": "from typing import List\n\ndef solution(paren_string: str) -> List[int]:\n\n    def count_depth(s: str) -> int:\n        max_depth, cnt = (0, 0)\n        for ch in s:\n            if ch == '(':\n                cnt += 1\n            if ch == ')':\n                cnt -= 1\n            max_depth = max(max_depth, cnt)\n        return max_depth\n    return [count_depth(s) for s in paren_string.split(' ') if s != '']",
+   "rich": true
   },
   "codearc-3": {
    "bench": "codearc",
@@ -2060,7 +1869,9 @@
    "act": "Query the function, check candidate code or submit a Python function.",
    "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
    "title": "Function 4",
-   "trace": true
+   "trace": true,
+   "code": "def solution(string: str) -> str:\n\n    def is_palindrome(string: str) -> bool:\n        return string == string[::-1]\n    if is_palindrome(string):\n        return string\n    for i in range(len(string)):\n        if is_palindrome(string[i:]):\n            return string + string[i - 1::-1]",
+   "rich": true
   },
   "codearc-90": {
    "bench": "codearc",
@@ -2069,7 +1880,9 @@
    "act": "Query the function, check candidate code or submit a Python function.",
    "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
    "title": "Function 91",
-   "trace": true
+   "trace": true,
+   "code": "def div_sum(num):\n    res = 1\n    i = 2\n    while i * i <= num:\n        if num % i == 0:\n            res += i\n            if i * i != num:\n                res += num // i\n        i += 1\n    return res",
+   "rich": true
   },
   "codearc-264": {
    "bench": "codearc",
@@ -2078,7 +1891,9 @@
    "act": "Query the function, check candidate code or submit a Python function.",
    "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
    "title": "Function 265",
-   "trace": true
+   "trace": true,
+   "code": "def solution(x, s):\n    import re\n    pairs = re.findall('B8|8B', s)\n    return [''.join(pairs), len(pairs) >= x]",
+   "rich": true
   },
   "codearc-437": {
    "bench": "codearc",
@@ -2087,7 +1902,9 @@
    "act": "Query the function, check candidate code or submit a Python function.",
    "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
    "title": "Function 438",
-   "trace": true
+   "trace": true,
+   "code": "def solution(n, m):\n    re, c = divmod(n, m)\n    complete_cycle_sum = m * (m - 1) / 2 * re\n    remainder_cycle_sum = (c + 1) * c / 2\n    return complete_cycle_sum + remainder_cycle_sum",
+   "rich": true
   },
   "codearc-610": {
    "bench": "codearc",
@@ -2096,7 +1913,9 @@
    "act": "Query the function, check candidate code or submit a Python function.",
    "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
    "title": "Function 611",
-   "trace": true
+   "trace": true,
+   "code": "def solution(num):\n    if type(num) is not int or num < 0:\n        return 'Not valid'\n\n    def is_pal(n):\n        return n > 10 and n == int(str(n)[::-1])\n    c = 0\n    for i in range(num, num ** 2):\n        if is_pal(i):\n            return i\n        elif is_pal(i - c):\n            return i - c\n        else:\n            c += 2",
+   "rich": true
   },
   "codearc-784": {
    "bench": "codearc",
@@ -2105,7 +1924,9 @@
    "act": "Query the function, check candidate code or submit a Python function.",
    "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
    "title": "Function 785",
-   "trace": true
+   "trace": true,
+   "code": "def solution(x):\n    return x.replace(' ', '')",
+   "rich": true
   },
   "codearc-957": {
    "bench": "codearc",
@@ -2114,7 +1935,9 @@
    "act": "Query the function, check candidate code or submit a Python function.",
    "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
    "title": "Function 958",
-   "trace": true
+   "trace": true,
+   "code": "def solution(signature, n):\n    output, x = (signature[:n], len(signature))\n    while len(output) < n:\n        output.append(sum(output[-x:]))\n    return output",
+   "rich": true
   },
   "AudioRecorderRecordAudio": {
    "bench": "androidworld",
@@ -2123,7 +1946,8 @@
    "act": "Navigate Desk, open Android apps and interact with the phone.",
    "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
    "title": "Audio recorder record audio",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "ClockStopWatchRunning": {
    "bench": "androidworld",
@@ -2132,7 +1956,8 @@
    "act": "Navigate Desk, open Android apps and interact with the phone.",
    "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
    "title": "Clock stop watch running",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "ClockTimerEntry": {
    "bench": "androidworld",
@@ -2141,7 +1966,8 @@
    "act": "Navigate Desk, open Android apps and interact with the phone.",
    "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
    "title": "Clock timer entry",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "MarkorAddNoteHeader": {
    "bench": "androidworld",
@@ -2150,7 +1976,8 @@
    "act": "Navigate Desk, open Android apps and interact with the phone.",
    "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
    "title": "Markor add note header",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "NotesIsTodo": {
    "bench": "androidworld",
@@ -2159,7 +1986,8 @@
    "act": "Navigate Desk, open Android apps and interact with the phone.",
    "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
    "title": "Notes is todo",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "RecipeDeleteDuplicateRecipes2": {
    "bench": "androidworld",
@@ -2168,7 +1996,8 @@
    "act": "Navigate Desk, open Android apps and interact with the phone.",
    "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
    "title": "Recipe delete duplicate recipes2",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "SimpleCalendarAddOneEventTomorrow": {
    "bench": "androidworld",
@@ -2177,7 +2006,8 @@
    "act": "Navigate Desk, open Android apps and interact with the phone.",
    "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
    "title": "Simple calendar add one event tomorrow",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "SimpleDrawProCreateDrawing": {
    "bench": "androidworld",
@@ -2186,7 +2016,8 @@
    "act": "Navigate Desk, open Android apps and interact with the phone.",
    "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
    "title": "Simple draw pro create drawing",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "SystemBluetoothTurnOffVerify": {
    "bench": "androidworld",
@@ -2195,7 +2026,8 @@
    "act": "Navigate Desk, open Android apps and interact with the phone.",
    "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
    "title": "System bluetooth turn off verify",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "TasksDueOnDate": {
    "bench": "androidworld",
@@ -2204,7 +2036,8 @@
    "act": "Navigate Desk, open Android apps and interact with the phone.",
    "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
    "title": "Tasks due on date",
-   "trace": true
+   "trace": true,
+   "rich": true
   },
   "build-pov-ray": {
    "bench": "terminal_bench",
@@ -2295,11 +2128,50 @@
    "title": "train-fasttext",
    "short": "Model training task, rated hard.",
    "trace": true
+  },
+  "agentclinic-medqa": {
+   "bench": "agentclinic",
+   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis.",
+   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
+   "title": "MedQA",
+   "short": "Interview a simulated patient and identify the diagnosis.",
+   "thumb": "static/img/clinic/agentclinic-medqa.svg",
+   "trace": true,
+   "rich": true
+  },
+  "agentclinic-nejm": {
+   "bench": "agentclinic",
+   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis.",
+   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
+   "title": "NEJM",
+   "short": "Interview a simulated patient and identify the diagnosis.",
+   "thumb": "static/img/clinic/agentclinic-nejm.svg",
+   "trace": true,
+   "rich": true
+  },
+  "agentclinic_hard-medqa": {
+   "bench": "agentclinic_hard",
+   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
+   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
+   "title": "MedQA",
+   "short": "Reach a diagnosis with less help from the patient.",
+   "thumb": "static/img/clinic/agentclinic_hard-medqa.svg",
+   "trace": true,
+   "rich": true
+  },
+  "agentclinic_hard-nejm": {
+   "bench": "agentclinic_hard",
+   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
+   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
+   "title": "NEJM",
+   "short": "Reach a diagnosis with less help from the patient.",
+   "thumb": "static/img/clinic/agentclinic_hard-nejm.svg",
+   "trace": true,
+   "rich": true
   }
- },
- "alias": {
-  "agentclinic-medqa": "agentclinic-medqa-0",
-  "agentclinic_hard-medqa": "agentclinic_hard-medqa-204",
-  "agentclinic_hard-nejm": "agentclinic_hard-nejm-0"
  }
 }
