@@ -422,11 +422,6 @@ details.prompt pre { margin: 10px 0 0; max-height: 260px; overflow: auto; white-
 .ep.trace .fres { text-align: right; }
 .filmstrips.long .frow { grid-template-columns: minmax(0, 1fr) auto; padding: 12px; gap: 10px; }
 .filmstrips.long .ftiles { grid-column: 1 / -1; order: 3; width: 100%; gap: 4px; }
-.breplays { display: grid; }
-.breplay { padding: 11px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 0;
-  border-top: 1px solid var(--line); background: none; font: 500 14px var(--sans); text-align: left; color: var(--ink); }
-.breplay span:last-child { color: var(--accent); }
-.breplay:hover, .breplay:focus-visible { color: var(--accent); }
 @media (max-width: 1100px) {
   .ep-side .frow, .ep-side .filmstrips.long .frow, .ep.trace .frow { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 10px; }
   .ep-side .ftiles { grid-column: 1 / -1; order: 3; width: 100%; }
@@ -565,9 +560,6 @@ details.prompt pre { margin: 10px 0 0; max-height: 260px; overflow: auto; white-
 .clinic-level { flex-wrap: nowrap; align-self: flex-start; }
 .clinic-level button { padding: 6px 14px; min-height: 30px; }
 .bcard .clinic-level { margin: 12px 0 0; }
-.breplay .pic { width: 19px; height: 19px; color: var(--accent); }
-.breplay span:last-child { margin-left: auto; }
-.breplay { min-height: 44px; }
 @media (min-width:1101px) {
   .bench-cards { grid-template-columns: repeat(12, minmax(0,1fr)); gap: 48px 24px; }
   .bcard { grid-column: span 4; }
@@ -582,7 +574,7 @@ details.prompt pre { margin: 10px 0 0; max-height: 260px; overflow: auto; white-
     .bcard > p { grid-row: 2 / 4; }
     .bcard [data-clinic] { display: contents; }
     .bcard .clinic-level { justify-self: start; }
-    .bthumbs, .breplays { align-self: start; }
+    .bthumbs { align-self: start; }
   }
 }
 @media (min-width:701px) and (max-width:1100px) {
@@ -944,10 +936,24 @@ details.prompt pre { margin: 10px 0 0; max-height: 260px; overflow: auto; white-
 .phone-goal { margin: 0 0 14px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
 .phone-ui { height: 400px; overflow-y: auto; overscroll-behavior: contain; }
 .screen-row { overflow-wrap: anywhere; }
-.breplay img { width: 34px; height: 34px; border-radius: 8px; }
 .ep.trace .turn { min-height: 190px; }
 .ep.trace .trow { grid-template-columns: 92px minmax(0, 1fr); }
 .ep.trace .trow .tv { display: block; max-height: none; overflow: visible; -webkit-line-clamp: none; overflow-wrap: anywhere; }
 .phone-body, .phone-footer { overflow-wrap: anywhere; }
 .phone-body, .screen-row { min-width: 0; }
 @media (max-width:700px) { .clinic-head img { width: 84px; height: 84px; } .talks { height: 300px; } }
+
+/* Terminal-Bench 2.1: recorded commands and output */
+.shell-body { height: 440px; min-height: 0; padding: 14px 14px 18px; overflow-y: auto; overscroll-behavior: contain; position: relative; }
+.cmd { padding: 10px 12px 12px; border-radius: 9px; opacity: .5; }
+.cmd + .cmd { margin-top: 8px; }
+.cmd.now { opacity: 1; background: #1f2838; min-height: 380px; }
+.cmd-top { display: flex; justify-content: space-between; color: #95a0b9; font-size: 11.5px; margin-bottom: 7px; }
+.cmd-top small { font-size: 11.5px; }
+.cmd .success { color: #79dfae; }
+.cmd .error { color: #ffa097; }
+.cmd pre { margin: 0; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmd-in { color: #f2f5fc; }
+.cmd-in i { font-style: normal; color: #79dfae; }
+.cmd .cmd-out { margin-top: 9px; padding-top: 9px; border-top: 1px solid #333b4d; color: #b3bfd6; }
+@media (min-width:901px) { .bench-picker { grid-template-columns: repeat(6, minmax(0,1fr)) minmax(0,1.32fr); } }

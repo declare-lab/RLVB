@@ -3,7 +3,7 @@
 const METHODS = [["base", "Base"], ["base_b", "Base (w/ belief)"], ["sft", "SFT (action-only)"], ["grpo", "GRPO (action-only)"],
   ["ppo", "PPO (action-only)"], ["ppo_ba", "PPO (belief + action)"], ["rlvb_em", "RLVB (EM)"], ["rlvb_grpo", "RLVB"]];
 const NAME = Object.fromEntries(METHODS);
-const S = { games: null, task: null, method: "rlvb_grpo", step: 0, cache: {}, timer: null, ms: 900, reveal: false };
+const S = { games: null, task: null, method: "rlvb_grpo", step: 0, cache: {}, timer: null, ms: 700, reveal: false };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const ours = m => m.startsWith("rlvb");
@@ -36,7 +36,7 @@ function actionName(st, bench) {
 }
 
 async function init() {
-  const res = await fetch("data/games.json?v=130");
+  const res = await fetch("data/games.json?v=140");
   if (!res.ok) throw new Error("Could not load the episode index.");
   S.games = await res.json();
   REPLAY.initControls();
@@ -58,7 +58,7 @@ async function pickBench(bench, task, step) {
 const FILES = {};
 function loadFile(bench) {
   return FILES[bench.id] ||= (async () => {
-    const res = await fetch(`${bench.file}?v=130`);
+    const res = await fetch(`${bench.file}?v=140`);
     if (!res.ok) throw new Error("Episodes unavailable");
     return res.json();
   })().catch(e => { delete FILES[bench.id]; throw e; });
@@ -106,7 +106,7 @@ async function pickGame(task, step) {
   $("replay-note").textContent = g.bench === "androidworld"
     ? "The screens are rebuilt from the recorded text. The blue marker shows the selected control."
     : g.bench === "terminal_bench"
-    ? "Each row represents a recorded turn. The terminal shows the program name when available, the exit status and the final grade. Arguments and command output are omitted."
+    ? "Long commands and outputs are shortened."
     : g.bench === "codearc"
     ? "The agent sees only inputs and outputs. A check compares its code with the hidden function."
     : g.trace
@@ -314,7 +314,7 @@ function play() {
   if (S.timer) return stop();
   if (S.step >= run().steps.length - 1) setStep(0);
   setPlay(true);
-  const ms = S.games.games[S.task].rich ? 3500 : S.ms;                                   // time to read the recorded text
+  const ms = S.games.games[S.task].rich ? 2200 : S.ms;                                   // time to read the recorded text
   S.timer = setInterval(() => { if (S.step >= run().steps.length - 1) stop(); else setStep(S.step + 1); }, ms);
 }
 function controls() {

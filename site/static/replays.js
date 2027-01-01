@@ -141,25 +141,26 @@ const REPLAY = (() => {
   function explain(st, r, last) {
     const line = (label, value, cls = "") => `<div class="trow ${cls}"><span class="tk">${label}</span><span class="tv">${esc(value)}</span></div>`;
     const did = {ask: st.q, test: `Request a test: ${st.q}`, submit: `Submit the diagnosis: ${st.q}`}[st.k] || st.a;
-    const back = {call: `${st.calls} output${st.calls === 1 ? "" : "s"}`, check: st.match ? "No difference found" : "A difference was found", invalid: st.r || "The action was rejected"}[st.k];
+    const back = {run: st.timeout ? "Timed out" : Number.isInteger(st.rc) ? `Exit code ${st.rc}` : "The shell ended", call: `${st.calls} output${st.calls === 1 ? "" : "s"}`, check: st.match ? "No difference found" : "A difference was found", invalid: st.r || "The action was rejected"}[st.k];
     const none = S.method === "base" ? "This method writes only an action." : "No belief was written at this step.";
     $("step-panel").innerHTML = `<div class="trow belief"><span class="tk">Agent’s belief</span><span class="tv${st.b ? "" : " none"}">${esc(st.b || none)}</span></div>` +
       line("Action", did, "action") + (last ? (st.end ? line("Ended by", "Turn limit") : "") + line("Task check", r.ok ? "Passed" : "Failed") : back ? line("Reply", back) : "");
   }
 
+  // Terminal-Bench 2.1: the commands and their output, up to the current step
   function shell(r, g, i) {
-    const first = Math.max(0,i-5);
-    const lines = r.steps.slice(first,i+1).map((s,k) => {
-      const result = s.timeout ? "Timeout" : Number.isInteger(s.rc) ? `exit ${s.rc}` :
-                    s.k === "answer" || s.k === "limit" ? (r.ok ? "Passed" : "Failed") : s.k === "invalid" ? "Rejected" : "—";
-      const label = s.k === "answer" ? "Submit" : s.k === "limit" ? "Stopped at the limit" : s.k === "invalid" ? "Invalid action" : s.cmd ? `${s.cmd} …` : "Command block";
-      return `<button class="shell-row${first+k === i ? ' current' : ''}" data-pos="${first+k}">
-        <span>${String(first+k+1).padStart(2,"0")}</span><b>${s.k==='run'?'$':'›'} ${esc(label)}</b><small class="${s.rc===0 || ((s.k==="answer" || s.k==="limit") && r.ok) ? "success" : result==="—" ? "" : "error"}">${result}</small></button>`;
+    const first = Math.max(0, i - 2);                                            // the two turns before, for context
+    const blocks = r.steps.slice(first, i + 1).map((s, k) => {
+      const end = s.k === "answer" || s.k === "limit", pos = first + k;
+      const result = s.timeout ? "Timeout" : Number.isInteger(s.rc) ? `exit ${s.rc}` : end ? (r.ok ? "Passed" : "Failed") : s.k === "invalid" ? "Rejected" : "";
+      const good = s.rc === 0 || (end && r.ok);
+      const text = s.k === "answer" ? "Submit the result" : s.k === "limit" ? "Stopped at the limit" : s.code || "";
+      return `<div class="cmd${pos === i ? " now" : ""}"><div class="cmd-top"><span>Step ${pos + 1}</span>${result ? `<small class="${good ? "success" : "error"}">${result}</small>` : ""}</div>
+        <pre class="cmd-in">${s.k === "run" ? '<i aria-hidden="true">$ </i>' : ""}${esc(text)}</pre>${s.out ? `<pre class="cmd-out">${esc(s.out)}</pre>` : ""}</div>`;
     }).join("");
     return `<div class="shell-visual">
       <div class="shell-head"><i></i><i></i><i></i><span>${esc(g.title)}</span></div>
-      <div class="shell-body">${lines}<div class="shell-cursor" aria-hidden="true">› <i></i></div></div>
-      <div class="shell-meta">${i+1} / ${r.steps.length} turns <span>${r.steps.slice(0,i+1).filter(s=>s.k==='run').length} blocks run</span></div>
+      <div class="shell-body" tabindex="0" aria-label="Terminal">${blocks}</div>
     </div>`;
   }
 
@@ -173,10 +174,9 @@ const REPLAY = (() => {
     });
     const st = r.steps[i], talks = el.querySelector(".talks");
     if (talks) talks.scrollTop = talks.scrollHeight;
-    if (g.rich) return explain(st, r, i === r.steps.length - 1);
-    const tip = {invalid:"The environment rejected this action", run:st.timeout ? "Timed out" : Number.isInteger(st.rc) ? `Exit code ${st.rc}` : "No exit code recorded"}[st.k];
-    const line = (label, value) => `<div class="trow"><span class="tk">${label}</span><span class="tv">${esc(value)}</span></div>`;
-    $("step-panel").innerHTML = line("Action",st.a) + (i === r.steps.length-1 ? line("Task check",r.ok ? "Passed" : "Failed") : tip ? line("Feedback",tip) : "");
+    const now = el.querySelector(".cmd.now");                                    // the current command starts at the top of the terminal
+    if (now) now.parentElement.scrollTop = now.offsetTop - now.parentElement.offsetTop - 10;
+    explain(st, r, i === r.steps.length - 1);
   }
   return { icon, group, taskIcon, flatName, toggles, initControls, renderControls, visualize, explain };
 })();
