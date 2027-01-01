@@ -22,8 +22,8 @@ const REPLAY = (() => {
   };
   const icon = name => `<svg class="pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.agentclinic}</svg>`;
   const group = id => id === "agentclinic_hard" ? "agentclinic" : id;
-  const taskIcon = t => icon(t.endsWith("-medqa") ? "ask" : t.endsWith("-nejm") ? "images" :
-    ({AudioRecorderRecordAudio:"record", ClockStopWatchRunning:"watch", "log-summary-date-ranges":"logs", "chess-best-move":"chess"})[t] || "codearc");
+  const taskIcon = (t, bench) => icon(t.includes("-medqa") ? "ask" : t.includes("-nejm") ? "images" :
+    ({AudioRecorderRecordAudio:"record", ClockStopWatchRunning:"watch", "log-summary-date-ranges":"logs", "chess-best-move":"chess"})[t] || bench);
   const toggles = (hard, label) => `<div class="seg clinic-level" role="group" aria-label="${label}">${["Standard", "Hard"].map((name,i) =>
     `<button type="button" data-level="${i ? 'agentclinic_hard' : 'agentclinic'}" aria-pressed="${!!i === hard}" class="${!!i === hard ? 'on' : ''}">${name}</button>`
   ).join("")}</div>`;
@@ -37,19 +37,22 @@ const REPLAY = (() => {
         const active = b.dataset.level === bench.id;
         b.setAttribute("aria-pressed", active);
         b.classList.toggle("on", active);
-        b.onclick = () => {
+        b.onclick = async () => {
           if (active) return;
           const target = S.games.benches.find(v => v.id === b.dataset.level);
-          pickGame(target.games[bench.games.indexOf(task)],0);
+          try { await loadFull(target); } catch (e) { return; }
+          const other = task.replace(bench.id, target.id);                      // the same case number in the other setting
+          pickGame(S.games.alias[other] || other, 0);
         };
       });
     } else mode.replaceChildren();
     const el = $("game-select");
-    if (el.dataset.bench !== bench.id) {
-      el.dataset.bench = bench.id;
-      el.innerHTML = bench.games.map(t => {
+    const shown = bench.games.includes(task) ? bench.games : [task, ...bench.games];
+    if (el.dataset.bench !== bench.id || el.dataset.extra !== shown[0]) {
+      el.dataset.bench = bench.id; el.dataset.extra = shown[0];
+      el.innerHTML = shown.map(t => {
         const item = S.games.games[t];
-        const pic = item.thumb ? `<img src="${esc(item.thumb)}" alt="">` : taskIcon(t);
+        const pic = item.thumb ? `<img src="${esc(item.thumb)}" alt="">` : taskIcon(t, bench.id);
         return `<button type="button" data-task="${t}">${pic}<span>${esc(flatName(item.title))}</span></button>`;
       }).join("");
     }
@@ -60,10 +63,56 @@ const REPLAY = (() => {
         if (a.left < c.left || a.right > c.right) el.scrollLeft += a.left - c.left - (c.width - a.width) / 2;
       }
     }
+    renderAll(bench, task);
     if (typeof window.reflectClinic === "function" && g === "agentclinic") window.reflectClinic(bench.id);
   }
 
+  // the searchable list of every task, with the outcome of each method
+  const fold = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  function renderAll(bench, task) {
+    const more = $("task-more"), box = $("task-all");
+    more.hidden = !bench.full;
+    if (!bench.full) { box.hidden = true; more.setAttribute("aria-expanded", "false"); return; }
+    more.textContent = `All ${bench.count}`;
+    if (box.dataset.bench !== bench.id) { box.dataset.bench = bench.id; $("task-search").value = ""; if (!box.hidden) fillAll(bench); }
+    $("task-list").querySelectorAll("[data-task]").forEach(b => b.setAttribute("aria-pressed", b.dataset.task === task));
+  }
+  async function fillAll(bench) {
+    const list = $("task-list");
+    list.dataset.bench = bench.id; list.innerHTML = "";
+    $("task-hits").textContent = "Loading…";
+    let d;
+    try { d = await loadFull(bench); } catch (e) { if (list.dataset.bench === bench.id) $("task-hits").textContent = "Could not load the list. Please try again."; return; }
+    if (list.dataset.bench !== bench.id) return;
+    const names = [["base","Base"],["base_b","Base (w/ belief)"],["rlvb_grpo","RLVB"]];
+    list.innerHTML = [...d.byId].map(([id, runs]) => {
+      const title = flatName(S.games.games[id].title), res = names.map(([m,n]) => `${n} ${runs[m][0] ? "passed" : "failed"}`);
+      return `<button type="button" data-task="${esc(id)}" data-find="${esc(fold(title))}" aria-pressed="${id === S.task}" aria-label="${esc(title)}. ${esc(res.join(", "))}">
+        <span>${esc(title)}</span>${names.map(([m],i) => `<i class="${runs[m][0] ? "ok" : "bad"}" title="${esc(res[i])}"></i>`).join("")}</button>`;
+    }).join("");
+    filterAll();
+  }
+  function filterAll() {
+    const q = fold($("task-search").value), rows = [...$("task-list").children];
+    let n = 0;
+    for (const b of rows) { const hit = b.dataset.find.includes(q); b.hidden = !hit; n += hit; }
+    $("task-hits").textContent = `${n.toLocaleString("en-US")} of ${rows.length.toLocaleString("en-US")} tasks`;
+  }
+
   function initControls() {
+    $("task-more").onclick = () => {
+      const box = $("task-all"), bench = S.games.benches.find(b => b.id === box.dataset.bench);
+      box.hidden = !box.hidden;
+      $("task-more").setAttribute("aria-expanded", String(!box.hidden));
+      if (box.hidden) return;
+      if ($("task-list").dataset.bench !== bench.id || !$("task-list").children.length) fillAll(bench);
+      if (matchMedia("(pointer:fine)").matches) $("task-search").focus({ preventScroll: true });
+    };
+    $("task-search").oninput = filterAll;
+    $("task-list").onclick = e => {
+      const t = e.target.closest("button");
+      if (t && t.dataset.task !== S.task) pickGame(t.dataset.task, 0);
+    };
     $("bench-select").innerHTML = S.games.benches.filter(b => group(b.id) === b.id).map(b =>
       `<button type="button" data-key="${b.id}">${icon(b.id)}<span>${esc(b.name)}</span></button>`).join("");
     $("bench-select").onclick = e => {
@@ -88,8 +137,8 @@ const REPLAY = (() => {
 
   function clinic(r, g, i) {
     const st = r.steps[i], hard = g.bench.endsWith("_hard"), done = st.k === "submit";
-    const source = S.task.endsWith("nejm") ? "NEJM" : "MedQA";
-    const target = {ask:"Patient", images:"Image", test:"Test", submit:"Diagnosis"}[st.k];
+    const source = S.task.includes("-nejm") ? "NEJM" : "MedQA";
+    const target = {ask:"Patient", images:"Image", test:"Test", submit:"Diagnosis", invalid:"Rejected"}[st.k];
     return `<div class="clinic-visual">
       <div class="vis-label">${source} · ${hard ? "Hard" : "Standard"}</div>
       <div class="visit">
@@ -111,7 +160,8 @@ const REPLAY = (() => {
       call: [`${st.calls} input${st.calls===1?'':'s'}`, "f(x)", "Results"],
       check: ["Candidate", "≟", st.match ? "Matched" : "Mismatch"],
       invalid: ["Action", "×", "Rejected"],
-      answer: ["Function", "→", r.ok ? "Passed" : "Failed"]
+      answer: ["Function", "→", r.ok ? "Passed" : "Failed"],
+      limit: ["Function", "→", r.ok ? "Passed" : "Failed"]
     }[st.k];
     const stat = (label,n,max) => `<div><div class="meter-top">${label}<b>${n} / ${max}</b></div><div class="meter-line"><span style="width:${100*n/max}%"></span></div></div>`;
     return `<div class="code-visual ${st.k}"><div class="vis-label">CodeARC · ${esc(g.title)}</div>
@@ -124,10 +174,10 @@ const REPLAY = (() => {
     const first = Math.max(0,i-5);
     const lines = r.steps.slice(first,i+1).map((s,k) => {
       const result = s.timeout ? "Timeout" : Number.isInteger(s.rc) ? `exit ${s.rc}` :
-                    s.k === "answer" ? (r.ok ? "Passed" : "Failed") : s.k === "invalid" ? "Rejected" : "—";
-      const label = s.k === "answer" ? "Submit" : s.k === "invalid" ? "Invalid action" : s.cmd ? `${s.cmd} …` : "Command block";
+                    s.k === "answer" || s.k === "limit" ? (r.ok ? "Passed" : "Failed") : s.k === "invalid" ? "Rejected" : "—";
+      const label = s.k === "answer" ? "Submit" : s.k === "limit" ? "Stopped at the limit" : s.k === "invalid" ? "Invalid action" : s.cmd ? `${s.cmd} …` : "Command block";
       return `<button class="shell-row${first+k === i ? ' current' : ''}" data-pos="${first+k}">
-        <span>${String(first+k+1).padStart(2,"0")}</span><b>${s.k==='run'?'$':'›'} ${esc(label)}</b><small class="${s.rc===0 || (s.k==="answer" && r.ok) ? "success" : result==="—" ? "" : "error"}">${result}</small></button>`;
+        <span>${String(first+k+1).padStart(2,"0")}</span><b>${s.k==='run'?'$':'›'} ${esc(label)}</b><small class="${s.rc===0 || ((s.k==="answer" || s.k==="limit") && r.ok) ? "success" : result==="—" ? "" : "error"}">${result}</small></button>`;
     }).join("");
     return `<div class="shell-visual">
       <div class="shell-head"><i></i><i></i><i></i><span>${esc(g.title)}</span></div>

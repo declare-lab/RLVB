@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="https://declare-lab.github.io/assets/images/favicon-32.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="https://declare-lab.github.io/assets/images/favicon.svg">
 <link rel="apple-touch-icon" href="https://declare-lab.github.io/assets/images/apple-touch-icon.png">
-<link rel="stylesheet" href="static/style.css?v=117">
+<link rel="stylesheet" href="static/style.css?v=120">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -282,7 +282,7 @@
 <section id="cases" class="section">
   <div class="col">
     <h2>Episodes</h2>
-    <p>Choose a task and compare the agents one turn at a time. Across seven benchmarks, 32 examples use Qwen3-VL-4B-Thinking and 12 use Qwen3.8-27B.</p>
+    <p>Choose a task and compare the agents one turn at a time. HiddenGames, Pro-Worlds and RoboQuest show 32 examples with Qwen3-VL-4B-Thinking. AgentClinic, CodeARC, AndroidWorld and Terminal-Bench 2.1 include every seed 0 task with Qwen3.8-27B.</p>
   </div>
 
   <div class="fig mid ep" id="explorer">
@@ -290,7 +290,14 @@
     <div class="task-line">
       <div id="ep-level"></div>
       <div id="game-select" class="task-picker" role="group" aria-label="Task"></div>
+      <button type="button" id="task-more" class="task-more" aria-expanded="false" aria-controls="task-all" hidden></button>
       <span id="ep-source" class="ep-source"></span>
+    </div>
+    <div id="task-all" class="task-all" hidden>
+      <div class="task-find"><input type="search" id="task-search" placeholder="Search tasks" aria-label="Search tasks" autocomplete="off" spellcheck="false">
+        <span id="task-hits" role="status"></span>
+        <span class="task-key">Dots: Base, Base (w/ belief), RLVB <i class="ok"></i> passed <i class="bad"></i> failed</span></div>
+      <div id="task-list" class="task-list" role="group" aria-label="All tasks"></div>
     </div>
     <p class="ep-task" id="ep-task"></p>
     <div class="ep-main">
@@ -384,9 +391,9 @@
      <a href="https://declare-lab.github.io/RoboQuest/" target="_blank" rel="noopener">RoboQuest</a></p>
 </footer>
 
-<script src="static/replays.js?v=110"></script>
-<script src="static/explorer.js?v=111"></script>
-<script src="static/page.js?v=115"></script>
+<script src="static/replays.js?v=120"></script>
+<script src="static/explorer.js?v=120"></script>
+<script src="static/page.js?v=120"></script>
 <script src="static/credit.js?v=106"></script>
 </body>
 </html>

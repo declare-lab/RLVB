@@ -17,25 +17,33 @@ const replay = () => S.games.games[S.task].trace === true;
 const actions = {
   ask: "Ask the patient", images: "Request images", test: "Request a test", submit: "Give a diagnosis",
   call: "Query the function", check: "Check candidate code", invalid: "Invalid action",
+  limit: "Stopped at the limit", long_press: "Press and hold", input_text: "Type text", scroll: "Scroll", wait: "Wait",
+  navigate_back: "Go back", navigate_home: "Go to the home screen", keyboard_enter: "Press Enter",
   click: "Tap the screen", open_app: "Open an app", status: "Report task status", run: "Run a command"
 };
 function actionName(st, bench) {
   if (bench === "androidworld") {
-    if (st.k === "click") return `Tap ${st.controls[st.tap]}`;
+    const target = st.controls[st.tap];
+    if (st.k === "click" && target) return `Tap ${target}`;
+    if (st.k === "long_press" && target) return `Press and hold ${target}`;
     if (st.k === "open_app") return `Open ${st.app}`;
-    if (st.k === "status") return "Declare completion";
+    if (st.k === "status") return st.done ? "Declare completion" : "Report that the task is not possible";
+    if (st.k === "answer") return "Answer the question";
   }
   if (st.k === "answer") return bench === "codearc" ? "Submit code" : "Submit the result";
   return actions[st.k] || st.k;
 }
 
 async function init() {
-  const res = await fetch("data/games.json?v=111");
+  const res = await fetch("data/games.json?v=120");
   if (!res.ok) throw new Error("Could not load the episode index.");
   S.games = await res.json();
   REPLAY.initControls();
   controls();
-  const q = new URLSearchParams(location.search), task = q.get("case");
+  const q = new URLSearchParams(location.search);
+  let task = q.get("case");
+  if (Object.hasOwn(S.games.alias, task)) task = S.games.alias[task];                    // links to the earlier examples
+  if (task && !Object.hasOwn(S.games.games, task)) await Promise.allSettled(S.games.benches.filter(b => b.full).map(loadFull));
   if (Object.hasOwn(S.games.games, task)) { if (Object.hasOwn(NAME, q.get("m"))) S.method = q.get("m"); await pickGame(task, +q.get("s") || 0); }
   else await pickGame("tabletop_cups", 0);
   if (/^#[\w-]+$/.test(location.hash)) { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }   // a link to a section
@@ -47,6 +55,25 @@ async function pickBench(bench, task, step) {
   await pickGame(task && b.games.includes(task) ? task : (b.defaultGame || b.games[0]), step || 0);
 }
 
+// Every seed 0 task of a 27B benchmark sits in one file. Steps are stored once and referenced by number.
+const FULL = {};
+function loadFull(bench) {
+  return FULL[bench.id] ||= (async () => {
+    const res = await fetch(`${bench.full}?v=120`);
+    if (!res.ok) throw new Error("Episodes unavailable");
+    const d = await res.json(), byId = new Map();
+    for (const { id, runs, ...own } of d.tasks) {
+      byId.set(id, runs);
+      S.games.games[id] = { bench: bench.id, ...bench.common, ...own, trace: true };
+    }
+    return { model: d.model, seed: d.seed, steps: d.steps, byId };
+  })().catch(e => { delete FULL[bench.id]; throw e; });
+}
+function episode(d, task) {
+  const runs = Object.entries(d.byId.get(task)).map(([m, [ok, seq]]) => [m, { ok: !!ok, steps: seq.map(i => ({ ...d.steps[i] })) }]);
+  return { model: d.model, seed: d.seed, runs: Object.fromEntries(runs) };
+}
+
 let requestId = 0;
 async function pickGame(task, step) {
   stop();
@@ -55,9 +82,12 @@ async function pickGame(task, step) {
   REPLAY.renderControls(bench, task);
   if (!S.cache[task]) {
     try {
-      const res = await fetch(`data/${task}.json?v=111`);
-      if (!res.ok) throw new Error("Episode unavailable");
-      S.cache[task] = await res.json();
+      if (bench.full && !g.file) S.cache[task] = episode(await loadFull(bench), task);
+      else {
+        const res = await fetch(`data/${task}.json?v=111`);
+        if (!res.ok) throw new Error("Episode unavailable");
+        S.cache[task] = await res.json();
+      }
     } catch (e) {
       if (id === requestId) {
         $("ep-task").textContent = "Could not load this episode. Choose another task or reload the page.";
@@ -79,7 +109,7 @@ async function pickGame(task, step) {
   $("explorer").classList.toggle("phone", g.bench === "androidworld");
   $("ep-source").textContent = g.trace ? `${d.model} · Seed ${d.seed}` : "Qwen3-VL-4B-Thinking · Seed 0";
   $("replay-note").textContent = g.bench === "androidworld"
-    ? "Phone layouts are reconstructed from the recorded controls. The blue marker shows the selected control. Generated names and record IDs are hidden."
+    ? "Phone layouts are reconstructed from the recorded controls. The blue marker shows the selected control. Record IDs, file names and most task content are hidden, and long screens are shortened."
     : g.bench === "terminal_bench"
     ? "Each row represents a recorded turn. The terminal shows the program name when available, the exit status and the final grade. Arguments and command output are omitted."
     : g.bench === "codearc"
@@ -208,10 +238,10 @@ function showPhone(r) {
     const tapped = step.tap === i;
     return `<span class="screen-row${tapped ? ' tapped' : ''}">${esc(text)}${tapped ? '<i aria-hidden="true"></i>' : ''}</span>`;
   }).join("");
-  const native = S.step > open;
+  const native = !!step.o, last = S.step === r.steps.length - 1, started = open >= 0 && S.step >= open;
   $("action-view").innerHTML = `<div class="phone-body">
     <div class="phone-ui">
-      <div class="phone-title"><small>${native ? 'Android' : 'Desk'}</small>${esc(step.screen)}</div>
+      <div class="phone-title"><small>${native ? 'Android' : 'Desk'}</small>${esc(step.screen === "Desk" ? "Page" : step.screen)}</div>
       ${REPLAY.phoneGraphic(step.screen, step.controls)}
       <div class="phone-controls${step.controls.length > 9 ? ' compact' : ''}">${controls}</div>
     </div>
@@ -219,18 +249,18 @@ function showPhone(r) {
   </div>
   <div class="phone-context"><span class="tag">UI reconstruction</span>
     <div class="phone-phases">
-      <button data-seek="0" class="${S.step < open ? 'active' : ''}">Find the order</button>
-      <button data-seek="${open}" class="${S.step >= open && S.step < r.steps.length - 1 ? 'active' : ''}">Open ${esc(r.steps[open].app)}</button>
-      <button data-seek="${r.steps.length - 1}" class="${S.step === r.steps.length - 1 ? 'active' : ''}">See outcome</button>
+      <button data-seek="0" class="${!started && !last ? 'active' : ''}">Find the order</button>
+      ${open < 0 ? "" : `<button data-seek="${open}" class="${started && !last ? 'active' : ''}">Open ${esc(r.steps[open].app)}</button>`}
+      <button data-seek="${r.steps.length - 1}" class="${last ? 'active' : ''}">See outcome</button>
     </div>
   </div>`;
   $("action-view").querySelectorAll("[data-seek]").forEach(b => b.onclick = () => {
     stop(); setStep(+b.dataset.seek);
-    $("action-view").querySelector(".active").focus({ preventScroll: true });
+    $("action-view").querySelector(".phone-phases .active")?.focus({ preventScroll: true });
   });
   const line = (label, value) => `<div class="trow"><span class="tk">${label}</span><span class="tv">${esc(value)}</span></div>`;
   $("step-panel").innerHTML = (S.step ? line("Previous action", r.steps[S.step - 1].a) : "") +
-    line("Action", step.a) + (S.step === r.steps.length - 1 ? line("Task check", r.ok ? "Passed" : "Failed") : "");
+    line("Action", step.a) + (step.end ? line("Ended by", "Turn limit") : "") + (last ? line("Task check", r.ok ? "Passed" : "Failed") : "");
 }
 
 // Transfer tasks use the recorded action sequence. No prompts or synthetic screenshots.
