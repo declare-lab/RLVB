@@ -11,15 +11,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="static/style.css?v=107">
+<link rel="icon" href="static/rlvb.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/style.css?v=117">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="topnav" id="topnav">
   <a class="brand" href="#top">RLVB</a>
-  <nav aria-label="Sections">
-    <a href="#problem">Problem</a><a href="#idea">Method</a><a href="#results">Results</a><a href="#why">Analysis</a><a href="#cases">Episodes</a><a href="#benchmarks">Benchmarks</a>
+  <button type="button" id="menu-toggle" aria-controls="sections" aria-expanded="false">Sections <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <nav id="sections" aria-label="Sections">
+    <a href="#problem">Problem</a><a href="#idea">Method</a><a href="#results">Results</a><a href="#why">Analysis</a><a href="#cases">Episodes</a><a href="#benchmarks">Benchmarks</a><a href="#models">Models</a><a href="#bibtex">Citation</a>
   </nav>
   <a class="btn small" href="https://github.com/declare-lab/RLVB" target="_blank" rel="noopener">GitHub &nearr;</a>
 </header>
@@ -57,7 +59,7 @@
     after every step. <b>RLVB</b> takes this posterior as the belief supported by the evidence, and rewards the agent for
     taking further steps while several answers remain and for committing once the evidence is sufficient.</p>
   <dl class="nums" data-rv>
-    <div><dt>9 / 9</dt><dd>standard settings where RLVB (GRPO) improves on Base at 4B and 8B</dd></div>
+    <div><dt>9 / 9</dt><dd>standard settings where RLVB improves on Base at 4B and 8B</dd></div>
     <div><dt>+17.1</dt><dd>points over Base on average in those settings</dd></div>
     <div><dt>82.9%</dt><dd>on CodeARC with Qwen3.8-27B</dd></div>
     <div><dt>70.1%</dt><dd>on Terminal-Bench 2.1 with Qwen3.8-27B</dd></div>
@@ -72,14 +74,14 @@
   </div>
 
   <div class="col">
-    <p>In the tabletop tasks, Qwen3-VL-4B answers on 79.2% of turns when its belief lists possibilities without settling on one. After RLVB training, that rate falls to 2.9%.</p>
+    <p>In the tabletop tasks, Qwen3-VL-4B answers on 79.2% of turns when its belief lists possibilities without settling on one. After RLVB training, that rate falls to 2.9%. For Qwen3.8-27B the rate is already low. It falls from 0.30% to 0.21%.</p>
   </div>
 
   <figure class="fig mid" data-rv>
     <h3>How often does the agent answer with an unresolved belief?</h3>
     <div class="legend"><span><i class="dot base"></i>Base (w/ belief)</span><span><i class="dot ours"></i>RLVB</span></div>
     <div class="dumb" id="commit-chart"></div>
-    <figcaption>Of turns where the agent names possible answers without choosing one, the percentage on which it answers anyway. All three models have a 150-move budget.</figcaption>
+    <figcaption>Of turns where the agent names possible answers without choosing one, the percentage on which it answers anyway. All models have a 150-move budget. Tabletop and Pro-Worlds use a fixed rule to read beliefs. RoboQuest uses independent labels for free-text beliefs, available for the 4B and 8B text runs only.</figcaption>
   </figure>
 
   <div class="col">
@@ -159,230 +161,135 @@
 <section id="results" class="section">
   <div class="col">
     <h2>Results</h2>
-    <p>On <b>Terminal-Bench 2.1</b>, Qwen3.8-27B with RLVB solved <b>312 of 445</b> task attempts across five seeds. Base with a belief prompt solved 288 and Base solved 276.</p>
+    <p>All four models were tested on HiddenGames, Pro-Worlds, RoboQuest and AgentClinic. We also evaluated Qwen3.8-27B on CodeARC, AndroidWorld and Terminal-Bench 2.1.</p>
   </div>
 
-  <figure class="fig mid score-figure" aria-labelledby="scores-title">
-    <div class="score-heading">
-      <h3 id="scores-title">Qwen3.8-27B</h3>
-      <div class="compare">
-        <span>Compare RLVB with</span>
-        <div class="seg" id="compare-seg" role="group" aria-label="Comparison baseline">
-          <button class="on" type="button" aria-pressed="true" data-column="1">Base</button>
-          <button type="button" aria-pressed="false" data-column="2">Base + belief</button>
-        </div>
-      </div>
-    </div>
-    <table class="tbl num scores" aria-label="Qwen3.8-27B mean success rates, in percent">
-          <thead><tr><th scope="col">Benchmark</th><th scope="col">Base</th><th scope="col">Base<br>+&nbsp;belief</th><th scope="col">RLVB<br>(GRPO)</th><th scope="col"><span id="gain-label" aria-live="polite">Gain vs Base</span><span class="compact-gain">Gain<br>(pp)</span></th></tr></thead>
-          <tbody>
-            <tr><th scope="row">HiddenGames<small>756 × 3 seeds</small></th><td>72.0</td><td>72.0</td><td class="best">75.1</td><td class="gain"><span class="gain-line"><i style="width:15.5%"></i></span><span class="gain-value">+3.1</span></td></tr>
-            <tr><th scope="row">Pro-Worlds<small>300 × 3 seeds</small></th><td>67.0</td><td>79.1</td><td class="best">85.7</td><td class="gain"><span class="gain-line"><i style="width:93.5%"></i></span><span class="gain-value">+18.7</span></td></tr>
-            <tr><th scope="row">RoboQuest<small>500 × 3 seeds</small></th><td>66.9</td><td>65.9</td><td class="best">70.8</td><td class="gain"><span class="gain-line"><i style="width:19.5%"></i></span><span class="gain-value">+3.9</span></td></tr>
-            <tr><th scope="row">AgentClinic<small>335 × 3 seeds</small></th><td>64.7</td><td>63.9</td><td class="best">68.6</td><td class="gain"><span class="gain-line"><i style="width:19.5%"></i></span><span class="gain-value">+3.9</span></td></tr>
-            <tr><th scope="row">AgentClinic <span class="hard">HARD</span><small>335 × 3 seeds</small></th><td>40.8</td><td>40.8</td><td class="best">45.3</td><td class="gain"><span class="gain-line"><i style="width:22.5%"></i></span><span class="gain-value">+4.5</span></td></tr>
-            <tr><th scope="row">CodeARC<small>1,044 × 3 seeds</small></th><td>66.3</td><td>74.3</td><td class="best">82.9</td><td class="gain"><span class="gain-line"><i style="width:83.0%"></i></span><span class="gain-value">+16.6</span></td></tr>
-            <tr><th scope="row">AndroidWorld<small>116 × 5 seeds</small></th><td>45.2</td><td>46.0</td><td class="best">54.7</td><td class="gain"><span class="gain-line"><i style="width:47.5%"></i></span><span class="gain-value">+9.5</span></td></tr>
-            <tr><th scope="row">Terminal-Bench 2.1<small>89 × 5 seeds</small></th><td>62.0</td><td>64.7</td><td class="best">70.1</td><td class="gain"><span class="gain-line"><i style="width:40.5%"></i></span><span class="gain-value">+8.1</span></td></tr>
-          </tbody>
-        </table>
-    <figcaption>Mean success rate (%). Counts show episodes per seed × seeds. Gains use the displayed means and are in percentage points (pp). Base + belief prompts the base model to state a belief before acting.</figcaption>
-    <details class="fulltable">
-      <summary>Scores by seed</summary>
-      <div class="table-scroll" role="region" aria-label="Scores by seed" tabindex="0">
-        <table class="tbl num seeds" aria-label="Qwen3.8-27B success rates by seed">
-          <thead><tr><th scope="col">Benchmark</th><th scope="col">Method</th><th scope="col">Seed 0</th><th scope="col">Seed 1</th><th scope="col">Seed 2</th><th scope="col">Seed 3</th><th scope="col">Seed 4</th></tr></thead>
-          <tbody>
-            <tr><th scope="rowgroup" rowspan="3">HiddenGames</th><th scope="row">Base</th><td>71.4</td><td>71.4</td><td>73.1</td><td>–</td><td>–</td></tr>
-            <tr><th scope="row">Base (w/ belief)</th><td>73.4</td><td>72.5</td><td>70.0</td><td>–</td><td>–</td></tr>
-            <tr><th scope="row">RLVB (GRPO)</th><td>73.9</td><td>76.9</td><td>74.5</td><td>–</td><td>–</td></tr>
-          </tbody>
-          <tbody>
-            <tr><th scope="rowgroup" rowspan="3">Pro-Worlds</th><th scope="row">Base</th><td>66.7</td><td>72.0</td><td>62.3</td><td>–</td><td>–</td></tr>
-            <tr><th scope="row">Base (w/ belief)</th><td>77.3</td><td>77.3</td><td>82.7</td><td>–</td><td>–</td></tr>
-            <tr><th scope="row">RLVB (GRPO)</th><td>87.7</td><td>84.3</td><td>85.0</td><td>–</td><td>–</td></tr>
-          </tbody>
-          <tbody>
-            <tr><th scope="rowgroup" rowspan="3">RoboQuest</th><th scope="row">Base</th><td>68.0</td><td>66.0</td><td>66.6</td><td>–</td><td>–</td></tr>
-            <tr><th scope="row">Base (w/ belief)</th><td>66.4</td><td>66.4</td><td>64.8</td><td>–</td><td>–</td></tr>
-            <tr><th scope="row">RLVB (GRPO)</th><td>70.6</td><td>71.0</td><td>70.8</td><td>–</td><td>–</td></tr>
-          </tbody>
-          <tbody>
-            <tr><th scope="rowgroup" rowspan="3">AgentClinic</th><th scope="row">Base</th><td>63.0</td><td>65.7</td><td>65.4</td><td>–</td><td>–</td></tr>
-            <tr><th scope="row">Base (w/ belief)</th><td>61.2</td><td>66.0</td><td>64.5</td><td>–</td><td>–</td></tr>
-            <tr><th scope="row">RLVB (GRPO)</th><td>69.9</td><td>64.2</td><td>71.6</td><td>–</td><td>–</td></tr>
-          </tbody>
-          <tbody>
-            <tr><th scope="rowgroup" rowspan="3">AgentClinic HARD</th><th scope="row">Base</th><td>40.6</td><td>42.4</td><td>39.4</td><td>–</td><td>–</td></tr>
-            <tr><th scope="row">Base (w/ belief)</th><td>40.3</td><td>40.0</td><td>42.1</td><td>–</td><td>–</td></tr>
-            <tr><th scope="row">RLVB (GRPO)</th><td>46.9</td><td>45.4</td><td>43.6</td><td>–</td><td>–</td></tr>
-          </tbody>
-          <tbody>
-            <tr><th scope="rowgroup" rowspan="3">CodeARC</th><th scope="row">Base</th><td>66.4</td><td>65.8</td><td>66.7</td><td>–</td><td>–</td></tr>
-            <tr><th scope="row">Base (w/ belief)</th><td>74.0</td><td>74.8</td><td>74.0</td><td>–</td><td>–</td></tr>
-            <tr><th scope="row">RLVB (GRPO)</th><td>81.9</td><td>83.9</td><td>82.8</td><td>–</td><td>–</td></tr>
-          </tbody>
-          <tbody>
-            <tr><th scope="rowgroup" rowspan="3">AndroidWorld</th><th scope="row">Base</th><td>41.4</td><td>44.0</td><td>44.8</td><td>50.0</td><td>45.7</td></tr>
-            <tr><th scope="row">Base (w/ belief)</th><td>50.0</td><td>44.8</td><td>47.4</td><td>46.6</td><td>41.4</td></tr>
-            <tr><th scope="row">RLVB (GRPO)</th><td>55.2</td><td>51.7</td><td>56.9</td><td>56.9</td><td>52.6</td></tr>
-          </tbody>
-          <tbody>
-            <tr><th scope="rowgroup" rowspan="3">Terminal-Bench 2.1</th><th scope="row">Base</th><td>62.9</td><td>64.0</td><td>62.9</td><td>59.6</td><td>60.7</td></tr>
-            <tr><th scope="row">Base (w/ belief)</th><td>62.9</td><td>65.2</td><td>65.2</td><td>65.2</td><td>65.2</td></tr>
-            <tr><th scope="row">RLVB (GRPO)</th><td>68.5</td><td>69.7</td><td>71.9</td><td>70.8</td><td>69.7</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </details>
-  </figure>
-
-  <div class="col">
-    <p>The 27B runs on HiddenGames, Pro-Worlds and RoboQuest allow 150 moves. RoboQuest uses the simulator for 27B and the text version for 4B and 8B. CodeARC uses the anonymous function-writing task. AndroidWorld reports selected runs of the exploration variant (50–150 turns).</p>
-    <h3 class="model-title">4B and 8B models</h3>
-    <p>At standard move limits, RLVB improves on Base in all nine model and benchmark combinations. The mean gain is <b>17.1 percentage points</b> with GRPO and <b>11.0 points</b> with expectation maximization (EM).</p>
-  </div>
-
-  <figure class="fig wide" data-rv>
+  <figure class="fig result-view">
     <div class="model-bar">
-      <div class="seg" id="model-seg" role="group" aria-label="Model">
-        <button aria-pressed="false" data-k="vl8">Qwen3-VL-8B-Thinking</button><button aria-pressed="true" data-k="vl4" class="on">Qwen3-VL-4B-Thinking</button><button aria-pressed="false" data-k="q35">Qwen3.5-4B</button>
+      <div class="seg" id="model-seg" role="group" aria-label="Results by model">
+        <button type="button" aria-controls="performance" aria-pressed="false" data-k="vl4">Qwen3-VL-4B-Thinking</button>
+        <button type="button" aria-controls="performance" aria-pressed="false" data-k="vl8">Qwen3-VL-8B-Thinking</button>
+        <button type="button" aria-controls="performance" aria-pressed="false" data-k="q35">Qwen3.5-4B</button>
+        <button type="button" aria-controls="performance" aria-pressed="true" data-k="q27" class="on">Qwen3.8-27B</button>
       </div>
+      <span id="coverage" aria-live="polite"></span>
     </div>
-    <div class="charts" id="acc-charts"></div>
-    <figcaption>Standard move limits. Mean success rate (%) across seeds 0–2. The dashed line marks Base. The last row removes the belief line during training and evaluation.</figcaption>
-    <details class="fulltable">
-      <summary>Standard limits · all 4B and 8B models</summary>
-      <div class="table-scroll" role="region" aria-label="Standard move limits" tabindex="0" id="full-table"></div>
-    </details>
-    <details class="fulltable">
-      <summary>150 moves · all 4B and 8B models</summary>
-      <div class="table-scroll" role="region" tabindex="0" aria-label="150 moves">
-        <table class="tbl num others" aria-label="150 moves, mean success rates over seeds 0–2">
-          <thead><tr><th scope="col">Model</th><th scope="col">Benchmark</th><th scope="col">Base<br>+&nbsp;belief</th><th scope="col">PPO<br>(belief + action)</th><th scope="col">DAgger<br>update 50</th><th scope="col">RLVB (GRPO)</th></tr></thead>
-          <tbody>
-            <tr><th scope="rowgroup" rowspan="3">Qwen3.5-4B</th><th scope="row">HiddenGames</th><td>43.7</td><td>46.3</td><td>46.1</td><td class="best">50.7</td></tr>
-            <tr><th scope="row">Pro-Worlds</th><td>26.1</td><td>39.2</td><td>29.2</td><td class="best">54.0</td></tr>
-            <tr><th scope="row">RoboQuest</th><td>43.5</td><td>58.0</td><td>39.0</td><td class="best">63.1</td></tr>
-          </tbody>
-          <tbody>
-            <tr><th scope="rowgroup" rowspan="3">Qwen3-VL-4B-Thinking</th><th scope="row">HiddenGames</th><td>27.1</td><td>27.2</td><td>36.0</td><td class="best">39.9</td></tr>
-            <tr><th scope="row">Pro-Worlds</th><td>18.3</td><td>14.0</td><td>29.4</td><td class="best">44.6</td></tr>
-            <tr><th scope="row">RoboQuest</th><td>34.0</td><td>39.0</td><td>49.2</td><td class="best">63.9</td></tr>
-          </tbody>
-          <tbody>
-            <tr><th scope="rowgroup" rowspan="3">Qwen3-VL-8B-Thinking</th><th scope="row">HiddenGames</th><td>27.5</td><td>31.0</td><td>34.2</td><td class="best">34.7</td></tr>
-            <tr><th scope="row">Pro-Worlds</th><td>17.7</td><td>14.7</td><td>32.3</td><td class="best">53.1</td></tr>
-            <tr><th scope="row">RoboQuest</th><td>39.0</td><td>51.4</td><td>38.9</td><td class="best">65.5</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </details>
-    <details class="fulltable">
-      <summary>AgentClinic and AgentClinic HARD · all 4B and 8B models</summary>
-      <div class="table-scroll" role="region" tabindex="0" aria-label="AgentClinic scores">
-        <table class="tbl num others" aria-label="AgentClinic, mean success rates over seeds 0–2">
-          <thead><tr><th scope="col">Model</th><th scope="col">Benchmark</th><th scope="col">Base</th><th scope="col">Base<br>+&nbsp;belief</th><th scope="col">PPO<br>(belief + action)</th><th scope="col">DAgger</th><th scope="col">RLVB (GRPO)</th></tr></thead>
-          <tbody>
-            <tr><th scope="rowgroup" rowspan="2">Qwen3.5-4B</th><th scope="row">AgentClinic</th><td>42.1</td><td>37.3</td><td class="best">50.4</td><td>42.6</td><td>49.2</td></tr>
-            <tr><th scope="row">AgentClinic HARD</th><td>22.9</td><td>18.5</td><td class="best">35.3</td><td>25.6</td><td>30.0</td></tr>
-          </tbody>
-          <tbody>
-            <tr><th scope="rowgroup" rowspan="2">Qwen3-VL-4B-Thinking</th><th scope="row">AgentClinic</th><td>42.0</td><td>43.5</td><td>38.2</td><td class="best">52.7</td><td>47.6</td></tr>
-            <tr><th scope="row">AgentClinic HARD</th><td>20.2</td><td>16.6</td><td>14.8</td><td class="best">24.1</td><td class="best">24.1</td></tr>
-          </tbody>
-          <tbody>
-            <tr><th scope="rowgroup" rowspan="2">Qwen3-VL-8B-Thinking</th><th scope="row">AgentClinic</th><td>49.8</td><td>51.2</td><td>49.5</td><td class="best">54.6</td><td>53.8</td></tr>
-            <tr><th scope="row">AgentClinic HARD</th><td>25.6</td><td>26.8</td><td>29.9</td><td>32.6</td><td class="best">33.5</td></tr>
-          </tbody>
-        </table>
-      </div>
+    <div id="performance"></div>
+    <figcaption id="result-notes"></figcaption>
+    <details class="all-scores" id="method-scores">
+      <summary>All methods and seed scores</summary>
+      <div id="results-detail"></div>
     </details>
   </figure>
 
   <div class="col">
-    <p>With 35 moves on Pro-Worlds, RLVB (GRPO) solves 30.2% of games on average across the three smaller models. At 150 moves, it solves 50.6%. Qwen3.5-4B uses a separate checkpoint for each move limit.</p>
+    <p id="score-story"></p>
   </div>
+  <figure class="fig result-view behavior">
+    <h3>Early answers at 150 moves</h3>
+    <div id="process"></div>
+    <figcaption id="process-coverage"></figcaption>
+  </figure>
 
-  <div class="pair">
-    <figure class="fig" data-rv>
-      <h3>Pro-Worlds at two move limits</h3>
-      <div id="budgets"></div>
-      <figcaption>Mean success rate (%) for <span class="active-model"></span>. Each method plays the same 300 games per seed.</figcaption>
-    </figure>
-    <figure class="fig" data-rv>
-      <h3>Early answers at 150 moves</h3>
-      <div class="table-scroll" role="region" aria-label="Early answer rates" tabindex="0" id="process"></div>
-      <figcaption>Early answers (%) and evidence-gathering steps per episode for <span class="active-model"></span> with 150 moves.</figcaption>
-    </figure>
-  </div>
-
-  <div class="pair">
-    <figure class="fig" data-rv>
-      <h3>Training cost on Qwen3.5-4B</h3>
-      <div class="cost" id="cost"></div>
-      <figcaption>GPU-hours of one training run of Qwen3.5-4B on A100 GPUs. PPO (belief + action) also makes about
-        12,600 calls to an LLM judge.</figcaption>
-    </figure>
-    <figure class="fig" data-rv>
-      <h3>The action term carries the gain</h3>
-      <div class="table-scroll" role="region" aria-label="Reward comparisons" tabindex="0">
-        <table class="tbl num abl">
-          <thead><tr><th>Reward</th><th>HiddenGames</th><th>Pro-Worlds</th><th>RoboQuest</th></tr></thead>
-          <tbody>
-            <tr><th>Base (w/ belief)</th><td>25.0</td><td>19.7</td><td>33.7</td></tr>
-            <tr class="ours main"><th>RLVB, action term</th><td class="best">36.2</td><td class="best">28.7</td><td class="best">61.2</td></tr>
-            <tr><th>&ensp;small sample set</th><td>35.3</td><td>23.9</td><td>55.5</td></tr>
-            <tr><th>&ensp;&ensp;with the belief term</th><td>35.9</td><td>21.7</td><td>45.8</td></tr>
-            <tr><th>&ensp;&ensp;belief term only</th><td>24.6</td><td>14.6</td><td>19.7</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <figcaption>Standard limits, Qwen3-VL-4B-Thinking. Rewarding only the belief line reduces accuracy on all three benchmarks relative to the action term.</figcaption>
-    </figure>
-  </div>
+  <figure class="fig mid" data-rv>
+    <h3>Ablation</h3>
+    <div>
+      <table class="tbl num abl" aria-label="Reward comparisons">
+        <thead><tr><th scope="col">Reward</th>
+          <th scope="col"><span>HiddenGames</span><abbr title="HiddenGames">HG</abbr></th>
+          <th scope="col"><span>Pro-Worlds</span><abbr title="Pro-Worlds">PW</abbr></th>
+          <th scope="col"><span>RoboQuest</span><abbr title="RoboQuest">RQ</abbr></th>
+        </tr></thead>
+        <tbody>
+          <tr><th scope="row">Base (w/ belief)</th><td>25.0</td><td>19.7</td><td>33.7</td></tr>
+          <tr class="ours main"><th scope="row">RLVB, action term</th><td class="best">36.2</td><td class="best">28.7</td><td class="best">61.2</td></tr>
+          <tr><th scope="row">Action only, small set</th><td>35.3</td><td>23.9</td><td>55.5</td></tr>
+          <tr><th scope="row">Both terms, small set</th><td>35.9</td><td>21.7</td><td>45.8</td></tr>
+          <tr><th scope="row">Belief only, small set</th><td>24.6</td><td>14.6</td><td>19.7</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption><span class="short-key">HG, PW and RQ stand for HiddenGames, Pro-Worlds and RoboQuest. </span>Qwen3-VL-4B-Thinking at standard limits. Rewarding only the belief line reduces accuracy on all three benchmarks relative to the action term.</figcaption>
+  </figure>
+  <figure class="fig mid" data-rv>
+    <h3>Training cost on Qwen3.5-4B</h3>
+    <div class="cost" id="cost"></div>
+    <figcaption>GPU-hours of one training run of Qwen3.5-4B on A100 GPUs. PPO (belief + action) also makes about
+      12,600 calls to an LLM judge.</figcaption>
+  </figure>
 </section>
 
 <section id="why" class="section">
   <div class="col">
     <h2>Why it works</h2>
-    <p>More time helps when the agent uses it to find evidence. On Pro-Worlds with 150 moves, Qwen3-VL-8B takes an average of 88.1 steps with RLVB and 10.2 with a belief prompt alone. The difference shows up in how often the agent gathers enough evidence to solve the puzzle.</p>
+    <p>On Pro-Worlds, Qwen3-VL-8B uses 10.2 moves on average with a belief prompt and 88.1 with RLVB. On Qwen3.8-27B, the average rises from 40.6 to 45.7 moves, and the agent reaches sufficient evidence in 771 of 900 games, up from 642.</p>
   </div>
 
   <figure class="fig wide" data-rv>
     <h3>Pro-Worlds episodes that reach sufficient evidence</h3>
     <div class="suff" id="suff"></div>
-    <figcaption>Percentage of episodes in which the evidence becomes sufficient within 150 moves. PPO (belief + action) uses an LLM judge for its process reward.</figcaption>
+    <figcaption>The evidence is sufficient when the probability of the most likely answer reaches 95%. Each rate covers 900 games across seeds 0–2 with up to 150 moves. PPO (belief + action) was evaluated on the three smaller models.</figcaption>
   </figure>
 
   <div class="col">
-    <p>We split the accuracy gain over Base with belief into two parts. The first measures how much changes because the agent gathers more evidence. The second measures how well it answers at the same evidence level. On HiddenGames, RLVB gathers more evidence but answers less accurately at a given level.</p>
+    <p>We split the change in accuracy into two parts. Does RLVB gather more evidence before answering? And given the same amount of evidence, does it answer more accurately? On Pro-Worlds, the 27B gain comes from gathering more evidence. At a given evidence level, accuracy falls slightly.</p>
   </div>
 
   <figure class="fig mid" data-rv>
     <h3>Where the gain comes from</h3>
     <div class="legend"><span><i class="sw more"></i>from more evidence</span><span><i class="sw same"></i>at the same evidence</span></div>
+    <h4 class="split-label">4B and 8B models combined</h4>
     <div class="splitbars" id="splitbars"></div>
-    <figcaption>Percentage points over Base with belief at 150 moves, pooled over the 4B and 8B models. This analysis covers the five HiddenGames tasks with answer actions, all Pro-Worlds games and the eight RoboQuest tasks with measurable evidence.</figcaption>
+    <h4 class="split-label">Qwen3.8-27B</h4>
+    <div class="splitbars" id="splitbars27"></div>
+    <figcaption>Percentage points over Base (w/ belief) at 150 moves. Both groups cover the five HiddenGames tasks with answer actions and all 15 Pro-Worlds games. The smaller models also cover eight text-based RoboQuest tasks with measurable evidence.</figcaption>
+    <details class="fulltable split-detail">
+      <summary>How we calculated the 27B differences</summary>
+      <p>We replayed the recorded actions for seeds 0–2. For each method, that gives 1,500 HiddenGames episodes and 900 Pro-Worlds episodes.
+        We grouped answers by the highest probability under the simulator’s exact posterior. The four groups were up to 20%, above 20% through 40%, 50%, and at least 95%. Episodes without answers counted as failures.</p>
+      <p>For each level, we multiplied the change in the share of episodes by the two methods’ average accuracy at that level.
+        For the second part, we multiplied the change in accuracy by the average share of episodes. Summing both parts across levels gives the overall accuracy difference before rounding.</p>
+    </details>
   </figure>
 
   <div class="col">
-    <p>Gathering more evidence and interpreting it correctly are separate skills. An agent can still make a mistake after it has seen enough. The episodes below let you compare the evidence available at each turn with the belief and action the agent wrote.</p>
+    <h3>When does Qwen3.8-27B stop too soon?</h3>
+    <p>In AndroidWorld, RLVB reads all the required clues before leaving Desk in 77.9% of episodes, up from 67.6% with Base (w/ belief). RLVB also reports success less often when the task is still incomplete.</p>
+  </div>
+  <figure class="fig mid" data-rv>
+    <div class="table-scroll" role="region" aria-label="Qwen3.8-27B stopping behavior" tabindex="0">
+      <table class="tbl num stopping">
+        <thead><tr><th scope="col">Benchmark</th><th scope="col">What we counted</th><th scope="col">Base<br>(w/ belief)</th><th scope="col">RLVB</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Pro-Worlds</th><td>Answered with insufficient evidence</td><td>28.7%</td><td class="best">14.3%</td></tr>
+          <tr><th scope="row">AgentClinic HARD</th><td>Diagnosed before receiving any test result</td><td>57%</td><td class="best">46%</td></tr>
+          <tr><th scope="row">CodeARC</th><td>Submitted incorrect code that matched all observed outputs</td><td>10.8%</td><td class="best">6.4%</td></tr>
+          <tr><th scope="row">AndroidWorld</th><td>Reported an incomplete task as complete</td><td>37.9%</td><td class="best">29.7%</td></tr>
+          <tr><th scope="row">Terminal-Bench 2.1</th><td>Failed verification after choosing to submit</td><td>21.5%</td><td class="best">16.1%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption>Rates are per episode except for Terminal-Bench 2.1, which averages the failure rate among voluntary submissions across five seeds. AndroidWorld uses the selected exploration runs.</figcaption>
+  </figure>
+  <div class="col">
+    <p>Gathering more evidence and interpreting it correctly are separate skills. An agent can still make a mistake after it has seen enough. The examples below show how the agents explore and when they decide to stop.</p>
   </div>
 </section>
 
 <section id="cases" class="section">
   <div class="col">
     <h2>Episodes</h2>
-    <p>One episode for each of the 32 core tasks, played by eight methods on Qwen3-VL-4B-Thinking. Pick a game, then click a method to watch
-      its turns.</p>
+    <p>Choose a task and compare the agents one turn at a time. Across seven benchmarks, 32 examples use Qwen3-VL-4B-Thinking and 12 use Qwen3.8-27B.</p>
   </div>
 
-  <div class="fig wide ep" id="explorer">
-    <div class="ep-top">
-      <label class="ep-pick"><span>Game</span><select id="game-select" aria-label="Game"></select></label>
-      <p class="ep-task" id="ep-task"></p>
+  <div class="fig mid ep" id="explorer">
+    <div id="bench-select" class="bench-picker" role="group" aria-label="Benchmark"></div>
+    <div class="task-line">
+      <div id="ep-level"></div>
+      <div id="game-select" class="task-picker" role="group" aria-label="Task"></div>
+      <span id="ep-source" class="ep-source"></span>
     </div>
+    <p class="ep-task" id="ep-task"></p>
     <div class="ep-main">
       <div class="ep-view">
         <div class="frame-box" id="frame-box">
@@ -393,6 +300,7 @@
             <svg id="fog" preserveAspectRatio="none"></svg>
             <div class="win" id="win"></div>
           </div>
+          <div id="action-view" class="action-view" hidden></div>
           <div class="outcome-badge" id="outcome-badge"></div>
           <button class="reveal-board" id="reveal-board">Show the whole board</button>
         </div>
@@ -406,10 +314,12 @@
         <div class="turn" id="step-panel" aria-live="polite"></div>
       </div>
       <div class="ep-side">
-        <h3>What each method did on this game</h3>
+        <h3>How the methods compare</h3>
         <div class="filmstrips" id="filmstrips"></div>
-        <p class="legend"><span><i class="lg"></i>a step</span><span><i class="lg ok"></i>right answer</span><span><i class="lg bad"></i>wrong answer</span>
+        <p class="legend"><span><i class="lg"></i>a step</span><span><i class="lg ok"></i>success</span><span><i class="lg bad"></i>failure</span>
+          <span><i class="lg invalid"></i>invalid or ineffective step</span>
           <span><i class="lg dot"></i>the evidence identifies the answer from here</span></p>
+        <p class="replay-note" id="replay-note"></p>
         <details class="ep-rules" id="howto"></details>
       </div>
     </div>
@@ -418,30 +328,29 @@
 
 <section id="benchmarks" class="section">
   <div class="col">
-    <h2>Core benchmarks</h2>
-    <p>In every game the answer is hidden. The agent must take actions to collect evidence and decide when it has seen
-      enough to answer. In Pro-Worlds the agent views a large world through a small window and moves
-      the window to gather visual evidence.</p>
+    <h2>Benchmarks</h2>
+    <p>Across seven benchmarks and eight settings, agents gather evidence by looking around, asking questions, testing code or using software.
+      Counts are per seed. Choose an example to compare the agents’ actions.</p>
   </div>
-  <div class="fig wide bench-cards" id="bench-cards" data-rv></div>
+  <div class="fig mid bench-cards" id="bench-cards" data-rv></div>
 </section>
 
 <section id="models" class="section">
   <div class="col">
     <h2>Models</h2>
-    <p>The full models, with the adapter merged into the base model, are in the Hugging Face collection
-      <a href="https://huggingface.co/collections/richmondsin/rlvb" target="_blank" rel="noopener">richmondsin/rlvb</a>.</p>
+    <p>Each link opens a merged model in the <a href="https://huggingface.co/collections/richmondsin/rlvb" target="_blank" rel="noopener">Hugging Face collection</a>. The move limits below apply to HiddenGames, Pro-Worlds and RoboQuest.</p>
   </div>
-  <div class="fig mid table-scroll">
-    <table class="tbl models" aria-label="Merged RLVB models on Hugging Face">
-          <thead><tr><th scope="col">Base model</th><th scope="col">RLVB (GRPO)</th><th scope="col">RLVB (EM)</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Qwen3.8-27B</th><td><a href="https://huggingface.co/richmondsin/Qwen3.8-27B-RLVB" target="_blank" rel="noopener" aria-label="Qwen3.8-27B GRPO">GRPO</a></td><td>–</td></tr>
-            <tr><th scope="row">Qwen3-VL-8B-Thinking</th><td><a href="https://huggingface.co/richmondsin/Qwen3-VL-8B-Thinking-RLVB" target="_blank" rel="noopener" aria-label="Qwen3-VL-8B-Thinking GRPO">GRPO</a></td><td><a href="https://huggingface.co/richmondsin/Qwen3-VL-8B-Thinking-RLVB-EM" target="_blank" rel="noopener" aria-label="Qwen3-VL-8B-Thinking EM">EM</a></td></tr>
-            <tr><th scope="row">Qwen3-VL-4B-Thinking</th><td><a href="https://huggingface.co/richmondsin/Qwen3-VL-4B-Thinking-RLVB" target="_blank" rel="noopener" aria-label="Qwen3-VL-4B-Thinking GRPO">GRPO</a></td><td><a href="https://huggingface.co/richmondsin/Qwen3-VL-4B-Thinking-RLVB-EM" target="_blank" rel="noopener" aria-label="Qwen3-VL-4B-Thinking EM">EM</a></td></tr>
-            <tr><th scope="row">Qwen3.5-4B</th><td><a href="https://huggingface.co/richmondsin/Qwen3.5-4B-RLVB" target="_blank" rel="noopener" aria-label="Qwen3.5-4B 150 moves">150 moves</a> · <a href="https://huggingface.co/richmondsin/Qwen3.5-4B-RLVB-Standard-Move-Limits" target="_blank" rel="noopener" aria-label="Qwen3.5-4B Standard limits">Standard limits</a></td><td><a href="https://huggingface.co/richmondsin/Qwen3.5-4B-RLVB-EM" target="_blank" rel="noopener" aria-label="Qwen3.5-4B EM">EM</a></td></tr>
-          </tbody>
-        </table>
+  <div class="fig mid">
+    <table class="tbl models" aria-label="Merged models and their evaluation move limits">
+      <thead><tr><th scope="col">Base model</th><th scope="col">RLVB</th><th scope="col">RLVB (EM)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Qwen3-VL-4B-Thinking</th><td><span class="model-link"><a href="https://huggingface.co/richmondsin/Qwen3-VL-4B-Thinking-RLVB" target="_blank" rel="noopener" aria-label="Qwen3-VL-4B-Thinking RLVB, standard limits and 150 moves">RLVB</a> <small>Standard limits and 150 moves</small></span></td><td><span class="model-link"><a href="https://huggingface.co/richmondsin/Qwen3-VL-4B-Thinking-RLVB-EM" target="_blank" rel="noopener" aria-label="Qwen3-VL-4B-Thinking RLVB (EM), standard limits">RLVB (EM)</a> <small>Standard limits</small></span></td></tr>
+        <tr><th scope="row">Qwen3-VL-8B-Thinking</th><td><span class="model-link"><a href="https://huggingface.co/richmondsin/Qwen3-VL-8B-Thinking-RLVB" target="_blank" rel="noopener" aria-label="Qwen3-VL-8B-Thinking RLVB, standard limits and 150 moves">RLVB</a> <small>Standard limits and 150 moves</small></span></td><td><span class="model-link"><a href="https://huggingface.co/richmondsin/Qwen3-VL-8B-Thinking-RLVB-EM" target="_blank" rel="noopener" aria-label="Qwen3-VL-8B-Thinking RLVB (EM), standard limits">RLVB (EM)</a> <small>Standard limits</small></span></td></tr>
+        <tr><th scope="row">Qwen3.5-4B</th><td><span class="model-link"><a href="https://huggingface.co/richmondsin/Qwen3.5-4B-RLVB-Standard-Move-Limits" target="_blank" rel="noopener" aria-label="Qwen3.5-4B RLVB, standard limits">RLVB</a> <small>Standard limits</small></span><span class="model-link"><a href="https://huggingface.co/richmondsin/Qwen3.5-4B-RLVB" target="_blank" rel="noopener" aria-label="Qwen3.5-4B RLVB, 150 moves">RLVB</a> <small>150 moves</small></span></td><td><span class="model-link"><a href="https://huggingface.co/richmondsin/Qwen3.5-4B-RLVB-EM" target="_blank" rel="noopener" aria-label="Qwen3.5-4B RLVB (EM), standard limits">RLVB (EM)</a> <small>Standard limits</small></span></td></tr>
+        <tr><th scope="row">Qwen3.8-27B</th><td><span class="model-link"><a href="https://huggingface.co/richmondsin/Qwen3.8-27B-RLVB" target="_blank" rel="noopener" aria-label="Qwen3.8-27B RLVB, 150 moves">RLVB</a> <small>150 moves</small></span></td><td><span aria-label="Not evaluated">–</span></td></tr>
+      </tbody>
+    </table>
+    <p class="model-note">Each Qwen3-VL model uses one RLVB checkpoint for both limits. Qwen3.5-4B uses update 25 at standard limits and update 50 at 150 moves.</p>
   </div>
 </section>
 
@@ -472,8 +381,9 @@
      <a href="https://declare-lab.github.io/RoboQuest/" target="_blank" rel="noopener">RoboQuest</a></p>
 </footer>
 
-<script src="static/explorer.js?v=106"></script>
-<script src="static/page.js?v=107"></script>
+<script src="static/replays.js?v=110"></script>
+<script src="static/explorer.js?v=110"></script>
+<script src="static/page.js?v=115"></script>
 <script src="static/credit.js?v=106"></script>
 </body>
 </html>

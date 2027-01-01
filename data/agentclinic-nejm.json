@@ -1,0 +1,1 @@
+{"task": "agentclinic-nejm", "bench": "AgentClinic", "model": "Qwen3.8-27B", "seed": 0, "runs": {"rlvb_grpo": {"ok": true, "steps": [{"k": "images"}, {"k": "submit"}]}, "base": {"ok": true, "steps": [{"k": "images"}, {"k": "submit"}]}, "base_b": {"ok": true, "steps": [{"k": "images"}, {"k": "submit"}]}}}

@@ -1,7 +1,7 @@
-// Episode explorer: one game at a time. The rows show what every method did on that game, one cell per step.
+// Episode explorer: one task at a time. The rows show what every method did on that game, one cell per step.
 // A click on a row plays that method, and a click on a cell shows that turn.
 const METHODS = [["base", "Base"], ["base_b", "Base (w/ belief)"], ["sft", "SFT (action-only)"], ["grpo", "GRPO (action-only)"],
-  ["ppo", "PPO (action-only)"], ["ppo_ba", "PPO (belief + action)"], ["rlvb_em", "RLVB (EM)"], ["rlvb_grpo", "RLVB (+ belief term)"]];
+  ["ppo", "PPO (action-only)"], ["ppo_ba", "PPO (belief + action)"], ["rlvb_em", "RLVB (EM)"], ["rlvb_grpo", "RLVB"]];
 const NAME = Object.fromEntries(METHODS);
 const S = { games: null, task: null, method: "rlvb_grpo", step: 0, cache: {}, timer: null, ms: 900, reveal: false };
 const $ = id => document.getElementById(id);
@@ -13,14 +13,30 @@ const ICON = { play: '<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>
 const run = () => S.cache[S.task].runs[S.method];
 const frameUrl = (task, m, f) => `frames/${task}/${m}/${f}.${S.cache[task].runs[m].ext}`;
 
+const replay = () => S.games.games[S.task].trace === true;
+const actions = {
+  ask: "Ask the patient", images: "Request images", test: "Request a test", submit: "Give a diagnosis",
+  call: "Query the function", check: "Check candidate code", invalid: "Invalid action",
+  click: "Tap the screen", open_app: "Open an app", status: "Report task status", run: "Run a command"
+};
+function actionName(st, bench) {
+  if (bench === "androidworld") {
+    if (st.k === "click") return `Tap ${st.controls[st.tap]}`;
+    if (st.k === "open_app") return `Open ${st.app}`;
+    if (st.k === "status") return "Declare completion";
+  }
+  if (st.k === "answer") return bench === "codearc" ? "Submit code" : "Submit the result";
+  return actions[st.k] || st.k;
+}
+
 async function init() {
-  S.games = await (await fetch("data/games.json")).json();
-  $("game-select").innerHTML = S.games.benches.map(b => `<optgroup label="${esc(b.name)}">${b.games.map(t =>
-    `<option value="${t}">${esc(S.games.games[t].title)}</option>`).join("")}</optgroup>`).join("");
-  $("game-select").onchange = e => pickGame(e.target.value, 0);
+  const res = await fetch("data/games.json?v=110");
+  if (!res.ok) throw new Error("Could not load the episode index.");
+  S.games = await res.json();
+  REPLAY.initControls();
   controls();
   const q = new URLSearchParams(location.search), task = q.get("case");
-  if (task && S.games.games[task]) { if (NAME[q.get("m")]) S.method = q.get("m"); await pickGame(task, +q.get("s") || 0); }
+  if (Object.hasOwn(S.games.games, task)) { if (Object.hasOwn(NAME, q.get("m"))) S.method = q.get("m"); await pickGame(task, +q.get("s") || 0); }
   else await pickGame("tabletop_cups", 0);
   if (/^#[\w-]+$/.test(location.hash)) { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }   // a link to a section
 }
@@ -31,14 +47,50 @@ async function pickBench(bench, task, step) {
   await pickGame(task && b.games.includes(task) ? task : b.games[0], step || 0);
 }
 
+let requestId = 0;
 async function pickGame(task, step) {
   stop();
-  if (!S.cache[task]) S.cache[task] = await (await fetch(`data/${task}.json`)).json();
-  S.task = task; S.reveal = false; $("game-select").value = task;
+  const id = ++requestId, g = S.games.games[task];
+  const bench = S.games.benches.find(b => b.id === g.bench);
+  REPLAY.renderControls(bench, task);
+  if (!S.cache[task]) {
+    try {
+      const res = await fetch(`data/${task}.json?v=110`);
+      if (!res.ok) throw new Error("Episode unavailable");
+      S.cache[task] = await res.json();
+    } catch (e) {
+      if (id === requestId) {
+        $("ep-task").textContent = "Could not load this episode. Choose another task or reload the page.";
+        $("explorer").classList.add("load-error");
+      }
+      return;
+    }
+  }
+  if (id !== requestId) return;
+  stop();
+  S.task = task; S.reveal = false;
+  const d = S.cache[task];
+  if (g.trace) for (const r of Object.values(d.runs)) {
+    for (const st of r.steps) st.a = actionName(st, g.bench);
+  }
+  $("explorer").classList.remove("load-error");
+  $("explorer").dataset.bench = g.bench;
+  $("explorer").classList.toggle("trace", !!g.trace);
+  $("explorer").classList.toggle("phone", g.bench === "androidworld");
+  $("ep-source").textContent = g.trace ? `${d.model} · Seed ${d.seed}` : "Qwen3-VL-4B-Thinking · Seed 0";
+  $("replay-note").textContent = g.bench === "androidworld"
+    ? "Phone layouts are reconstructed from the recorded controls. The blue marker shows the selected control. Generated names and record IDs are hidden."
+    : g.bench === "terminal_bench"
+    ? "Each row represents a recorded turn. The terminal shows the program name when available, the exit status and the final grade. Arguments and command output are omitted."
+    : g.bench === "codearc"
+    ? "The diagram tracks calls to a hidden function and checks of the proposed code. A check tests a candidate. The final grade uses the full test suite."
+    : g.trace
+    ? "The icons show each step in a recorded visit. Questions, patient responses and the diagnosis are omitted."
+    : "In these 4B examples, RLVB uses the additional belief reward. The main results use the action reward alone.";
   const rb = $("reveal-board"); rb.classList.remove("on"); rb.textContent = "Show the whole board";
   if (!S.cache[task].runs[S.method]) S.method = "rlvb_grpo";
   about(); rows(); preload(task, S.method);
-  setStep(Math.min(step || 0, run().steps.length - 1));
+  setStep(Number.isSafeInteger(step) ? step : 0);
 }
 
 // ---------- the game in one sentence, and its rules behind a fold
@@ -59,6 +111,11 @@ function about() {
   let prompt = d.text || "";
   if (d.intro) prompt += "\n\n" + d.intro;
   if (d.help) prompt += "\n\nActions:\n" + d.help;
+  $("howto").open = false;
+  if (g.trace) {
+    $("howto").innerHTML = `<summary>How this task works</summary><dl>${items}</dl>`;
+    return;
+  }
   $("howto").innerHTML = `<summary>How this game works</summary><dl>${items}${cands}</dl>
     <details class="prompt"><summary>The full prompt the agent reads</summary><pre>${esc(prompt.trim())}</pre></details>`;
   const btn = $("reveal-btn");
@@ -96,7 +153,9 @@ function fmt(s) {
 function rows() {
   const runs = S.cache[S.task].runs, ms = METHODS.filter(([m]) => runs[m]);
   const box = $("filmstrips");
-  box.style.setProperty("--n", Math.max(...ms.map(([m]) => runs[m].steps.length)));
+  const nMax = Math.max(...ms.map(([m]) => runs[m].steps.length));
+  box.classList.toggle("long", nMax > 16);
+  box.style.setProperty("--n", Math.min(30, nMax));
   box.innerHTML = ms.map(([m, name]) => {
     const r = runs[m], n = r.steps.length, last = r.steps[n - 1], answered = last.k === "answer";
     const first = r.steps.findIndex(st => st.id === true);
@@ -105,7 +164,7 @@ function rows() {
       return `<button class="tile ${cls}${i === first ? " enough" : ""}" data-m="${m}" data-i="${i}" aria-label="${esc(name)}, step ${i + 1}: ${esc(clean(st.a))}"></button>`;
     }).join("");
     const steps = `${n} step${n > 1 ? "s" : ""}`;
-    const res = r.ok ? `Correct in ${steps}` : answered ? `Wrong after ${steps}${last.id === false ? ", too early" : ""}` : `No answer in ${steps}`;
+    const res = replay() ? `${r.ok ? "Passed" : "Failed"} · ${steps}` : r.ok ? `Correct in ${steps}` : answered ? `Wrong after ${steps}${last.id === false ? ", too early" : ""}` : `No answer in ${steps}`;
     return `<div class="frow ${ours(m) ? "ours" : ""}" data-m="${m}"><button class="fname" data-m="${m}">${esc(name)}</button>
       <div class="ftiles">${cells}</div><div class="fres ${r.ok ? "ok" : "bad"}">${res}</div></div>`;
   }).join("");
@@ -122,22 +181,59 @@ function setStep(i) {
   const r = run(), n = r.steps.length;
   S.step = Math.max(0, Math.min(i, n - 1));
   const st = r.steps[S.step], last = S.step === n - 1, g = S.games.games[S.task], board = S.cache[S.task].board;
-  const box = $("frame-box"), url = frameUrl(S.task, S.method, st.f);
+  const box = $("frame-box"), url = g.trace ? null : frameUrl(S.task, S.method, st.f);
   box.classList.toggle("pixel", !!g.pixel);
   box.classList.toggle("final-ok", last && r.ok);
   box.classList.toggle("final-bad", last && !r.ok);
   box.classList.toggle("has-board", !!board); box.parentElement.classList.toggle("has-board", !!board);   // the inset sits under the board, beside the controls
-  if (board) showBoard(board, r, st.f, url); else showFrame(url, `${NAME[S.method]}, step ${S.step + 1}`);
+  $("action-view").hidden = !g.trace;
+  if (g.bench === "androidworld") showPhone(r);
+  else if (g.trace) REPLAY.visualize(g, r, S.step);
+  else if (board) showBoard(board, r, st.f, url);
+  else showFrame(url, `${NAME[S.method]}, step ${S.step + 1}`);
   const ob = $("outcome-badge");
   ob.className = "outcome-badge" + (last ? (r.ok ? " ok" : " bad") : "");
-  ob.textContent = last ? (r.ok ? "Correct" : "Wrong") : "";
-  turn(st, last, r);
+  ob.textContent = last ? (r.ok ? "Passed" : "Failed") : "";
+  if (!g.trace) turn(st, last, r);
   $("step-count").innerHTML = `<b>${esc(NAME[S.method])}</b> · step ${S.step + 1} of ${n}`;
   document.querySelectorAll(".frow").forEach(el => el.classList.toggle("on", el.dataset.m === S.method));
   document.querySelectorAll(".tile").forEach(el => el.classList.toggle("cur", el.dataset.m === S.method && +el.dataset.i === S.step));
   history.replaceState(null, "", `?${new URLSearchParams({ case: S.task, m: S.method, s: S.step })}${location.hash}`);
 }
 
+// AndroidWorld preserves the accessible controls and the selected index with each action.
+function showPhone(r) {
+  const step = r.steps[S.step], open = r.steps.findIndex(st => st.k === "open_app");
+  const controls = step.controls.map((text, i) => {
+    const tapped = step.tap === i;
+    return `<span class="screen-row${tapped ? ' tapped' : ''}">${esc(text)}${tapped ? '<i aria-hidden="true"></i>' : ''}</span>`;
+  }).join("");
+  const native = S.step > open;
+  $("action-view").innerHTML = `<div class="phone-body">
+    <div class="phone-ui">
+      <div class="phone-title"><small>${native ? 'Android' : 'Desk'}</small>${esc(step.screen)}</div>
+      ${REPLAY.phoneGraphic(step.screen, step.controls)}
+      <div class="phone-controls${step.controls.length > 9 ? ' compact' : ''}">${controls}</div>
+    </div>
+    <div class="phone-footer">${esc(step.a)}</div>
+  </div>
+  <div class="phone-context"><span class="tag">UI reconstruction</span>
+    <div class="phone-phases">
+      <button data-seek="0" class="${S.step < open ? 'active' : ''}">Find the order</button>
+      <button data-seek="${open}" class="${S.step >= open && S.step < r.steps.length - 1 ? 'active' : ''}">Open ${esc(r.steps[open].app)}</button>
+      <button data-seek="${r.steps.length - 1}" class="${S.step === r.steps.length - 1 ? 'active' : ''}">See outcome</button>
+    </div>
+  </div>`;
+  $("action-view").querySelectorAll("[data-seek]").forEach(b => b.onclick = () => {
+    stop(); setStep(+b.dataset.seek);
+    $("action-view").querySelector(".active").focus({ preventScroll: true });
+  });
+  const line = (label, value) => `<div class="trow"><span class="tk">${label}</span><span class="tv">${esc(value)}</span></div>`;
+  $("step-panel").innerHTML = (S.step ? line("Previous action", r.steps[S.step - 1].a) : "") +
+    line("Action", step.a) + (S.step === r.steps.length - 1 ? line("Task check", r.ok ? "Passed" : "Failed") : "");
+}
+
+// Transfer tasks use the recorded action sequence. No prompts or synthetic screenshots.
 // two stacked images: the next frame loads behind the current one and fades in, so playback does not flicker
 let FRONT = null, BACK = null;
 function showFrame(src, alt) {
@@ -149,6 +245,7 @@ function showFrame(src, alt) {
 }
 const PRE = new Set();
 function preload(task, m) {
+  if (S.games.games[task].trace) return;
   S.cache[task].runs[m].steps.forEach(st => { const u = frameUrl(task, m, st.f); if (!PRE.has(u)) { PRE.add(u); new Image().src = u; } });
 }
 
@@ -204,11 +301,14 @@ function controls() {
     $("reveal-board").textContent = S.reveal ? "Hide the unseen sites" : "Show the whole board"; setStep(S.step); };
   document.addEventListener("keydown", e => {
     const el = document.activeElement, r = $("explorer").getBoundingClientRect();
-    if (["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) || r.bottom < 0 || r.top > innerHeight) return;   // only while the explorer is on screen
+    if (!S.task || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) || r.bottom < 0 || r.top > innerHeight) return;   // only while the explorer is on screen
     if (e.key === "ArrowRight") { stop(); setStep(S.step + 1); e.preventDefault(); }
     else if (e.key === "ArrowLeft") { stop(); setStep(S.step - 1); e.preventDefault(); }
     else if (e.key === " " && !["BUTTON", "SUMMARY", "A"].includes(el.tagName)) { play(); e.preventDefault(); }
   });
 }
 
-init();
+init().catch(() => {
+  $("ep-task").textContent = "Could not load the examples. Please reload the page.";
+  $("explorer").classList.add("load-error");
+});

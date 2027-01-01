@@ -4,7 +4,7 @@
    "id": "hidden",
    "name": "HiddenGames",
    "count": 7,
-   "blurb": "Seven games in which the answer is hidden and the agent must look before it answers. RLVB trains on the training split of these games; the cases are from their test split.",
+   "blurb": "Seven games hide a goal, obstacle or object property. The agent trains on one split and plays new instances at test time.",
    "rules": "Seven games with a hidden answer; the dashed box shows what the simulator knows after each step.",
    "games": [
     "tabletop_cups",
@@ -25,7 +25,7 @@
    "id": "proworlds",
    "name": "Pro-Worlds",
    "count": 15,
-   "blurb": "Fifteen visual puzzles never seen in training. A large picture fills a board, and the agent sees it only through a window of one site.",
+   "blurb": "The agent sees just one site on a board at a time. It moves the viewing window to identify a hidden pattern.",
    "rules": "Fifteen puzzles never seen in training; the agent sees the board one site at a time and decides when it has seen enough.",
    "games": [
     "proworlds_expansion_balloon",
@@ -54,7 +54,7 @@
    "id": "roboquest",
    "name": "RoboQuest",
    "count": 10,
-   "blurb": "Ten household tasks in a simulated kitchen, never seen in training. The agent works from text; the pictures here render the same steps in the simulator.",
+   "blurb": "The agent searches a simulated kitchen. These 4B examples illustrate text actions with rendered scenes. The 27B evaluation uses the simulator directly.",
    "rules": "Ten kitchen tasks never seen in training; the agent reads text, and the pictures show the same steps in the simulator.",
    "games": [
     "roboquest_text_blackout_search",
@@ -73,6 +73,63 @@
     "static/img/covers/painted_cubes.jpg",
     "static/img/covers/puzzle_box.jpg"
    ]
+  },
+  {
+   "id": "agentclinic",
+   "name": "AgentClinic",
+   "count": "335 cases",
+   "blurb": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
+   "games": [
+    "agentclinic-medqa",
+    "agentclinic-nejm"
+   ],
+   "trace": true
+  },
+  {
+   "id": "agentclinic_hard",
+   "name": "AgentClinic HARD",
+   "count": "335 cases",
+   "blurb": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
+   "games": [
+    "agentclinic_hard-medqa",
+    "agentclinic_hard-nejm"
+   ],
+   "trace": true
+  },
+  {
+   "id": "codearc",
+   "name": "CodeARC",
+   "count": "1,044 functions",
+   "blurb": "The agent probes an anonymous function, tests candidate code and submits an implementation that must match the hidden function.",
+   "games": [
+    "codearc-0",
+    "codearc-1",
+    "codearc-2",
+    "codearc-3"
+   ],
+   "trace": true
+  },
+  {
+   "id": "androidworld",
+   "name": "AndroidWorld",
+   "count": "116 tasks",
+   "blurb": "In the exploration variant, the agent follows clues in Desk to find a work order, then carries it out on an Android phone.",
+   "games": [
+    "AudioRecorderRecordAudio",
+    "ClockStopWatchRunning"
+   ],
+   "trace": true
+  },
+  {
+   "id": "terminal_bench",
+   "name": "Terminal-Bench 2.1",
+   "count": "89 tasks",
+   "blurb": "The agent works in a terminal and checks its progress with command output. A separate verifier tests the result.",
+   "games": [
+    "log-summary-date-ranges",
+    "chess-best-move"
+   ],
+   "trace": true
   }
  ],
  "games": {
@@ -1743,6 +1800,114 @@
      "n": 4
     }
    }
+  },
+  "agentclinic-medqa": {
+   "bench": "agentclinic",
+   "title": "MedQA visit",
+   "short": "Interview a simulated patient and identify the diagnosis.",
+   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis.",
+   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
+   "trace": true
+  },
+  "agentclinic-nejm": {
+   "bench": "agentclinic",
+   "title": "NEJM image",
+   "short": "Request the clinical image and choose a diagnosis.",
+   "goal": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis.",
+   "answer": "The 215 MedQA cases accept a written diagnosis. The 120 NEJM cases offer five choices.",
+   "trace": true
+  },
+  "agentclinic_hard-medqa": {
+   "bench": "agentclinic_hard",
+   "title": "MedQA visit · HARD",
+   "short": "Use short replies and individual test results to reach a diagnosis.",
+   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
+   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
+   "trace": true
+  },
+  "agentclinic_hard-nejm": {
+   "bench": "agentclinic_hard",
+   "title": "NEJM image · HARD",
+   "short": "Identify the diagnosis without seeing answer choices.",
+   "goal": "The same cases provide less help. Patients give shorter replies in MedQA, and NEJM hides the answer choices.",
+   "act": "Ask questions, request tests or images, then submit a diagnosis in free text.",
+   "answer": "Each visit allows 30 turns. The moderator grades both sets of answers.",
+   "trace": true
+  },
+  "codearc-0": {
+   "bench": "codearc",
+   "title": "Function 1",
+   "short": "Reconstruct a function by probing its inputs and outputs.",
+   "goal": "The agent probes an anonymous function, tests candidate code and submits an implementation that must match the hidden function.",
+   "act": "Query the function, check candidate code or submit a Python function.",
+   "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
+   "trace": true
+  },
+  "codearc-1": {
+   "bench": "codearc",
+   "title": "Function 2",
+   "short": "Reconstruct a function by probing its inputs and outputs.",
+   "goal": "The agent probes an anonymous function, tests candidate code and submits an implementation that must match the hidden function.",
+   "act": "Query the function, check candidate code or submit a Python function.",
+   "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
+   "trace": true
+  },
+  "codearc-2": {
+   "bench": "codearc",
+   "title": "Function 3",
+   "short": "Reconstruct a function by probing its inputs and outputs.",
+   "goal": "The agent probes an anonymous function, tests candidate code and submits an implementation that must match the hidden function.",
+   "act": "Query the function, check candidate code or submit a Python function.",
+   "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
+   "trace": true
+  },
+  "codearc-3": {
+   "bench": "codearc",
+   "title": "Function 4",
+   "short": "Reconstruct a function by probing its inputs and outputs.",
+   "goal": "The agent probes an anonymous function, tests candidate code and submits an implementation that must match the hidden function.",
+   "act": "Query the function, check candidate code or submit a Python function.",
+   "answer": "The submitted function must match the reference on every test input. A query turn can include several calls.",
+   "trace": true
+  },
+  "AudioRecorderRecordAudio": {
+   "bench": "androidworld",
+   "title": "Record audio",
+   "short": "Find the instructions in Desk, then record audio.",
+   "goal": "In the exploration variant, the agent follows clues in Desk to find a work order, then carries it out on an Android phone.",
+   "act": "Navigate Desk, open Android apps and interact with the phone.",
+   "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
+   "trace": true
+  },
+  "ClockStopWatchRunning": {
+   "bench": "androidworld",
+   "title": "Start a stopwatch",
+   "short": "Find the instructions in Desk, then leave a stopwatch running.",
+   "goal": "In the exploration variant, the agent follows clues in Desk to find a work order, then carries it out on an Android phone.",
+   "act": "Navigate Desk, open Android apps and interact with the phone.",
+   "answer": "The original task evaluator checks the phone state. The agent has 50–150 turns, depending on the task.",
+   "trace": true
+  },
+  "log-summary-date-ranges": {
+   "bench": "terminal_bench",
+   "title": "Summarize logs",
+   "short": "Summarize log entries for the requested date ranges.",
+   "goal": "The agent works in a terminal and checks its progress with command output. A separate verifier tests the result.",
+   "act": "Run commands, inspect their output and signal completion.",
+   "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
+   "trace": true
+  },
+  "chess-best-move": {
+   "bench": "terminal_bench",
+   "title": "Find a chess move",
+   "short": "Determine the best move from the given chess position.",
+   "goal": "The agent works in a terminal and checks its progress with command output. A separate verifier tests the result.",
+   "act": "Run commands, inspect their output and signal completion.",
+   "answer": "A successful command can still leave the task unfinished. Only the task verifier decides the outcome.",
+   "trace": true
   }
  }
 }
