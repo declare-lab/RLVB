@@ -76,6 +76,7 @@
   },
   {
    "id": "agentclinic",
+   "defaultGame": "agentclinic-nejm",
    "name": "AgentClinic",
    "count": "335 cases",
    "blurb": "The agent interviews a simulated patient and asks for test results or images before giving a diagnosis.",
